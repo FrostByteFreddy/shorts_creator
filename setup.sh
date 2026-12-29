@@ -1,0 +1,59 @@
+#!/bin/bash
+# ./setup.sh         asks what you want to make and which engine, checks everything, asks before each install
+# ./setup.sh check   only looks, changes nothing
+# ./setup.sh voice   only the voice and caption tools
+cd "$(dirname "$0")" || exit 1; . ./env.sh; MAC=""; [ "$(uname)" = Darwin ] && MAC=1; MODE=${1:-all}; BAD=0
+case $MODE in all|check|voice) ;; *) sed -n 2,4p setup.sh; exit 1;; esac
+ok() { printf '  \033[32mOK\033[0m       %s\n' "$*"; }; no() { printf '  \033[31mMISSING\033[0m  %s\n' "$*"; BAD=1; }; opt() { printf '  \033[33moptional\033[0m %s\n' "$*"; }
+ask() { [ $MODE = check ] && return 1; read -rp "  $1 [y/N] " a </dev/tty; [[ $a = [yYjJ]* ]]; }
+has() { command -v "$1" >/dev/null 2>&1; }
+pkg() { if [ -n "$MAC" ]; then brew install "$@"; elif has pacman; then sudo pacman -S --needed "$@"; elif has apt-get; then sudo apt-get update && sudo apt-get install "$@"; elif has dnf; then sudo dnf install "$@"; else echo "  no known package manager, please install: $*"; return 1; fi; }
+captions_ok() { has ffmpeg && ffmpeg -hide_banner -filters 2>/dev/null | grep -q ' subtitles '; }
+py_ok() { python3 -c 'import sys, ensurepip, venv; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; }
+voice() {
+  echo; echo "Voice and captions (needed for explainer videos)"; K=tools/kokoro
+  HF=https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main
+  if [ -x tools/voice/bin/python ] && [ -s $K/onnx/model.onnx ] && [ -s $K/voices/am_michael.bin ]; then ok "voice"
+  elif ask "Install the voice? Kokoro: Python packages plus a 326 MB model from huggingface.co (free, runs on your PC)"; then
+    python3 -m venv tools/voice && tools/voice/bin/pip install -q kokoro-onnx==0.7.0 soundfile numpy || { no "voice packages"; return; }
+    mkdir -p $K/onnx $K/voices; [ -s $K/onnx/model.onnx ] || { curl -fL --progress-bar -o $K/model.part $HF/onnx/model.onnx && mv $K/model.part $K/onnx/model.onnx; }
+    for v in am_michael; do [ -s $K/voices/$v.bin ] || { curl -fsSL -o $K/v.part $HF/voices/$v.bin && mv $K/v.part $K/voices/$v.bin; }; done
+    [ -s $K/onnx/model.onnx ] && [ -s $K/voices/am_michael.bin ] && ok "voice" || no "voice download failed, run ./setup.sh voice again"
+  else no "voice: ./setup.sh voice"; fi
+  if [ -x tools/whisper/bin/python ]; then ok "captions"
+  elif ask "Install the captions tool? Whisper: several GB of Python packages, plus about 500 MB on first use"; then
+    python3 -m venv tools/whisper && tools/whisper/bin/pip install -q openai-whisper pillow && ok "captions" || no "captions"
+  else no "captions: ./setup.sh voice"; fi; }
+[ $MODE = voice ] && { voice; exit $BAD; }
+# ---- questions first, answers go to config.env
+[ -f config.env ] && . ./config.env
+save() { printf '# written by ./setup.sh, change it any time\n# what you want to make, Claude reads this\nVIDEO_TYPE=%q\n# blender or unreal\nENGINE=%q\n# only for unreal: folder that contains Engine/\nUNREAL_ROOT=%q\n' "$VIDEO_TYPE" "$ENGINE" "$UNREAL_ROOT" >config.env; }
+if [ $MODE = all ]; then
+  echo "What kind of videos do you want to create?"
+  echo "  1) Car reels          a car in a realistic scene, cut to a song"; echo "  2) Explainer videos   how a machine works, with voice and captions"; echo "  3) Product shots      one object, clean studio, slow camera"; echo "  4) Building tours     a flythrough of a house or room"; echo "  5) Type your own"
+  while :; do read -rp "  Number, or several like 1 2 ${VIDEO_TYPE:+[keep: $VIDEO_TYPE]}: " a </dev/tty || exit 1; [ -z "$a" ] && [ -n "$VIDEO_TYPE" ] && break; N=""
+    for x in ${a//,/ }; do case $x in 1) t="car reels";; 2) t="explainer videos";; 3) t="product shots";; 4) t="building tours";; 5) read -rp "  Describe it in your own words: " t </dev/tty;; *) N=""; t=""; echo "  Please type numbers from 1 to 5."; break;; esac; [ -n "$t" ] && N="${N:+$N, }$t"; done; [ -n "$N" ] && { VIDEO_TYPE=$N; break; }; done
+  echo; echo "Which engine should render them?"
+  echo "  1) Blender   best picture, recommended$([[ $VIDEO_TYPE = *car* ]] && echo ', above all for cars')"; echo "  2) Unreal    much faster, loses some effects, needs Unreal Engine 5.8"
+  d=1; [ "$ENGINE" = unreal ] && d=2; read -rp "  Number [$d]: " a </dev/tty; case ${a:-$d} in 2) ENGINE=unreal;; *) ENGINE=blender;; esac
+  if [ $ENGINE = unreal ]; then [ -z "$UNREAL_ROOT" ] && [ -n "$UE_GUESS" ] && [ -x "$UE_GUESS/$UE_BIN" ] && UNREAL_ROOT=$UE_GUESS; while [ ! -x "$UNREAL_ROOT/$UE_BIN" ]; do read -rp "  Folder of Unreal Engine (the one that contains Engine/), empty = use Blender: " UNREAL_ROOT </dev/tty; UNREAL_ROOT=${UNREAL_ROOT/#\~/$HOME}; [ -z "$UNREAL_ROOT" ] && { ENGINE=blender; break; }; done; fi
+  save; echo; echo "Saved in config.env. Now the tools."; echo
+fi
+echo "1. Basic tools"
+if [ -n "$MAC" ]; then has brew && ok homebrew || { no 'homebrew: install it from https://brew.sh, then run ./setup.sh again'; [ $MODE = check ] || exit 1; }; fi
+for x in git curl; do has $x && ok $x || { ask "Install $x?" && pkg $x; has $x && ok $x || no $x; }; done
+F=ffmpeg; [ -n "$MAC" ] && F=ffmpeg-full; captions_ok || { ask "Install $F?" && pkg $F; . ./env.sh; }; captions_ok && ok "ffmpeg with captions" || no "$F (the version here cannot write captions)"
+Y=python3; [ -n "$MAC" ] && Y=python; has apt-get && Y="python3 python3-venv"; py_ok || { ask "Install Python?" && pkg $Y; hash -r; }; py_ok && ok "python $(python3 -c 'import platform; print(platform.python_version())')" || no "python 3.10 or newer"
+np() { python3 -c 'import numpy, PIL' 2>/dev/null; }; np || { ask "Install numpy and pillow? Small, only inside this folder" && python3 -m venv tools/base && tools/base/bin/pip install -q numpy pillow; . ./env.sh; hash -r; }; np && ok "numpy, pillow" || no "numpy and pillow"
+echo; echo "2. Blender (always needed, Unreal gets its scenes from it)"
+if has blender; then v=$(blender --version 2>/dev/null | sed -n 's/^Blender \([0-9.]*\).*/\1/p' | head -1); [ "$(printf '%s\n5.0\n' "$v" | sort -V | head -1)" = 5.0 ] && ok "blender $v (made with 5.3.1)" || no "blender $v is too old, get 5.3 or newer from https://www.blender.org/download/"
+elif [ -n "$MAC" ]; then ask "Install Blender? With Homebrew" && brew install --cask blender; has blender && ok blender || no "blender: brew install --cask blender"
+else no "blender: get it from https://www.blender.org/download/, unpack it, then: ln -s /path/to/blender ~/.local/bin/blender"; fi
+echo; echo "3. Claude Code (this runs everything)"
+has claude && ok "claude $(claude --version 2>/dev/null)" || { ask "Install Claude Code? Official installer from claude.ai" && curl -fsSL https://claude.ai/install.sh | bash; has claude && ok claude || no "claude: curl -fsSL https://claude.ai/install.sh | bash"; }
+echo; echo "4. Helpers (optional: second opinions and reference pictures)"
+has agy && ok "agy $(agy --version 2>/dev/null)" || { ask "Install agy? Google Antigravity, installer from antigravity.google" && curl -fsSL https://antigravity.google/cli/install.sh | bash; has agy && ok agy || opt "agy: curl -fsSL https://antigravity.google/cli/install.sh | bash"; }
+has codex && ok "$(codex --version 2>/dev/null | tail -1)" || { ask "Install codex? OpenAI Codex, installer from chatgpt.com" && curl -fsSL https://chatgpt.com/codex/install.sh | sh; has codex && ok codex || opt "codex: curl -fsSL https://chatgpt.com/codex/install.sh | sh"; }
+case "$VIDEO_TYPE" in "car reels"|"product shots"|"building tours") echo; echo "Voice and captions: not needed for $VIDEO_TYPE. If you want them later: ./setup.sh voice";; *) voice;; esac
+echo; echo "5. Your choice"; ok "videos: ${VIDEO_TYPE:-not chosen yet}"; ok "engine: ${ENGINE:-blender}"; [ "$ENGINE" = unreal ] && { [ -x "$UNREAL_ROOT/$UE_BIN" ] && ok "Unreal found" || no "Unreal not found in '$UNREAL_ROOT', change config.env"; }
+echo; if [ $BAD = 0 ]; then echo "All set. Log in once to each tool (claude, agy, codex), then type:  claude"; else echo "Something is still missing, see above. Run ./setup.sh again afterwards."; fi; exit $BAD

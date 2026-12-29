@@ -1,0 +1,24 @@
+config.env
+__pycache__/
+*.blend
+*.blend1
+*.log
+# big or not ours to share: 3D models, songs, renders, tools
+assets/
+build/
+renders/
+tools/
+refs/
+music/*
+!music/industrial_cinematic.mp3
+videos/*/build/
+videos/*/out/
+videos/*/frames_*/
+videos/*/audio/*.wav
+# Unreal makes these itself
+unreal/Content/
+unreal/Saved/
+unreal/Intermediate/
+unreal/DerivedDataCache/
+unreal/src/
+.claude/settings.local.json

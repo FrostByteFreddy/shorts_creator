@@ -1,0 +1,22 @@
+#!/bin/bash
+# ./reel VIDEO STEP     e.g.  ./reel 02_tower_crane draft          other engine once: ENGINE=unreal ./reel 02_tower_crane draft
+# steps: voice (speech + captions) | build (scene) | stills f,f,f | draft | resume (go on with a stopped draft) | final | mix | all (voice build mix draft)
+cd "$(dirname "$0")" || exit 1; . ./env.sh; E=$ENGINE; [ -f config.env ] && . ./config.env; ENGINE=${E:-${ENGINE:-blender}}; export UNREAL_ROOT
+V=videos/$1; [ -n "$2" ] && [ -f "$V/script.json" ] || { sed -n 2,3p reel; echo "videos: $(ls videos | tr '\n' ' ')"; exit 1; }; case $ENGINE in blender|unreal) ;; *) echo "ENGINE must be blender or unreal, not '$ENGINE'"; exit 1;; esac
+W=tools/voice/bin/python; X=$ENGINE; mkdir -p $V/audio $V/build $V/out
+need() { [ -e "$1" ] || { echo "missing: $1 -> $2"; exit 1; }; }
+last() { python3 -c "import json;print(round(json.load(open('$V/audio/timing.json'))['total']*30))"; }
+render() { if [ $ENGINE = unreal ]; then unreal/render.sh $V/build/scene.blend "$1" $2 $4 "$3"; else blender -b $V/build/scene.blend --python-exit-code 1 --python pipeline/frames.py -- "$1" $2 $5 "$3" </dev/null 2>&1; fi; }     # OUTDIR PERCENT FRAMES UNREAL_SAMPLES BLENDER_SAMPLES
+frames() { need $V/build/scene.blend "./reel ${V#videos/} build"; need $V/audio/mix.wav "./reel ${V#videos/} mix"; for t in 1 2 3 4 5 6 7 8; do render $V/$1 $2 1-$(last) $3 $4 >>$V/out/render.log 2>&1 && return 0; echo "restart $t, see $V/out/render.log"; sleep 3; done; return 1; }
+video() { ffmpeg -y -v error -framerate 30 -start_number 1 -i $V/$1/%04d.jpg -i $V/audio/mix.wav -vf "scale=1080:1920:flags=lanczos,subtitles=$V/audio/subs.ass:fontsdir=fonts,format=yuv420p" -c:v libx264 -preset medium -crf ${3:-18} -c:a aac -b:a 256k -shortest -movflags +faststart $V/out/$2.mp4 && ffprobe -v error -show_entries stream=codec_type,width,height,nb_frames,duration -of csv=p=0 $V/out/$2.mp4 && echo "video: $V/out/$2.mp4"; }
+case $2 in
+ voice) need $W "./setup.sh voice"; $W pipeline/voice.py $V && tools/whisper/bin/python -W ignore pipeline/subs.py $V;;
+ build) blender -b --factory-startup --python-exit-code 1 --python $V/scene.py 2>&1 | grep -E 'KIT|CHECK|Error|line '; exit ${PIPESTATUS[0]};;
+ mix) need $W "./setup.sh voice"; need $V/audio/voice.wav "./reel $1 voice"; $W pipeline/mix.py $V;;
+ stills) need $V/build/scene.blend "./reel $1 build"; O=$V/out/stills_$X; rm -rf $O; render $O 40 "$3" 4 16 | grep -E 'SHOT|Error|LOST|built|failed'; [ ${PIPESTATUS[0]} = 0 ] || { echo "rendering failed"; exit 1; }; ffmpeg -y -v error -framerate 1 -pattern_type glob -i "$O/*.jpg" -vf "scale=280:-2,tile=${4:-7x2}" -frames:v 1 $O.png && echo "picture: $O.png";;
+ draft) rm -rf $V/frames_draft_$X; frames frames_draft_$X 50 1 16 && video frames_draft_$X draft_$X;;
+ resume) frames frames_draft_$X 50 1 16 && video frames_draft_$X draft_$X;;
+ final) frames frames_final_$X 100 4 32 && video frames_final_$X final_$X 16;;
+ all) ./reel $1 voice && ./reel $1 build && ./reel $1 mix && ENGINE=$ENGINE ./reel $1 draft;;
+ *) sed -n 2,3p reel; exit 1;;
+esac

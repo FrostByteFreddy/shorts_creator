@@ -1,0 +1,13 @@
+{"title": "How a tower crane makes itself taller", "voice": "am_michael", "speed": 1.05, "music": "music/industrial_cinematic.mp3",
+ "key_words": ["taller", "fifty", "tons", "one", "single", "cylinder", "cage", "open", "balance", "eight", "bolts", "lifts", "claws", "catch", "second", "gap", "rolls", "wind", "again", "stops"],
+ "lines": [["This crane is about to make itself taller.", 0.3], ["Almost fifty tons will rest on one single hydraulic cylinder.", 0.5],
+  ["Around the mast sits a steel cage, the climbing frame. One side of it is open.", 0.4],
+  ["First, the crane lifts its own next piece of mast, and parks it on the frame, right at that opening.", 0.6],
+  ["Then it has to balance. With a spare load on the hook, the trolley rolls along the jib, until the weight of the crane sits right over the cylinder.", 0.6],
+  ["Once it is in balance, the workers undo the eight bolts that hold the crane on its mast.", 0.6],
+  ["The cylinder pushes against the mast, and lifts the frame with the whole crane on top. Cabin, jib, and counterweights.", 0.7],
+  ["Halfway up, steel claws catch the load. The piston pulls in, and pushes a second time.", 0.7],
+  ["Now there is a gap, just big enough for one section. The new piece rolls in, and gets bolted down.", 0.6],
+  ["The crane settles onto its longer mast, and eight bolts go back in.", 0.5],
+  ["Up here, wind is the enemy. On this model, above eight meters per second, the climbing stops.", 0.5],
+  ["One section taller. And then, it does it all again.", 1.8]]}
