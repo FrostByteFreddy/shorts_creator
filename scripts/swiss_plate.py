@@ -61,4 +61,4 @@ def make(tag,W,H,sc,arms):
     s=ink.resize((W*8,H*8),Image.BOX); s=s.filter(ImageFilter.GaussianBlur(1.5*8)).point(lambda v:255 if v>255*.17 else 0); s=s.filter(ImageFilter.GaussianBlur(.48*8)); h=np.asarray(s,'f4')/255
     np.save(f'assets/rs6/plate_{tag}_h.npy',h[::2,::2][::-1]); return im,h
 a,h=make('rear',500,110,1,True); b,_=make('front',300,80,.76,False)
-v=Image.new('RGB',(2000,800),'gray'); v.paste(a.resize((2000,440),Image.LANCZOS),(0,0)); v.paste(b.resize((1200,320),Image.LANCZOS),(0,460)); v.save('/tmp/plates2d.png')
+v=Image.new('RGB',(2000,800),'gray'); v.paste(a.resize((2000,440),Image.LANCZOS),(0,0)); v.paste(b.resize((1200,320),Image.LANCZOS),(0,460)); v.save('assets/rs6/plates2d.png')

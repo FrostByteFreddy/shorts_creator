@@ -9,11 +9,11 @@ collect() { [ -d "$T" ] || return; for f in "$T"/*.jp*g; do [ -s "$f" ] || conti
 trap 'collect; rm -rf "$LOCK"' EXIT
 py() { rm -f "$U/Saved/$2"; "$EC" "$P" -run=pythonscript -script="$U/$1" -nullrhi -unattended -nosplash -nosound </dev/null >"$U/Saved/$2.log" 2>&1; grep -q 'ALL DONE' "$U/Saved/$2" 2>/dev/null || { echo "Unreal step $1 failed:"; tail -15 "$U/Saved/$2" "$U/Saved/$2.log"; exit 1; }; }
 # ---- scene: only again when the .blend or these scripts changed
-SUM=$(python3 "$U/helper.py" sum "$B" "$U/export_scene.py" "$U/build_level.py" "$REEL_EXPOSURE $REEL_SKY") || exit 1
+SUM=$(python3 "$U/helper.py" sum "$B" "$U/export_scene.py" "$U/build_level.py" "$REEL_EXPOSURE $REEL_SKY $REEL_SIZE") || exit 1
 if [ "$(cat "$U/Saved/scene.sum" 2>/dev/null)" != "$SUM" ]; then
   export REEL_SRC="$U/src"; rm -f "$U/Saved/scene.sum"; t=$SECONDS
   blender -b "$B" --python-exit-code 1 --python "$U/export_scene.py" -- "$REEL_SRC" </dev/null 2>&1 | grep -E '^EXPORT|^LOST|Error|line ' ; [ "${PIPESTATUS[0]}" = 0 ] || exit 1
-  py build_level.py build.txt; echo "$SUM" >"$U/Saved/scene.sum"; echo "scene built in Unreal, $((SECONDS-t)) s"
+  py build_level.py build.txt; grep -o "LOST .*" "$U/Saved/build.txt"; echo "$SUM" >"$U/Saved/scene.sum"; echo "scene built in Unreal, $((SECONDS-t)) s"
 fi
 # ---- frames that are still missing, grouped into stretches
 read -r N REEL_RUNS REEL_SIZE < <(python3 "$U/helper.py" missing "$U/src/scene.json" "$O" "$3" "$5"); export REEL_RUNS REEL_SIZE REEL_SAMPLES=$4; [ -n "$N" ] || exit 1

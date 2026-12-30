@@ -22,3 +22,8 @@ unreal/Intermediate/
 unreal/DerivedDataCache/
 unreal/src/
 .claude/settings.local.json
+# made by ./studio
+.studio/
+videos/*/.studio/
+videos/*/work/
+videos/*/feedback.json

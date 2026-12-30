@@ -1,8 +1,8 @@
 """tools/whisper/bin/python pipeline/subs.py VIDEO   word-by-word captions (Whisper timing, known text, Anton)"""
-import sys, json, re, whisper
+import sys, os, json, re, whisper
 from difflib import SequenceMatcher
 from PIL import ImageFont
-D = sys.argv[1]; A = f'{D}/audio'; FONT = 'fonts/Anton-Regular.ttf'; SIZE = 150; Y = 1440; MAXW = 900; HOLD = .6
+D = sys.argv[1]; A = f'{D}/audio'; FONT = 'fonts/Anton-Regular.ttf'; SIZE = 150; RW, RH = map(int, os.environ.get('REEL_SIZE', '1080x1920').split('x')); PX, PY = round(1080 * max(1, RW / RH)), round(1080 * max(1, RH / RW)); Y = round(PY * .75); MAXW = PX * 5 // 6; HOLD = .6
 KEY = set(json.load(open(f'{D}/script.json'))['key_words'])
 T = json.load(open(f'{A}/timing.json')); script = ' '.join(l['text'] for l in T['lines']).split(); n = lambda w: re.sub(r'[^a-z0-9]', '', w.lower())
 r = whisper.load_model('small', device='cpu').transcribe(f'{A}/voice.wav', word_timestamps=True, language='en', fp16=False); heard = [w for s in r['segments'] for w in s['words']]; out = []; bad = 0
@@ -15,11 +15,11 @@ for a, b in zip(W, W[1:]): a[2] = b[1] if b[1] - a[2] <= HOLD else a[2] + .25
 W[-1][2] += .5; tm = lambda t: f'{int(t // 3600)}:{int(t // 60 % 60):02d}:{t % 60:05.2f}'; f = ImageFont.truetype(FONT, SIZE); L = []
 for w, a, b in W:
     k = min(100, int(100 * MAXW / f.getlength(w.upper()))); hi = w.lower() in KEY; z = round(k * (1.12 if hi else 1)); c = '&H0014FF39' if False else ('&H0033E0FF' if hi else '&H00FFFFFF')
-    if b > a: L.append(rf'Dialogue: 0,{tm(a)},{tm(b)},C,,0,0,0,,{{\an5\pos(540,{Y})\fscx{z * 7 // 10}\fscy{z * 7 // 10}\t(0,90,\fscx{z * 11 // 10}\fscy{z * 11 // 10})\t(90,160,\fscx{z}\fscy{z})\c{c}&}}{w.upper()}')
+    if b > a: L.append(rf'Dialogue: 0,{tm(a)},{tm(b)},C,,0,0,0,,{{\an5\pos({PX // 2},{Y})\fscx{z * 7 // 10}\fscy{z * 7 // 10}\t(0,90,\fscx{z * 11 // 10}\fscy{z * 11 // 10})\t(90,160,\fscx{z}\fscy{z})\c{c}&}}{w.upper()}')
 open(f'{A}/subs.ass', 'w').write(f'''[Script Info]
 ScriptType: v4.00+
-PlayResX: 1080
-PlayResY: 1920
+PlayResX: {PX}
+PlayResY: {PY}
 ScaledBorderAndShadow: yes
 
 [V4+ Styles]

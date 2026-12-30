@@ -1,9 +1,9 @@
 """blender -b build/rs6_forest.blend --python-exit-code 1 --python scripts/rs6_anim.py     parked RS6 cut to CIGARETTES -> build/rs6_anim.blend
 144 BPM, song starts at 5.439 s, DROP = beat 19. Every cut sits on a beat with an audible hit (nothing sounds on 0,7,15,17)."""
-import bpy,math,numpy as np
+import bpy,math,os,numpy as np
 from mathutils import Vector as V,Quaternion,noise
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene; ob=bpy.data.objects; rad=math.radians; FPS=30; BEAT=60/144; END=60; fr=lambda b:1+int(b*BEAT*FPS+.5); NF=fr(END)-1
+S=bpy.context.scene; ob=bpy.data.objects; rad=math.radians; FPS=int(os.environ.get('REEL_FPS',30)); BEAT=60/float(os.environ.get('REEL_BPM',144)); END=60; fr=lambda b:1+int(b*BEAT*FPS+.5); NF=fr(END)-1
 L=lambda a,b,t:V(a).lerp(V(b),t); pu=lambda u:.55*(1-(1-u)**4)+.45*u          # pu: shoots off on the hit, then keeps drifting to the cut
 def mv(a,b,ta,tb,lens,ra,rb,fst,foc=None,k=lambda u:.25*(1-(1-u)**3)+.75*u): return lambda u:(L(a,b,k(u)),L(ta,tb,k(u)),lens,ra+(rb-ra)*k(u),fst,V(foc) if foc else L(ta,tb,k(u)))
 calm=lambda u:u
@@ -85,4 +85,4 @@ sp_=N('GeometryNodeSetPosition'); K(gi.outputs[0],sp_.inputs['Geometry']); K(cv.
 K(sp_.outputs[0],de.inputs['Geometry']); K(ins,de.inputs['Selection']); ic=N('GeometryNodeMeshIcoSphere'); ic.inputs['Radius'].default_value=1; ic.inputs['Subdivisions'].default_value=2; se=N('GeometryNodeSetMaterial'); se.inputs['Material'].default_value=sm; sh=N('GeometryNodeSetShadeSmooth'); K(ic.outputs[0],sh.inputs[0]); K(sh.outputs[0],se.inputs['Geometry']); ip=N('GeometryNodeInstanceOnPoints'); m2p=N('GeometryNodeMeshToPoints'); K(de.outputs[0],m2p.inputs[0]); K(m2p.outputs[0],ip.inputs['Points']); K(se.outputs[0],ip.inputs['Instance']); K(at('siz'),ip.inputs['Scale']); K(ip.outputs[0],go.inputs[0]); F.modifiers.new('fall','NODES').node_group=G
 # position is read again after it moved, so X,Y,Z in the delete test are already the new ones
 S.frame_set(100); bpy.context.view_layer.update(); d=bpy.context.evaluated_depsgraph_get(); q=[i.matrix_world.translation.copy() for i in d.object_instances if i.is_instance and i.parent and i.parent.name=='FLAKES']; print('CHECK flakes',len(q),'inside car',sum(abs(p.x)<1 and abs(p.y)<2.4 and p.z<1.4 for p in q),'z',round(min(p.z for p in q),2),round(max(p.z for p in q),2))
-S.render.fps=FPS; S.frame_start,S.frame_end=1,NF; se_=S.sequence_editor_create(); se_.strips.new_sound('song',bpy.path.abspath('//../assets/music/cigarettes_cut.wav'),1,1); S.sync_mode='AUDIO_SYNC'; S.frame_set(1); bpy.ops.wm.save_as_mainfile(filepath='build/rs6_anim.blend'); print('CHECK saved')
+S.render.fps=FPS; S.frame_start,S.frame_end=1,NF; se_=S.sequence_editor_create(); se_.strips.new_sound('song',os.environ.get('REEL_SONG') or bpy.path.abspath('//../assets/music/cigarettes_cut.wav'),1,1); S.sync_mode='AUDIO_SYNC'; S.frame_set(1); bpy.ops.wm.save_as_mainfile(filepath='build/rs6_anim.blend'); print('CHECK saved')

@@ -3,6 +3,7 @@ Any .blend -> env.glb (still parts), car.glb (moving parts, one mesh per rigid g
 import bpy, sys, json, os, math, time
 from mathutils import Matrix
 OUT = os.path.abspath(sys.argv[-1]); os.makedirs(OUT, exist_ok=True); sc = bpy.context.scene; F = range(sc.frame_start, sc.frame_end + 1); r = sc.render; T0 = time.time(); warn = []
+if os.environ.get('REEL_SIZE'): r.resolution_x, r.resolution_y = map(int, os.environ['REEL_SIZE'].split('x'))
 flat = lambda m: (lambda l, q, s: [round(x, 6) for x in (*l, *q, *s)])(*m.decompose())
 safe = lambda n: ''.join(c if c.isalnum() and c.isascii() else '_' for c in n)
 def moves(o):

@@ -46,7 +46,7 @@ F=ffmpeg; [ -n "$MAC" ] && F=ffmpeg-full; captions_ok || { ask "Install $F?" && 
 Y=python3; [ -n "$MAC" ] && Y=python; has apt-get && Y="python3 python3-venv"; py_ok || { ask "Install Python?" && pkg $Y; hash -r; }; py_ok && ok "python $(python3 -c 'import platform; print(platform.python_version())')" || no "python 3.10 or newer"
 np() { python3 -c 'import numpy, PIL' 2>/dev/null; }; np || { ask "Install numpy and pillow? Small, only inside this folder" && python3 -m venv tools/base && tools/base/bin/pip install -q numpy pillow; . ./env.sh; hash -r; }; np && ok "numpy, pillow" || no "numpy and pillow"
 echo; echo "2. Blender (always needed, Unreal gets its scenes from it)"
-if has blender; then v=$(blender --version 2>/dev/null | sed -n 's/^Blender \([0-9.]*\).*/\1/p' | head -1); [ "$(printf '%s\n5.0\n' "$v" | sort -V | head -1)" = 5.0 ] && ok "blender $v (made with 5.3.1)" || no "blender $v is too old, get 5.3 or newer from https://www.blender.org/download/"
+if has blender; then v=$(blender --version 2>/dev/null | sed -n 's/^Blender \([0-9.]*\).*/\1/p' | head -1); [ "${v%%.*}" -ge 5 ] 2>/dev/null && ok "blender $v (made with 5.3.1)" || no "blender $v is too old, get 5.3 or newer from https://www.blender.org/download/"
 elif [ -n "$MAC" ]; then ask "Install Blender? With Homebrew" && brew install --cask blender; has blender && ok blender || no "blender: brew install --cask blender"
 else no "blender: get it from https://www.blender.org/download/, unpack it, then: ln -s /path/to/blender ~/.local/bin/blender"; fi
 echo; echo "3. Claude Code (this runs everything)"
