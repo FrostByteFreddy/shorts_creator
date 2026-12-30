@@ -524,6 +524,10 @@ def differences(old, new):
         if old.get(k) != new.get(k):
             a, b = old.get(k), new.get(k)
             plain = lambda x: x is not None and len(x) <= 24 and not re.fullmatch(r'[0-9a-f]{16}|\d+:\d+|-', x)
+            if k.startswith(('pipeline/', 'unreal/', 'kit/')):
+                if 'The studio was updated' not in out:
+                    out.append('The studio was updated')
+                continue
             out.append(f'{k}: {a} → {b}' if plain(a) and plain(b) else f'{k} changed' if a and b else f'{k} is new' if b else f'{k} is gone')
     return out
 
