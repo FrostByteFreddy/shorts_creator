@@ -2,7 +2,7 @@
 import { use, light, look, ss, hump, mix, clamp, V3, group, mat, ball, box, disc, lathe, mesh, tube, text, at, turn, size, show, rnd, lamp, rad, THREE } from 'kit'
 import { earth, stars, snowfall, SPACE, YEL } from 'film/earth.js'
 import { wall, R } from 'film/tunnel.js'
-import { ARTHUR, RED, STEEL, reach, foot, suitcase, helmet, boots, pipe, pole, headOf, mouth } from 'film/props.js'
+import { ARTHUR, RED, STEEL, reach, stretch, foot, suitcase, helmet, boots, pipe, pole, headOf, mouth } from 'film/props.js'
 const MAN = await use('stickman')
 export default ({ cut }) => {
   const L = light({ from: [-6, -9, 12], reach: 14, sky: '#e4ebff', ground: '#77808f', fill: 1.4, power: 2.4 }), me = new MAN.Man('me', { color: ARTHUR }), hat = helmet(me.j.neck, [0, 0, .175]), bag = suitcase(), M = mouth(me); boots(me)
@@ -20,7 +20,7 @@ export default ({ cut }) => {
     draw(t, { shot, k }) {
       show(fall, shot === 0); show(space, shot === 1 || shot === 2); show(north, shot === 3); show(me.root, shot === 0 || shot === 3); show(bag, shot === 0 || shot === 3); look.background = ['#0b111d', SPACE, SPACE, '#b4cfe6'][shot]; look.bloom = [.12, .15, .15, .06][shot]; look.bloomFrom = .92; L.sun.intensity = [1.5, 2.2, 2.2, 2.5][shot]; L.sky.intensity = [1.45, 1.7, 1.7, 1.3][shot]; hat.visor(0); M.smile(0)
       if (shot === 0) {
-        const q = Math.max(0, t - .02), sq = Math.exp(-q * 9), sl = .55 * ss(q, .55, 1.6), x = R - .34 - .12 * sq; W.run(9 * Math.min(q, .02) + 1.2 * q); W.tint('#6f86ad', '#53688e', .5); me.pose([x - .06, .1, .1 - sl - .03 * ss(q, .7, .8)], [0, 13 - 5 * sq, -62], { torso: [-4, 0, 0], neck: [4, 12 * Math.sin(q * 20) * Math.exp(-q * 3), 0], legL: [-34 + 6 * Math.sin(q * 5), 26, 0], legR: [-12, -22, 0], kneL: 58, kneR: 34 }); me.look(0, 0, q < .5 ? .15 : .55 + .3 * Math.sin(q * 6)); const z = .1 - sl; reach(me, 'L', [R - .1, -.45, z + 1.0], [0, -1, -1]); reach(me, 'R', [R - .12, .75, z + .85], [0, 1, -1])
+        const q = Math.max(0, t - .02), sq = Math.exp(-q * 9), sl = .55 * ss(q, .55, 1.6), x = R - .34 - .12 * sq; W.run(9 * Math.min(q, .02) + 1.2 * q); W.tint('#6f86ad', '#53688e', .5); me.pose([x - .06, .1, .1 - sl - .03 * ss(q, .7, .8)], [0, 13 - 5 * sq, -62], { torso: [-4, 0, 0], neck: [4, 12 * Math.sin(q * 20) * Math.exp(-q * 3), 0], legL: [-34 + 6 * Math.sin(q * 5), 26, 0], legR: [-12, -22, 0], kneL: 58, kneR: 34 }); me.look(0, 0, q < .5 ? .15 : .55 + .3 * Math.sin(q * 6)); const z = .1 - sl; stretch(me, 'L', [R - .1, -.45, z + .82], [0, -1, -1]); stretch(me, 'R', [R - .12, .75, z + .8], [0, 1, -1])
         const b = ss(q, 0, .07) * (1 + .12 * Math.sin(q * 26) * Math.exp(-q * 5)); show(bang, q < .72); turn(bang, 0, 0, 0); bang.material.rotation = .12; bang.scale.set(BW * b + 1e-3, .62 * b + 1e-3, 1); sparks.forEach((o, i) => { const a = i * 2.4, v = 1 + 1.4 * rnd(i); show(o, q > 0 && q < .7); at(o, R - .3 - v * q * 1.5, .1 + Math.cos(a) * v * q * .6, .85 + Math.sin(a) * v * q + .4 * q - 2.5 * q * q) }); const h = headOf(me); dizzy.forEach((o, i) => { const a = q * 6 + i * 1.571; show(o, q > .75); at(o, h.x - .04 + .3 * Math.cos(a), h.y + .3 * Math.sin(a), h.z + .33) })
         const bx = q < .62 ? mix(-.5, R - .72, (q / .62) ** 1.4) : R - .72 - .14 * Math.abs(Math.sin((q - .62) * 7)) * Math.exp(-(q - .62) * 3); at(bag, bx, -.35, -.2 - .5 * sl); turn(bag, 0, 80 * Math.min(1, q / .62) + 6, 20)
       }

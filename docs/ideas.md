@@ -13,6 +13,8 @@ Notes from making `05_what_if_you_fell_through_the_earth` from story to final, o
 - The question before a final spoke of test frames, which films do not have.
 - A new explainer with three.js as engine starts with `scene.js` now, before it always got a Blender scene. Turning a video that only has a `scene.js` into a film would have crashed.
 - Pictures of results that are out of date are dimmed in the step list.
+- **Blunders nobody saw in thumbnails**, found by the user: the paper lay behind a fist, hands went through the helmet, the hand missed the shovel. Draft and final are looked over now (`pipeline/look_over.js`), and all hands and faces are there enlarged (`build/look.jpg`).
+- **Cut-off voice**: two lines stopped in the middle of a sentence on purpose, with a computer voice that sounds like a mistake. The script check says so now. The ends of words were also cut 60 ms after the last loud moment, and long sounds stopped hard at a cut.
 
 ## Worth doing, best first
 1. **Notes on the scene next to the storyboard.** After a new story the old `scene.js` stays and nothing says that it no longer fits. The step list could show "5 of 41 shots have no scene yet" before anybody renders.
@@ -25,3 +27,5 @@ Notes from making `05_what_if_you_fell_through_the_earth` from story to final, o
 8. Properties show the old result while a new one is being made.
 9. The hint "says what one sees anyway" also counts words on signs.
 10. A change of the description of a shot makes the scene anew, although the picture is the same.
+11. Show the enlarged hands and faces on the page, next to the warnings, so everybody can look, not only who opens the file.
+12. The look-over knows scenes in three.js only. Blender scenes have their own `CHECK` lines.

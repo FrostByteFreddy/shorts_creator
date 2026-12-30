@@ -94,9 +94,9 @@ def drag(r, q): return (nb(r, q, 180, 1600) + .5 * grains(r, q, 180, 400, 4500, 
 VO = A / 'voice.wav'; voice = os.environ.get('REEL_VOICE', '1') == '1' and VO.exists(); v = fill(load(VO, 'highpass=f=70,acompressor=threshold=0.12:ratio=3:attack=8:release=120:makeup=1.6')) if voice else np.zeros((N, 2))
 hop = SR // 100; rows = max(1, N // hop); level = np.sqrt((v[:rows * hop, 0].reshape(rows, hop) ** 2).mean(1) + 1e-12) if N >= hop else np.array([1e-6]); talk = level > .02; REF = float(np.sqrt((level[talk] ** 2).mean())) if talk.sum() > 20 else .12
 LIST = []                                                                  # name, start, end, extra dB
-for s in SHOTS:
+for s, after in zip(SHOTS, [*SHOTS[1:], {}]):                              # a long sound rings a little into the next shot, except when that one comes with a bang
     for name, a, b, g in sounds(s.get('sound')):
-        a0 = s['start'] + a; long = SOUNDS[name][2:]; LIST.append((name, a0, (s['start'] + b if b is not None else s['end'] + .35) if long else None, g))
+        a0 = s['start'] + a; long = SOUNDS[name][2:]; LIST.append((name, a0, (s['start'] + b if b is not None else s['end'] + (.35 if after.get('cut') == 'smash' else .7)) if long else None, g))
 for name, a, *more in E['sound']:
     if name not in SOUNDS: raise SystemExit(f'error: the scene asks for a sound "{name}" that does not exist. There are: {", ".join(SOUNDS)}')
     LIST.append((name, a, more[0] if SOUNDS[name][2:] and more else a + 1 if SOUNDS[name][2:] else None, 0))
@@ -109,7 +109,7 @@ for name, a, b, g in sorted(LIST, key=lambda x: x[1]):
         if b: x = np.resize(x, int((min(b, T) - a) * SR))
     else: x = globals()[name](r, ax(max(.3, min(b, T) - a))) if b else globals()[name](r)
     if name == 'riser': a = max(0, a - len(x) / SR)
-    if b: k = ax(len(x) / SR)[:len(x)]; e = len(x) / SR; i, o = min(.25, e / 4), min(.35, e / 3); x = x[:len(k)] * np.clip(k / i, 0, 1) * np.clip((e - k) / o, 0, 1)
+    if b: k = ax(len(x) / SR)[:len(x)]; e = len(x) / SR; i, o = min(.25, e / 4), min(.7, e / 3); x = x[:len(k)] * np.clip(k / i, 0, 1) * np.clip((e - k) / o, 0, 1)
     x = x * REF * db(SOUNDS[name][1] + g) / max(loud(x, .4 if b else .05), 1e-9); p = 0 if b else .28 * (r.random() - .5); i = int(a * SR); x = x[:N - i]
     fx[i:i + len(x)] += np.stack([x * (1 - p), x * (1 + p)], 1); told.append((name, i, len(x), bool(b)))
 if told:                                                                   # a little room around the made-up sounds, or they sound like a computer

@@ -11,14 +11,14 @@ else:
     keep = D / '.studio/said'; keep.mkdir(parents=True, exist_ok=True); voice, engine, used = S['voice'], None, set()
     def say(text, speed):
         global engine
-        f = keep / (hashlib.sha256(json.dumps([text, voice, speed]).encode()).hexdigest()[:24] + '.npy'); used.add(f.name)
+        f = keep / (hashlib.sha256(json.dumps([text, voice, speed, 'whole']).encode()).hexdigest()[:24] + '.npy'); used.add(f.name)
         if f.exists(): return np.load(f)
         if not engine:
             from kokoro_onnx import Kokoro
             K = 'tools/kokoro'; v = np.fromfile(f'{K}/voices/{voice}.bin', 'f4').reshape(-1, 1, 256); np.savez(A / '.voices.npz', **{voice: v}); engine = Kokoro(f'{K}/onnx/model.onnx', str(A / '.voices.npz')); (A / '.voices.npz').unlink()
-        w, sr = engine.create(text, voice=voice, speed=speed, lang='en-gb' if voice[0] == 'b' else 'en-us'); w = np.asarray(w, 'f4').ravel(); on = np.flatnonzero(abs(w) > .01)
+        w, sr = engine.create(text, voice=voice, speed=speed, lang='en-gb' if voice[0] == 'b' else 'en-us'); w = np.asarray(w, 'f4').ravel(); on = np.flatnonzero(abs(w) > .002)
         if sr != SR or not len(on): raise SystemExit(f'error: the voice said nothing for "{text[:60]}"')
-        w = w[max(0, on[0] - 600):on[-1] + 1500]; np.save(f, w); return w
+        w = w[max(0, on[0] - 600):on[-1] + 1500]; n = min(480, len(w)); w[-n:] *= np.linspace(1, 0, n); np.save(f, w); return w
     t, out, L = .25, [np.zeros(int(.25 * SR), 'f4')], []
     for l in S['lines']:
         w = say(l[0], round(S.get('speed', 1) * more(l).get('pace', 1), 3)) if l[0].strip() else np.zeros(0, 'f4'); gap = np.zeros(int(l[1] * SR), 'f4'); d = len(w) / SR; L.append(dict(text=l[0], start=round(t, 3), end=round(t + d, 3))); out += [w, gap]; t += d + len(gap) / SR

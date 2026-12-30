@@ -248,6 +248,8 @@ class Worker:
         with self.lock:
             if m := re.match(r'WARNING (storyboard|sound): ', line):
                 self.state['warnings'].append(line[m.end():][:400])
+            if line.startswith('WARNING look: '):                          # the scene counts its own seconds, the page those of the whole film
+                self.state['warnings'].append(re.sub(r'\bat ([\d.]+) s$', lambda m: f'at {float(m[1]) + self.look_from:.1f} s', line[14:])[:400] + '.')
             if line.startswith(('LOST', 'EXPORT LOST')) and line not in self.state['warnings']:
                 self.state['warnings'].append(line[:400])
             elif line.startswith('CHECK') and not re.match(r'CHECK (\d+|frame \d+) ', line):
@@ -491,11 +493,24 @@ class Worker:
         q = p.frame_spec(step)
         return f'{p.id}/frame/{step if step != "test" else "final"}/{q["engine"]}/{p.set["width"]}x{p.set["height"]}@{q["percent"]}/{q["samples"] or q["fast"]}'
 
+    look_from = 0
+
+    def look_over(self, c, step, env, start=0):
+        """Limbs through things, hands that miss, jumps, and all hands and faces enlarged in build/look.jpg. Only advice, never a reason to stop."""
+        if not c.web or step not in ('draft', 'final') or not c.scene_stage(step).outputs[0].endswith('.three'):
+            return
+        self.look_from = start
+        try:
+            self.run(['python3', ROOT / 'pipeline/three_frames.py', 'look', c.dir], env=env)
+        except Failed:
+            self.state['warnings'].append(f'"{c.title}" could not be looked over for blunders, see the log.')
+
     def shoot(self, p, c, step, fresh):
         """All pictures of one scene of a film. Sound and captions belong to the film, so changing them never costs a frame."""
         self.part, self.shots, self.rate_key = c.id, [], self.rate_name(c, step)
         spec, out, env = c.frame_spec(step), c.frame_dir(step), {**c.env(), 'REEL_VOICE': '1' if c.voice_on else '0', 'UNREAL_ROOT': c.set['unreal_root']}
-        want = next(x['frames'] for x in read_json(p.dir / 'audio/timing.json')['scenes'] if c.id.endswith('--' + x['id']))
+        part = next(x for x in read_json(p.dir / 'audio/timing.json')['scenes'] if c.id.endswith('--' + x['id']))
+        want = part['frames']
         if self.state.get('frames'):
             self.state['frames'] = {**self.state['frames'], 'done': 0, 'total': want, 'before': 0}       # the counter of the scene before is over
         with FileLock(c.meta / 'building.lock'):
@@ -514,6 +529,7 @@ class Worker:
             info = read_json(c.dir / 'build/scene.json')
             if (info['first'], info['last'], info['fps']) != (1, want, p.set['fps']):
                 raise Failed(f'"{c.title}" has frames {info["first"]} to {info["last"]} at {info["fps"]:g} per second, but the film needs exactly {want} at {p.set["fps"]}. The length comes from the voice, do not set it in the scene.')
+            self.look_over(c, step, env, part['start'])
             scene = c.stage_file(c.scene_stage(step), c.scene_stage(step).outputs[0])
             pin = scene.with_name(f'pinned_{self.id}{scene.suffix}')
             link_or_copy(scene, pin)
@@ -609,6 +625,7 @@ class Worker:
 
     def pictures(self, p, step, tmp, r, building, env):
         info = read_json(p.work / 'build/scene.json')
+        self.look_over(p, step, env)
         spec, frames = p.frame_spec(step), self.choose(p, step, info)
         out, ext = p.frame_dir(step), spec['format']
         out.mkdir(parents=True, exist_ok=True)

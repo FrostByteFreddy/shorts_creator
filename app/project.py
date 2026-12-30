@@ -13,7 +13,7 @@ PART = '--'                                                              # FILM-
 SOURCE_EXT = {'.py', '.js', '.json', '.md', '.txt', '.sh'}
 NOT_SOURCE = {'work', 'build', 'out', 'audio', 'refs', '__pycache__'}
 RENDER_CODE = ['pipeline/frames.py', 'kit/cycles_gpu.py']
-THREE_CODE = ['pipeline/three_frames.py']
+THREE_CODE = ['pipeline/three_frames.py']                                  # look_over.js only looks, it never changes a picture
 UNREAL_CODE = ['unreal/render.sh', 'unreal/helper.py', 'unreal/export_scene.py', 'unreal/build_level.py', 'unreal/queue.py']
 CAR_TEMPLATE = {
     'kind': 'car', 'music': {'file': 'assets/music/cigarettes_cut.wav', 'bpm': 144}, 'plate': ['BE', '5806'],

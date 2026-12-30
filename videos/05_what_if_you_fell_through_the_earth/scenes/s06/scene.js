@@ -3,7 +3,7 @@ import { use, light, look, ss, hump, mix, clamp, group, mat, ball, at, turn, siz
 import { HOLE } from 'film/parts.js'
 import { snowfall, YEL } from 'film/earth.js'
 import { wall, streaks, drift } from 'film/tunnel.js'
-import { ARTHUR, RIM, reach, handOf, suitcase, helmet, boots, pole, tourist, idle } from 'film/props.js'
+import { ARTHUR, RIM, reach, handOf, headOf, suitcase, helmet, boots, pole, tourist, idle } from 'film/props.js'
 const MAN = await use('stickman')
 export default ({ cut }) => {
   const L = light({ from: [-6, -9, 12], reach: 7, sky: '#e4ebff', ground: '#8794a8', fill: 1.35, power: 2.5 }), me = new MAN.Man('me', { color: ARTHUR }), hat = helmet(me.j.neck, [0, 0, .175]), bag = suitcase(); boots(me)
@@ -16,7 +16,7 @@ export default ({ cut }) => {
       const out = shot === 0 || shot === 4, wide = shot === 4; show(ice, out); show(fall, !out); birds.forEach(g => show(g, wide)); (out ? ice : world).add(me.root); (out ? ice : world).add(bag); turn(world, 0, 0, 0); look.background = out ? '#b4cfe6' : '#120a08'; look.bloom = out ? .06 : .16; look.bloomFrom = .92; look.exposure = 1; L.sun.intensity = out ? 2.5 : .9; L.sky.intensity = out ? 1.35 : 1.1; hat.visor(1); warm.intensity = 10; near.intensity = 7; show(sun, false)
       if (shot === 0) {
         const q = t - step, sh = ss(t, .5 - .2, .5), m = ss(q, -.22, .1), g = Math.max(0, q - .04), x = mix(-HOLE - .42, -.1, m), z = RIM * hump(q, -.24, .12, .14) - 7 * g * g, nod = hump(t, .62, .98, .15); hat.visor(sh); snow.draw(t); me.play('stand', t, [x, 0, z], 74 * ss(q, -.34, -.12) + 6, { torso: [1, 0, 0], neck: [2 + 12 * nod, 0, 0], legL: [-40 * hump(q, -.25, .3, .15), 4, 0], legR: [8 * m, -4, 0], kneL: 40 * hump(q, -.25, .3, .15), kneR: 6, eyes: [0, 0, MAN.blink(t + .9)] })
-        const up = hump(t, .12, .75, .18); reach(me, 'R', mix([x + .16, -.05, z + .84], [x + .17, -.2, z + 1.74], up), [1, .2, -.4]); const h = reach(me, 'L', [x - .17, 0, z + .82 + .5 * ss(q, .1, .4)], [-1, .3, 0]); at(bag, h.x - .02, h.y, h.z); turn(bag, 0, 25 * ss(q, .05, .35), 78)
+        const up = hump(t, .12, .75, .18); reach(me, 'R', mix([x + .16, -.05, z + .84], headOf(me, [.14, -.28, -.02]).toArray(), up), [1, .2, -.4]); const h = reach(me, 'L', [x - .17, 0, z + .82 + .5 * ss(q, .1, .4)], [-1, .3, 0]); at(bag, h.x - .02, h.y, h.z); turn(bag, 0, 25 * ss(q, .05, .35), 78)
       }
       if (shot > 0 && shot < 4) {
         const T0 = cut.dive.start, a = clamp((t - T0) / (MID - T0)), b = clamp((t - MID) / (s - MID)), z = t < MID ? 46 * (t - T0) : 46 * (MID - T0) + 46 * (t - MID) - 38 * (t - MID) ** 2 / (2 * (s - MID)), v = 1 - .8 * b; W.run(z); const stops = [[0, '#7a5238', 0], [.24, '#a0452f', .12], [.42, '#d9622c', .45], [.62, '#f5a13a', .85], [.86, '#ffcb62', .8], [1, '#ffe39a', .85]], p = t < MID ? a : 1 - b * .97, i = Math.max(0, stops.findLastIndex(x => x[0] <= p)), A = stops[i], B = stops[Math.min(i + 1, 5)], w = B === A ? 0 : (p - A[0]) / (B[0] - A[0]); W.tint(A[1], B[1], w, mix(A[2], B[2], w)); S.draw(z * 1.4, mix(.6, 3, v), .5 * v)

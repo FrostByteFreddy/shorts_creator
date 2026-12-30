@@ -199,6 +199,8 @@ def film():
             (c.dir / 'scene.py').unlink()
         f = c.dir / ('scene.js' if three else 'scene.py')
         f.write_text(f.read_text().replace("'#e07a2c'" if three else '(.75, .3, .05)', col))
+        if three:                                                          # an arm that sticks in the cube: has to be found
+            f.write_text(f.read_text().replace('import { box,', 'import { tube, group, box,').replace('  const shots', "  tube('elbL rod', [-2, 0, 1], [0, 0, 1], .05, mat('arm', '#1030ff'), group('him'))\n  const shots"))
     r, d, _ = run('film', 'draft')
     if r:
         n = r['total']
@@ -206,6 +208,9 @@ def film():
         video('film', r, d, 'draft.mp4', 480, 270, 30, n, colours=False)
         a, b = colour(d / 'draft.mp4', 25 / 30 - .01), colour(d / 'draft.mp4', 26 / 30 - .01)
         check('film: the cut is on the exact frame', a[0] > a[2] and b[2] > b[0], (a, b))
+        found = [w for w in r['warnings'] if 'goes through part' in w]
+        check('film: the arm in the cube is found, with its second in the film', len(found) == 1 and .85 < float(found[0].split(' at ')[1].split(' s')[0]) < 1.85, r['warnings'])
+        check('film: enlarged pictures are there', (Project('film').scenes()[1].dir / 'build/look.jpg').is_file())
         check('film: both programs drew', r['engine'] == 'mixed', r['engine'])
 
 

@@ -1,9 +1,11 @@
 """python3 pipeline/three_frames.py build SCENE_DIR                             scene.js + kit + characters -> build/scene.three (one file with everything), build/scene.json, audio/events.json
 python3 pipeline/three_frames.py frames X.three OUTDIR PERCENT f,f,f | FIRST-LAST      pictures, resumable, REEL_SIZE and REEL_FORMAT as in frames.py
+python3 pipeline/three_frames.py look SCENE_DIR                                looks for blunders -> build/look.json (what a program finds), build/look.jpg (hands and faces enlarged), pipeline/look_over.js
 A browser without a window draws, on the graphics card. It gets an empty profile of its own and cannot reach the internet. The pixels are read straight from the card: some browsers put noise into pictures that leave a page the usual way."""
-import sys, os, json, re, shutil, signal, subprocess, tempfile, threading, time, queue, secrets
+import sys, os, json, hashlib, re, shutil, signal, subprocess, tempfile, threading, time, queue, secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parent.parent; LIB = ROOT / 'tools/three'; KEY = secrets.token_hex(8); mode, src, *rest = sys.argv[1:]
 BROWSERS = ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser', 'brave', 'brave-browser', 'microsoft-edge', *(f'/Applications/{n}.app/Contents/MacOS/{n}' for n in ('Google Chrome', 'Chromium', 'Brave Browser', 'Microsoft Edge'))]
 GPU = [['--use-angle=metal']] if sys.platform == 'darwin' else [['--use-angle=gl-egl'], ['--use-angle=vulkan', '--enable-features=Vulkan'], []]
@@ -16,6 +18,11 @@ if (Q.mode === 'build') {
   const L = s.total, at = [...new Set([1, ...s.info.shots.map(x => Math.round((x.first + x.last) / 2)), L])], once = at.map(f => (s.frame(f), read())); let odd = []
   for (const i of at.keys()) { const j = at.length - 1 - i; s.frame(at[j]); const b = read(); let d = 0; for (let k = 0; k < n; k += 4) if (Math.abs(b[k] - once[j][k]) > 2 || Math.abs(b[k + 1] - once[j][k + 1]) > 2 || Math.abs(b[k + 2] - once[j][k + 2]) > 2) d++; if (d > n / 4 / 2000) odd.push(at[j]) }
   await send('info', JSON.stringify({ info: s.info, events: s.events, odd, tried: at.length, triangles: s.r.info.render.triangles }))
+} else if (Q.mode === 'scan') { const { scan } = await import('/files/look_over.js'); await send('found', JSON.stringify(scan(s)))
+} else if (Q.mode === 'close') {
+  const { places } = await import('/files/look_over.js')
+  for (const { frame, shot } of Q.at) for (const p of places(s, frame, Q.w, Q.h)) { const b = new Uint8Array(p.n * p.n * 4); g.bindFramebuffer(g.READ_FRAMEBUFFER, null); g.readPixels(p.x, p.y, p.n, p.n, g.RGBA, g.UNSIGNED_BYTE, b); await send(`crop/${p.n}/${frame}/${shot}`, b) }
+  await send('done', '')
 } else { let before; for (const f of Q.frames) { s.frame(f); const b = read(); await before; before = send('frame/' + f, b) } await before; await send('done', '') }
 </script>'''
 
@@ -86,6 +93,25 @@ if mode == 'build':
         json.dump(q['info'], open(d / 'build/scene.json', 'w'), indent=1); json.dump(q['events'], open(d / 'audio/events.json', 'w'), indent=1); json.dump(data, open(d / 'build/scene.three', 'w'))
         print(f'CHECK shots {len(q["info"]["shots"])} frames {q["info"]["last"]}'); print(f'CHECK same picture every time, {q["tried"]} frames drawn twice'); return True
     browse(data, dict(mode='build', w=W // 8 * 2, h=H // 8 * 2), got)
+elif mode == 'look':
+    d = Path(src); data = json.load(open(d / 'build/scene.three', encoding='utf-8')); info = json.load(open(d / 'build/scene.json')); js = (ROOT / 'pipeline/look_over.js').read_text(encoding='utf-8'); data['files']['look_over.js'] = js
+    sign = hashlib.sha256((json.dumps(data, sort_keys=True) + f'{W}x{H}').encode()).hexdigest(); old = json.load(open(d / 'build/look.json')) if (d / 'build/look.json').exists() and (d / 'build/look.jpg').exists() else {}
+    if old.get('sign') != sign:
+        found = []; crops = []
+        def scanned(name, b): found.extend(json.loads(b)); return True
+        def cropped(name, b):
+            if name == 'done': return True
+            _, n, f, shot = name.split('/', 3); crops.append((int(f), unquote(shot), int(n), b))
+        browse(data, dict(mode='scan', w=160, h=160 * H // W // 2 * 2), scanned); big = 3840 / max(W, H)
+        at = {(round(s['first'] + (s['last'] - s['first']) * k), s['name']) for s in info['shots'] for k in (.2, .55, .9)} | {(q['frame'], q['shot']) for q in found}
+        browse(data, dict(mode='close', w=round(W * big), h=round(H * big), at=[dict(frame=f, shot=n) for f, n in sorted(at)]), cropped)
+        from PIL import Image, ImageDraw
+        N, wide = 380, 5; sheet = Image.new('RGB', (N * wide, (N + 22) * max(1, -(-len(crops) // wide))), '#1b1b1b'); pen = ImageDraw.Draw(sheet)
+        for i, (f, shot, n, b) in enumerate(crops):
+            x, y = i % wide * N, i // wide * (N + 22); sheet.paste(Image.frombytes('RGBA', (n, n), b).transpose(Image.FLIP_TOP_BOTTOM).convert('RGB').resize((N - 6, N - 6)), (x, y)); bad = any(q['frame'] == f and q['shot'] == shot for q in found); pen.text((x + 4, y + N - 3), f'{shot}  {(f - 1) / info["fps"]:.1f} s', fill='#ff8a7a' if bad else '#ffffff')
+        sheet.save(d / 'build/look.jpg', quality=88); old = dict(sign=sign, found=found, crops=len(crops)); json.dump(old, open(d / 'build/look.json', 'w'), indent=1)
+    for q in old['found'][:8]: print(f'WARNING look: {q["shot"]}: {q["text"]} at {(q["frame"] - 1) / info["fps"]:.1f} s')
+    print(f'CHECK look {len(info["shots"])} shots, {len(old["found"])} things found, {old["crops"]} enlarged pictures in build/look.jpg')
 else:
     data = json.load(open(src, encoding='utf-8')); out, pc, pick = Path(rest[0]), int(rest[1]), rest[2]; out.mkdir(parents=True, exist_ok=True); ext = os.environ.get('REEL_FORMAT', 'jpg'); w, h = (max(2, int(x * pc / 100)) for x in (W, H))
     F = list(range(int(pick.split('-')[0]), int(pick.split('-')[1]) + 1)) if '-' in pick else [int(x) for x in pick.split(',')]; F = [f for f in F if not (out / f'{f:04d}.{ext}').exists()]; ff = None; prev = None; t = time.time()

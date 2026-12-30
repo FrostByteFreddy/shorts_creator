@@ -25,7 +25,7 @@
   "move": "push",
   "sound": "birds soft",
   "start": 4.35,
-  "end": 6.326,
+  "end": 6.457,
   "scene": "s01"
  },
  {
@@ -35,8 +35,8 @@
   "at": 0,
   "move": "still",
   "sound": "birds soft, tick 2.3",
-  "start": 6.326,
-  "end": 8.79,
+  "start": 6.457,
+  "end": 9.617,
   "scene": "s01"
  },
  {
@@ -49,8 +49,8 @@
   "move": "pull",
   "music": "start",
   "sound": "swish 0.1, blip 0.9",
-  "start": 8.79,
-  "end": 11.333,
+  "start": 9.617,
+  "end": 12.167,
   "scene": "s01"
  },
  {
@@ -59,8 +59,8 @@
   "size": "wide",
   "move": "drift",
   "sound": "dig 0.1, dig 0.9, dig 1.7",
-  "start": 11.333,
-  "end": 14.183,
+  "start": 12.167,
+  "end": 15.017,
   "scene": "s02"
  },
  {
@@ -71,8 +71,8 @@
   "why": "the same swing of the shovel",
   "music": "stop",
   "sound": "clank 0.25 loud, snap 0.55",
-  "start": 14.183,
-  "end": 16.783,
+  "start": 15.017,
+  "end": 17.617,
   "scene": "s02"
  },
  {
@@ -83,8 +83,8 @@
   "why": "one small shovel, then this",
   "move": "rise",
   "sound": "drill, wind soft",
-  "start": 16.783,
-  "end": 20.174,
+  "start": 17.617,
+  "end": 21.128,
   "scene": "s02"
  },
  {
@@ -95,8 +95,8 @@
   "cut": "match",
   "why": "the round top of the tower wheel becomes the ball",
   "sound": "bonk 0.3 loud, swish 2",
-  "start": 20.174,
-  "end": 25.296,
+  "start": 21.128,
+  "end": 26.267,
   "scene": "s02"
  },
  {
@@ -105,8 +105,8 @@
   "size": "wide",
   "sound": "riser 0.9, thud 0.95",
   "music": "start",
-  "start": 25.3,
-  "end": 27.52,
+  "start": 26.267,
+  "end": 28.546,
   "scene": "s03"
  },
  {
@@ -117,8 +117,8 @@
   "why": "the pipe still rings when he steps",
   "move": "fall",
   "sound": "clink 0.1, whoosh 1.5 loud",
-  "start": 27.52,
-  "end": 29.72,
+  "start": 28.546,
+  "end": 30.746,
   "scene": "s03"
  },
  {
@@ -129,8 +129,8 @@
   "why": "he falls into the picture",
   "move": "follow",
   "sound": "rush loud",
-  "start": 29.72,
-  "end": 32.32,
+  "start": 30.746,
+  "end": 33.346,
   "scene": "s03"
  },
  {
@@ -139,8 +139,8 @@
   "size": "medium",
   "move": "follow",
   "sound": "rush 0-2.6 soft, hum 1.5",
-  "start": 32.32,
-  "end": 36.603,
+  "start": 33.346,
+  "end": 37.656,
   "scene": "s03"
  },
  {
@@ -151,8 +151,8 @@
   "move": "pull",
   "music": "stop",
   "sound": "hum soft, squeak 2.6 soft",
-  "start": 36.603,
-  "end": 40.933,
+  "start": 37.656,
+  "end": 42.1,
   "scene": "s03"
  },
  {
@@ -163,8 +163,8 @@
   "why": "from hanging still to four quick hits",
   "sound": "clunk 0.05, vacuum 0.2",
   "music": "full",
-  "start": 40.933,
-  "end": 41.983,
+  "start": 42.1,
+  "end": 43.15,
   "scene": "s04"
  },
  {
@@ -173,8 +173,8 @@
   "size": "detail",
   "cut": "action",
   "sound": "vacuum, tick 0.45",
-  "start": 41.983,
-  "end": 42.583,
+  "start": 43.15,
+  "end": 43.75,
   "scene": "s04"
  },
  {
@@ -183,8 +183,8 @@
   "size": "close",
   "cut": "action",
   "sound": "click 0.3",
-  "start": 42.583,
-  "end": 43.183,
+  "start": 43.75,
+  "end": 44.35,
   "scene": "s04"
  },
  {
@@ -194,8 +194,8 @@
   "cut": "action",
   "move": "fall",
   "sound": "clank 0.1",
-  "start": 43.183,
-  "end": 43.883,
+  "start": 44.35,
+  "end": 45.05,
   "scene": "s04"
  },
  {
@@ -207,8 +207,8 @@
   "music": "stop",
   "move": "drift",
   "sound": "breath 0.6 loud, breath 2.6 loud",
-  "start": 43.883,
-  "end": 48.347,
+  "start": 45.05,
+  "end": 49.538,
   "scene": "s04"
  },
  {
@@ -217,8 +217,8 @@
   "size": "close",
   "move": "push",
   "sound": "breath 0.5 loud",
-  "start": 48.347,
-  "end": 50.433,
+  "start": 49.538,
+  "end": 52.029,
   "scene": "s04"
  },
  {
@@ -228,8 +228,8 @@
   "cut": "smash",
   "why": "the wall finishes the sentence",
   "sound": "hit 0.02 loud, squeak 0.7, squeak 1.1",
-  "start": 50.433,
-  "end": 52.383,
+  "start": 52.033,
+  "end": 53.983,
   "scene": "s05"
  },
  {
@@ -237,8 +237,8 @@
   "see": "The Earth from above, turning. A straight pipe. The dot inside drifts sideways and hits the wall",
   "size": "wide",
   "sound": "hum soft, blip 0.8 loud, bonk 3 loud",
-  "start": 52.383,
-  "end": 57.545,
+  "start": 53.983,
+  "end": 59.223,
   "scene": "s05"
  },
  {
@@ -251,8 +251,8 @@
   "move": "drift",
   "sound": "swish 1.9, blip 2.4",
   "music": "low",
-  "start": 57.545,
-  "end": 61.064,
+  "start": 59.223,
+  "end": 62.866,
   "scene": "s05"
  },
  {
@@ -263,8 +263,8 @@
   "why": "the wind is there before the snow",
   "move": "still",
   "sound": "wind, drag, snow 0.4, snow 1.4, snow 2.4",
-  "start": 61.064,
-  "end": 64.264,
+  "start": 62.866,
+  "end": 66.066,
   "scene": "s05"
  },
  {
@@ -273,8 +273,8 @@
   "size": "medium",
   "sound": "wind soft, click 0.5, swish 1.2",
   "music": "full",
-  "start": 64.267,
-  "end": 66.317,
+  "start": 66.067,
+  "end": 68.117,
   "scene": "s06"
  },
  {
@@ -285,8 +285,8 @@
   "why": "the step becomes the fall",
   "move": "follow",
   "sound": "whoosh 0.1, hum",
-  "start": 66.317,
-  "end": 68.117,
+  "start": 68.117,
+  "end": 69.917,
   "scene": "s06"
  },
  {
@@ -296,8 +296,8 @@
   "at": 0,
   "move": "push",
   "sound": "rumble, sub 2.6",
-  "start": 68.117,
-  "end": 72.698,
+  "start": 69.917,
+  "end": 74.565,
   "scene": "s06"
  },
  {
@@ -310,8 +310,8 @@
   "move": "rise",
   "sound": "hum soft",
   "music": "low",
-  "start": 72.698,
-  "end": 75.392,
+  "start": 74.565,
+  "end": 77.356,
   "scene": "s06"
  },
  {
@@ -323,8 +323,8 @@
   "at": 0,
   "move": "still",
   "sound": "wind soft",
-  "start": 75.392,
-  "end": 82.362,
+  "start": 77.356,
+  "end": 85.5,
   "scene": "s06"
  },
  {
@@ -333,8 +333,8 @@
   "size": "medium",
   "music": "stop",
   "sound": "wind soft, tick 0.6, tick 1.4, tick 2.2, tick 3",
-  "start": 82.367,
-  "end": 86.017,
+  "start": 85.5,
+  "end": 89.15,
   "scene": "s07"
  },
  {
@@ -344,8 +344,8 @@
   "cut": "action",
   "why": "the look becomes the reach",
   "sound": "swish 0.15, clink 0.5",
-  "start": 86.017,
-  "end": 87.317,
+  "start": 89.15,
+  "end": 90.45,
   "scene": "s07"
  },
  {
@@ -355,8 +355,8 @@
   "cut": "cut",
   "move": "still",
   "sound": "squeak 0.8 soft, whoosh 1.3",
-  "start": 87.317,
-  "end": 89.517,
+  "start": 90.45,
+  "end": 92.65,
   "scene": "s07"
  },
  {
@@ -367,8 +367,8 @@
   "cut": "match",
   "why": "the round hole becomes the round Earth",
   "sound": "swish 0.4",
-  "start": 89.517,
-  "end": 92.835,
+  "start": 92.65,
+  "end": 96.01,
   "scene": "s07"
  },
  {
@@ -378,8 +378,8 @@
   "at": 0,
   "cut": "action",
   "sound": "swish 0.1, pop 0.5",
-  "start": 92.835,
-  "end": 94.316,
+  "start": 96.01,
+  "end": 97.595,
   "scene": "s07"
  },
  {
@@ -389,8 +389,8 @@
   "at": 0,
   "cut": "action",
   "sound": "swish 0.1, pop 0.5",
-  "start": 94.316,
-  "end": 95.898,
+  "start": 97.595,
+  "end": 99.267,
   "scene": "s07"
  },
  {
@@ -398,8 +398,8 @@
   "see": "He rises again, tired, bearded. The edge. The suitcase",
   "size": "medium",
   "sound": "wind soft, breath 1.2",
-  "start": 95.9,
-  "end": 98.75,
+  "start": 99.267,
+  "end": 102.117,
   "scene": "s08"
  },
  {
@@ -409,8 +409,8 @@
   "cut": "action",
   "why": "the same grip as before, now it opens",
   "sound": "squeak 0.6 soft, swish 1.1",
-  "start": 98.75,
-  "end": 100.45,
+  "start": 102.117,
+  "end": 103.817,
   "scene": "s08"
  },
  {
@@ -420,8 +420,8 @@
   "cut": "action",
   "why": "the free hand lands on the edge",
   "sound": "thud 0.15, snow 0.8, snow 1.2",
-  "start": 100.45,
-  "end": 102.65,
+  "start": 103.817,
+  "end": 106.017,
   "scene": "s08"
  },
  {
@@ -431,8 +431,8 @@
   "cut": "cut",
   "move": "pull",
   "sound": "wind",
-  "start": 102.65,
-  "end": 104.981,
+  "start": 106.017,
+  "end": 108.468,
   "scene": "s08"
  },
  {
@@ -440,8 +440,8 @@
   "see": "His hands hold the ticket, stuck together with tape",
   "size": "detail",
   "sound": "wind soft, rip 0.3 soft",
-  "start": 104.981,
-  "end": 107.381,
+  "start": 108.468,
+  "end": 110.868,
   "scene": "s08"
  },
  {
@@ -451,8 +451,8 @@
   "cut": "smash",
   "why": "from the ticket to the thing he never wanted",
   "sound": "bell 0.4, motor soft, pop 2.4, swish 3.2",
-  "start": 107.381,
-  "end": 112.567,
+  "start": 110.868,
+  "end": 116.067,
   "scene": "s08"
  }
 ]

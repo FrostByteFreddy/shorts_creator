@@ -750,6 +750,7 @@ class Story(Api):
 
     def test_hints(self):
         from app.story import new_story, script_hints
+        self.assertIn('stops in the middle of a sentence', ' '.join(script_hints(new_story('story', 60), [[['The most peaceful moment of his', .1]]])))
         t = script_hints(new_story('story', 60), [[['Imagine if you fall at 2,000 kilometers per hour. ' * 5, .1]]])
         for w in ('Worn-out', 'picture', 'silence', 'shot list'):
             self.assertTrue(any(w in x for x in t), (w, t))

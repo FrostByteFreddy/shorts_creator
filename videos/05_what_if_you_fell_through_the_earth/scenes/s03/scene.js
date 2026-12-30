@@ -2,7 +2,7 @@
 import { use, light, look, ss, hump, mix, clamp, group, mat, box, ball, disc, lathe, at, turn, size, show, rnd, lamp, color } from 'kit'
 import { garden, shaft, C, HOLE } from 'film/parts.js'
 import { wall, streaks, drift } from 'film/tunnel.js'
-import { ARTHUR, reach, handOf, headOf, suitcase, pipe, sign, mouth } from 'film/props.js'
+import { ARTHUR, reach, stretch, handOf, headOf, suitcase, pipe, sign, mouth } from 'film/props.js'
 const MAN = await use('stickman')
 export default ({ cut }) => {
   const L = light({ from: [-9, -10, 15], reach: 9, centre: [0, 1, 0], sky: '#cfe6ff', ground: '#8a9a62', fill: 1.4, power: 3, soft: 4 }), me = new MAN.Man('me', { color: ARTHUR }), M = mouth(me), bag = suitcase(), RIM = .62
@@ -21,13 +21,13 @@ export default ({ cut }) => {
       }
       if (shot === 1) {                                                    // stands on the rim, holds his nose, one step
         const q = t - j, s = ss(q, -.16, .22), n = ss(t, cut.jump.start + .35, cut.jump.start + .75), f = Math.max(0, q - .02), z = RIM + .24 * Math.sin(Math.min(1, f / .3) * 3.14) * (f < .3) - 6 * Math.max(0, f - .16) ** 2, x = mix(-HOLE - .02, -.1, s); at(tube_, 0, 0, RIM); turn(tube_, 0, 0, 0); puff.forEach(o => size(o, 0)); me.play('stand', t, [x, 0, z], 82, { torso: [-3 + 5 * s, 0, 0], neck: [mix(8, -3, n), 0, 0], legL: [-34 * s, 5, 0], legR: [6 * s, -5, 0], kneL: 22 * s, kneR: 8 * s, eyes: [-8, 0, 1 - .95 * n] })
-        const h = headOf(me, [0, -.2, -.05]); reach(me, 'L', mix([x + .1, -.18, z + .9], [h.x, h.y, h.z], n), [.3, -1, -.6]); const g = reach(me, 'R', [x - .05, .16 + .1 * s, z + .82 + .5 * ss(q, .15, .6)], [-1, .3, 0]); at(bag, g.x - .02, g.y, g.z); turn(bag, 0, 10 * Math.sin(t * 3) + 25 * ss(q, .2, .6), 80)
+        const h = headOf(me, [0, -.2, -.05]); reach(me, 'L', mix([x + .1, -.18, z + .9], [h.x, h.y, h.z], n), [.3, -1, -.6]); const g = reach(me, 'R', [x - .05, .34 + .04 * s, z + .82 + .5 * ss(q, .15, .6)], [-1, .3, 0]); at(bag, g.x - .02, g.y, g.z); turn(bag, 0, 10 * Math.sin(t * 3) + 25 * ss(q, .2, .6), 80)
       }
       if (shot === 2 || shot === 3) {
         const q = v(t), z = run(t), f = Math.sin(t * 34), g = Math.sin(t * 27 + 1), slow = shot === 3 ? clamp((t - b) / (c - b)) : 0; W.run(z); W.tint('#9fb2cf', '#3d4f70', slow, .12 * (1 - slow)); S.draw(z * 1.5, mix(.12, 3, q), .75 * q ** .7); const D = drift(t, 1)
         me.pose([0, .05, shot === 2 ? 0 : .03 * f * q], [-8 * q + 4 * Math.sin(t * 2), 0, shot === 2 ? 6 : 14 + 16 * slow], { torso: D.torso, neck: [-6 + 2 * f * q, 0, 2 * g * q], legL: mix([-26 + 12 * f, 16, 0], D.legL, slow), legR: mix([-6 - 12 * g, -16, 0], D.legR, slow), kneL: mix(52, 30, slow), kneR: mix(46, 26, slow) })
         const wob = q * (shot === 2 ? 1 : 1 - slow); me.j.neck.children[0].scale.set(1 - .1 * wob + .025 * f * wob, 1, 1 + .26 * wob + .04 * g * wob); me.look(0 + 10 * wob, 3 * g * wob, mix(1, .35 + .12 * f, wob)); M.open(wob * (1.35 + .3 * g))
-        reach(me, 'L', mix([-.34 + .03 * f, -.05, 1.08 + .03 * g], [-.5, -.1, .55 + .05 * Math.sin(t)], slow), [-1, .2, 0]); const h = reach(me, 'R', mix([.3 + .03 * g, 0, 1.12 + .03 * f], [.56, -.05, .66 + .05 * Math.sin(t * .9)], slow), [1, .2, 0]); at(bag, h.x, h.y, h.z); turn(bag, 0, mix(188 + 6 * f, 292 + 8 * Math.sin(t * 1.1), slow), 10 * g * q)
+        stretch(me, 'L', mix([-.44 + .03 * f, -.05, 1.08 + .03 * g], [-.5, -.1, .55 + .05 * Math.sin(t)], slow), [-1, .2, 0]); const h = stretch(me, 'R', mix([.42 + .03 * g, 0, 1.08 + .03 * f], [.56, -.05, .66 + .05 * Math.sin(t * .9)], slow), [1, .2, 0]); at(bag, h.x, h.y, h.z); turn(bag, 0, mix(188 + 6 * f, 292 + 8 * Math.sin(t * 1.1), slow), 10 * g * q)
       }
       if (shot === 4) { const q = t - c, y = .035 * Math.sin(t * 1.2); me.pose([-.3, .1, y - .1], [-10, 7 * Math.sin(t * .6), 20 + 7 * q], { ...drift(t, 1.2), neck: [30 + 4 * Math.sin(t * .7), 0, 0] }); me.look(-8, 14 * Math.sin(q * 1.3), MAN.blink(t)); at(bag, .75 + .02 * q, .15, .55 + .05 * Math.sin(t * .9 + 1)); turn(bag, 8 * Math.sin(t * .5), -18 + 7 * q, 20) }
     },

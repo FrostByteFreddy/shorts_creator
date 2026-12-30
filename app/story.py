@@ -168,6 +168,9 @@ def script_hints(story, parts, timing=None):
     for s in re.split(r'(?<=[.!?])\s+', text):
         if len(s.split()) > 22:
             out.append(f'{len(s.split())} words in one sentence: {quote(s)}. Nobody can follow that by ear.')
+    for l in lines:
+        if l[0].strip() and not re.search(r'[.!?…:;,"”\')]$', l[0].strip()):
+            out.append(f'{quote(l[0])} stops in the middle of a sentence. The computer voice cannot act that, it sounds like a mistake.')
     low = text.lower().replace('’', "'")
     if worn := [w for w in STALE if w in low]:
         out.append(f'Worn-out phrases: {", ".join(worn)}.')

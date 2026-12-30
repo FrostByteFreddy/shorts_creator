@@ -1,5 +1,5 @@
 /* He does not fly: the ticket, torn, no. Then down */
-import { use, light, look, ss, hump, mix, group, mat, at, turn, show, plate } from 'kit'
+import { use, light, look, ss, hump, mix, group, mat, at, turn, show, plate, V3 } from 'kit'
 import { garden, cloud, C } from 'film/parts.js'
 import { earth, line, stars, pin, place, SPACE, YEL } from 'film/earth.js'
 import { ARTHUR, reach, headOf, suitcase, ticket, plane, hand } from 'film/props.js'
@@ -27,9 +27,9 @@ export default ({ cut }) => {
       if (shot === 1) {
         const q = t - cut.tear.start, r = ss(q, .33, .62), pull = ss(q, .1, .34) * .012, gone = ss(q, 1.2, 1.75), j = .004 * Math.sin(q * 90) * hump(q, .15, .5, .1)
         big.torn(q > .33); big.halves.forEach((h, i) => { const s = i ? 1 : -1; at(h, s * (pull * .5 + .3 * r) + j, 0, -.05 * r - 1.6 * gone * gone); turn(h, 0, s * (14 * r + 20 * gone), s * 14 * r) })
-        H.forEach((h, i) => { const s = i ? 1 : -1, x = s * (.57 + pull + .34 * r), z = -.07 - .1 * r - 1.7 * gone * gone; at(h, x + j, -.075, z); turn(h, 0, s * -(46 - 16 * r), 0); h.scale.set(s, 1, 1); h.grip(.42); h.thumb(1) }); L.sun.intensity = 2.4
+        near.updateWorldMatrix(true, true); H.forEach((h, i) => { const s = i ? 1 : -1, q = big.halves[i], p = near.worldToLocal(q.localToWorld(V3(s * .6, .05, -.07))); at(h, p.x, p.y, p.z); turn(h, 0, s * (14 * r + 20 * gone - 44), s * 14 * r); h.scale.set(s, 1, 1); h.pinch() }); L.sun.intensity = 2.4
       }
-      if (shot === 2) { const q = t - cut.stubborn.start, n = Math.sin(q * 7.5) * hump(q, .35, 1.75, .25); L.sun.intensity = 3; me.play('stand', t, [0, 0, 0], 4, { torso: [-3, 0, 0], neck: [-9, 0, 26 * n], eyes: [7, 6 * n, .55] }); at(bag, .62, -.05, bag.foot); turn(bag, 0, 0, -12); reach(me, 'L', [.17, -.24, 1.2], [-1, -.1, -.5]); reach(me, 'R', [-.17, -.29, 1.15], [1, -.1, -.5]) }
+      if (shot === 2) { const q = t - cut.stubborn.start, n = Math.sin(q * 7.5) * hump(q, .35, 1.75, .25); L.sun.intensity = 3; me.play('stand', t, [0, 0, 0], 4, { torso: [-3, 0, 0], neck: [-9, 0, 26 * n], eyes: [7, 6 * n, .55] }); at(bag, .62, -.05, bag.foot); turn(bag, 0, 0, -12); reach(me, 'L', [.15, -.15, 1.25], [-1, -.35, -.9]); reach(me, 'R', [-.15, -.22, 1.22], [1, -.35, -.9]) }
       if (shot === 3) {                                                    // up? no. Down
         L.sun.intensity = 3; const q = t - t0, up = hump(q, .05, 1.05, .2), th = hump(q, .95, 2.05, .2), dn = ss(q, 2.12, 2.3), hit = Math.exp(-Math.max(0, q - 2.3) * 9) * Math.sin(Math.max(0, q - 2.3) * 40) * .03
         me.play('stand', t, [0, 0, 0], 8, { torso: [-3 * up + 3 * th + 7 * dn, 0, 0], neck: [-22 * up + 6 * th + 24 * dn, 9 * th, -10 * th], eyes: [14 * up + 8 * th - 14 * dn, 12 * th, MAN.blink(t + .4)] }); at(bag, -.66, .05, bag.foot); turn(bag, 0, 0, 10)
