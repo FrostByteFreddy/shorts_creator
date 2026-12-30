@@ -309,17 +309,17 @@ class Actions:
 
     def clean(self, b):
         """Delete frame folders by name. Finished videos stay."""
-        p = Project(b['project'])
-        known = {f['name']: f for f in storage(p)['frames']}
-        freed = 0
-        for n in b['names']:
-            f = known.get(n)
-            if not f:
-                raise StudioError('These frames are already gone.')
-            if f['busy']:
-                raise StudioError('These frames are being rendered right now.')
-            shutil.rmtree(p.meta / 'frames' / n)
-            freed += f['bytes']
+        p, freed = Project(b['project']), 0
+        with FileLock(STATE / 'start.lock'):                               # no job can start in between
+            if any(j['gpu'] for j in jobs.active(p.id)):
+                raise StudioError('This video is being rendered right now. Clean up afterwards.')
+            known = {f['name']: f for f in storage(p)['frames']}
+            for n in b['names']:
+                f = known.get(n)
+                if not f:
+                    raise StudioError('These frames are already gone.')
+                shutil.rmtree(p.meta / 'frames' / n)
+                freed += f['bytes']
         return dict(freed=freed)
 
     def open_folder(self, b):

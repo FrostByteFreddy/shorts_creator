@@ -576,13 +576,13 @@ class Worker:
                 fr.update(done=done, sample=None)
                 if new:
                     fr['last'] = max(new)
-                if not first:
-                    first.append((time.time(), done))
-                if self.shots:
-                    use = self.shots[1:] if len(self.shots) > 3 else self.shots    # the first one also loads the scene
-                    fr.update(rate=round(sum(use[-40:]) / len(use[-40:]), 3), measured=True)
-                elif done > first[0][1]:
-                    fr.update(rate=round((time.time() - first[0][0]) / (done - first[0][1]), 3), measured=True)
+                first.append((time.time(), done))
+                while len(first) > 2 and first[0][0] < time.time() - 90:          # speed of the last minute and a half, loading and saving included
+                    first.pop(0)
+                if len(first) > 3 or not self.shots:
+                    fr.update(rate=round((first[-1][0] - first[0][0]) / (done - first[0][1]), 3), measured=True) if done > first[0][1] else None
+                elif len(self.shots) > 1:
+                    fr.update(rate=round(sum(self.shots[1:]) / len(self.shots[1:]), 3), measured=True)
         e = {**env, 'REEL_FORMAT': ext}
         if spec['fast']:
             e['REEL_FAST'] = '1'
@@ -609,6 +609,11 @@ class Worker:
         if todo:
             raise Failed(f'{len(todo)} frames are still missing after several tries')
         look()
+        if self.shots and len(frames) < 40:                                # few frames: their own times are the most exact, the first one also loads the scene
+            use = self.shots[1:] or self.shots
+            fr.update(rate=round(sum(use) / len(use), 3), measured=True)
+        elif len(frames) - fr['before'] > 40 and len(first) > 3 and self.shots:   # the whole run counts for the next estimate
+            fr.update(rate=round((now() - self.phase('frames')['started']) / (len(frames) - fr['before']), 3))
         if fr['measured']:
             self.remember(self.rate_key, fr['rate'])
         self.end('frames', remember=False)

@@ -2,7 +2,12 @@
 import sys, os, json, subprocess, wave, numpy as np
 D = sys.argv[1]; A = f'{D}/audio'; SR = 48000; E = json.load(open(f'{A}/events.json')); S = json.load(open(f'{D}/script.json')); T = json.load(open(f'{A}/timing.json'))['total']; n = int(T * SR); rng = np.random.default_rng(3); t = np.arange(n) / SR
 def ff(*a): subprocess.run(['ffmpeg', '-y', '-v', 'error', *a], check=True)
-def band(x, lo, hi):
+def band(x, lo, hi, _seen={}):                                            # the long noise is filtered the same way again and again: keep it
+    if x is noise:
+        if (lo, hi) not in _seen: _seen[lo, hi] = _band(x, lo, hi)
+        return _seen[lo, hi]
+    return _band(x, lo, hi)
+def _band(x, lo, hi):
     F = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR); F *= 1 / (1 + (lo / np.maximum(f, 1)) ** 4) / (1 + (f / hi) ** 4); return np.fft.irfft(F, len(x))
 norm = lambda x: x / (abs(x).max() + 1e-9)
 def env(a, b, i=.4, o=.5): return np.clip((t - a) / i, 0, 1) * np.clip((b - t) / o, 0, 1)
