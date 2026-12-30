@@ -6,6 +6,23 @@ from .project import TEXT
 STATUS = ('draft', 'open', 'working', 'answered', 'closed')   # draft = not sent yet, answered = the agent is done, closed = the user is happy
 
 
+def listen(p, on=True):
+    """'./studio wait' says every two seconds that somebody is there."""
+    f = p.meta / 'listening'
+    if on:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.touch()
+    else:
+        f.unlink(missing_ok=True)
+
+
+def listening(p):
+    try:
+        return now() - (p.meta / 'listening').stat().st_mtime < 8
+    except OSError:
+        return False
+
+
 def path(p):
     return p.dir / 'feedback.json'
 

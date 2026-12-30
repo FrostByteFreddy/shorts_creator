@@ -44,7 +44,7 @@ SX, SZ = .98, 1.62; box('plate', (.36, .04, .56), (SX, 1.33, SZ), PLATE, bevel=.
 # ------------------------------------------------------------ people
 ME = Man('me', (TORSO, ARMS, LEGS), HEAD, EYE); SH1 = Man('figure', (SHADE,) * 3, SHADE, GLARE, .045); SH2 = Man('weight', (SHADE,) * 3, SHADE, GLARE, .055)
 BUB = empty('bubble', (.0, 1.02, 2.5)); o = lathe('cloud', [(1e-4, .1), (.74, .1), (.74, .14), (1e-4, .14)], CLOUD, BUB, axis='Y', seg=64); lathe('rim', [(.74 + .03 * math.cos(a), .1 + .03 * math.sin(a)) for a in [i * math.pi / 6 for i in range(12)]], RIM, BUB, axis='Y', seg=64)
-RUN = Man('runner', (DREAM,) * 3, DREAM, EYE); RUN.root.parent = BUB; RUN.root.scale = (.72,) * 3
+RUN = Man('runner', (DREAM,) * 3, DREAM, EYE); RUN.root.parent = BUB; RUN.root.scale = (.62,) * 3
 DOTS = [ball(f'dot{i}', r, RIM, loc=p, seg=20) for i, (r, p) in enumerate(((.035, (.02, .82, 1.12)), (.055, (.05, .9, 1.32)), (.08, (.04, .98, 1.55))))]
 # ------------------------------------------------------------ one hundred people, eight of them lit
 GX = 40; proto = None; lit = {7, 19, 32, 46, 51, 68, 84, 95}
@@ -77,7 +77,7 @@ for fr in range(1, N + 1):
     a, b = st(2, .06), st(3) - .14; grow = ss(t, a + .35, a + .9) * (1 - ss(t, b - .1, b + .12)); BUB.scale = [max(0, grow)] * 3; K(BUB, 'scale', fr)
     for i, q in enumerate(DOTS): scale(q, ss(t, a + .1 * i, a + .1 * i + .25) * (1 - ss(t, b - .1, b + .05)), fr)
     if st(2) - .1 < t < b + .2:
-        w = t * 9.5; c, d = math.sin(w), math.cos(w); RUN.pose(fr, (0, 0, -.05 + .07 * abs(c)), (0, 0, 90), torso=14, armL=42 * c, armR=-42 * c, elbL=-75, elbR=-75, legL=-14 - 44 * c, legR=-14 + 44 * c, kneL=38 + 34 * d, kneR=38 - 34 * d)
+        w = t * 9.5; c, d = math.sin(w), math.cos(w); RUN.pose(fr, (0, 0, -.09 + .07 * abs(c)), (0, 0, 90), torso=14, armL=42 * c, armR=-42 * c, elbL=-75, elbR=-75, legL=-14 - 44 * c, legR=-14 + 44 * c, kneL=38 + 34 * d, kneR=38 - 34 * d)
     # what leaks out of it: a figure in the corner, a weight on the chest
     v = ss(t, fig - .15, fig + .5) * (1 - ss(t, gone, gone + .8)); SH1.root.scale = (1.3 * v, 1.3 * v, 1.45 * v) if v > .01 else (0, 0, 0); K(SH1.root, 'scale', fr)
     SH1.pose(fr, (-1.62, .72, 1.218 * v), (0, 0, 38), torso=(7 + 1.5 * math.sin(t * .9), 0, 0), neck=(14, 9 * math.sin(t * .7), 0), armL=(-6, 11, 0), armR=(-6, -11, 0), elbL=-12, elbR=-12, legL=(0, 5, 0), legR=(0, -5, 0))

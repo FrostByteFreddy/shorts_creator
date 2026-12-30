@@ -49,12 +49,14 @@ function connect() {
   source.onmessage = e => { const old = S, d = JSON.parse(e.data); gone = false; if (!d.projects) { put('#alerts', `<div class="alert bad">${esc(d.error)}</div>`); return } S = d; clockGap = d.now - Date.now() / 1000; news(old, S); draw() }
   source.onerror = () => { gone = true; alerts(); if (source.readyState === 2) setTimeout(connect, 2000) }
 }
+const sent = on => on ? 'Sent, Claude starts now.' : 'Sent, but Claude is not listening right now. See Comments.'
 function news(old, now) {                                                  // tell when something finished, also while the tab is in the background
   for (const j of old.jobs || []) if (!now.jobs.some(k => k.id === j.id)) {
     const k = now.project?.jobs.find(x => x.id === j.id), text = `${j.title}: ${j.label} ${k ? { done: 'is ready', failed: 'failed', stopped: 'was stopped' }[k.status] || 'ended' : 'ended'}`
     toast(text, k?.status === 'failed'); if (document.hidden && window.Notification?.permission === 'granted') new Notification('Shorts Studio', { body: text, icon: '/static/icon.svg' })
     if (j.project === ui.project) storage = null
   }
+  if (old.project?.id === now.project?.id) for (const n of now.project?.notes || []) { const o = old.project.notes.find(x => x.id === n.id); if (o && o.status !== n.status && ['working', 'answered'].includes(n.status)) toast(n.status === 'working' ? 'Claude is working on your comment' : 'Claude answered your comment') }
 }
 function open(id, stepId) {
   if (ui.dirty && !confirmLeave()) return
@@ -259,7 +261,7 @@ function notesTab(p) {
   const old = $('#note'), text = draftOf()
   const draft = p.notes.filter(i => i.status === 'draft').length, list = [...p.notes].sort((a, b) => (a.status === 'closed') - (b.status === 'closed') || b.made - a.made)
   const h = `<div id="write"><textarea id="note" rows="3" aria-label="New note" placeholder="What should change?"></textarea><div class="row" style="margin-top:7px"><button data-do="note">Add comment</button><button class="text num" id="noteat" data-do="whole" title="Click to switch between this moment and the whole step"></button><span class="grow"></span>${draft ? `<button class="main" data-do="send">Send ${draft} to Claude</button>` : ''}</div></div>
-  ${p.notes.some(i => i.status === 'open') ? `<div class="dim">Not picked up yet? Type in the terminal: <button class="text" data-do="copy" data-id="Work on my feedback for ${esc(p.id)}" title="Copy">Work on my feedback for ${esc(p.id)}</button></div>` : ''}
+  ${p.notes.some(i => i.status === 'open') && !p.listening && !p.notes.some(i => i.status === 'working') ? `<div class="warn">Claude is not listening right now, your comment waits. To start, type in the terminal:<br><button class="text" data-do="copy" data-id="Work on my feedback for ${esc(p.id)}" title="Copy">Work on my feedback for ${esc(p.id)}</button></div>` : p.listening ? '<div class="dim">Claude is listening and starts as soon as you send something.</div>' : ''}
   ${list.map(i => `<div class="note ${i.status}"><div class="who">${i.frame != null ? `<button class="text num" data-do="jump" data-id="${i.id}">${code(i.frame, [...p.steps.flatMap(s => [s.result, ...s.older])].find(r => r?.key === i.result))}</button>` : ''}<span>${esc(setup?.steps[i.step] || i.step)}${i.shot ? `, ${esc(shotName(i.shot))}` : ''}</span><span class="grow"></span><span class="${{ draft: 'warn', answered: 'ok' }[i.status] || ''}">${NOTE[i.status]}</span></div><p>${esc(i.text)}</p>${i.replies.map(r => `<div class="reply"><span class="dim">${r.who === 'you' ? 'You' : 'Claude'}${r.version ? `, version ${r.version}` : ''}</span><br>${esc(r.text)}</div>`).join('')}${i.status === 'closed' ? `<button class="text" data-do="nstatus" data-id="${i.id}" data-to="draft">Open again</button>` : i.status === 'answered' ? `<div class="row" style="margin-top:8px"><button data-do="nstatus" data-id="${i.id}" data-to="closed">Good</button><button data-do="nreply" data-id="${i.id}">Not yet</button></div>` : ''}${i.status !== 'answered' ? ` <button class="text" data-do="ndelete" data-id="${i.id}">Delete</button>` : ''}</div>`).join('')}`
   put('#tab', h); if (!old || ui.noteFor !== draftKey()) { ui.noteFor = draftKey(); $('#note').value = text } noteAt()
 }
@@ -355,11 +357,11 @@ const DO = {
   whole: () => { ui.whole = !ui.whole; if (ui.whole) ui.pin = null; draw(); noteAt() },
   mark: () => { ui.whole = false; $('#v1').pause(); DO.comment(); toast(`Your comment goes to ${code(frameNow(), viewed())}`); ui.atFrame = frameNow() },
   note: async () => { const t = $('#note').value, r = jobOf(ui.step) && !ui.result ? null : viewed(), f = noteFrame(); if (await act('note', { step: ui.step, text: t, result: r?.key || null, ...(f != null ? { frame: f, x: ui.pin?.[0], y: ui.pin?.[1] } : {}) })) { keepDraft(''); ui.pin = ui.atFrame = null; ui.whole = false; $('#note').value = ''; draw() } },
-  send: async () => { const r = await act('notes_send'); if (r) toast('Sent. Claude picks it up in the terminal.') },
+  send: async () => { const on = P().listening; if (await act('notes_send')) toast(sent(on)) },
   copy: async b => { await navigator.clipboard.writeText(b.dataset.id); toast('Copied') },
   nstatus: b => act('note_status', { id: b.dataset.id, status: b.dataset.to }), ndelete: async b => { const n = P().notes.find(i => i.id === b.dataset.id); if (n?.status === 'draft' || await ask('Delete this comment?', n.status === 'closed' ? 'Its answers are deleted too.' : 'Claude may already be working on it.', 'Delete')) act('note_delete', { id: b.dataset.id }) },
   deletevideo: async () => { const p = P(); if (await ask(`Delete “${p.title}”?`, 'The whole video with its scripts, versions and results moves to .studio/trash in the project folder. It stays there until you empty that folder yourself.', 'Delete')) { const r = await act('delete'); if (r) { ui.dirty = false; ui.open = ui.open.filter(x => x !== p.id); open(ui.open[0] || ''); toast(`Moved to ${r.where}`) } } },
-  nreply: async b => { const t = await ask('What is still not right?', '', 'Add', 'Cancel', ''); if (t) act('note_reply', { id: b.dataset.id, text: t }) },
+  nreply: async b => { const t = await ask('What is still not right?', '', 'Send', 'Cancel', ''); if (!t) return; const on = P().listening; if (await act('note_reply', { id: b.dataset.id, text: t })) toast(sent(on)) },
   jump: b => { if (ui.dirty && !confirmLeave()) return; ui.dirty = false; const n = P().notes.find(i => i.id === b.dataset.id); Object.assign(ui, { step: n.step, result: n.result, compare: null }); draw(); const r = viewed(); if (!r || r.key !== n.result) return toast('This result was deleted.'); const a = $('#v1'); if (a) { const go = () => { a.currentTime = (n.frame - (r.shots?.[0]?.first || 1) + .5) / (r.fps || P().settings.fps) }; a.readyState ? go() : a.addEventListener('loadedmetadata', go, { once: true }) } else { ui.pic = r.files.find(f => parseInt(f) === n.frame) || null; draw() } },
   show: b => { if (ui.dirty && !confirmLeave()) return; ui.dirty = false; Object.assign(ui, { step: b.dataset.step, result: b.dataset.id, compare: null }); draw() },
   saveversion: async () => { if (ui.dirty && !await saveScript()) return; const t = await ask('Save as version', 'A name helps you find it again.', 'Save', 'Cancel', ''); if (t != null) { const r = await act('save_version', { note: t }); if (r) toast(`This is version ${r.n}`) } },

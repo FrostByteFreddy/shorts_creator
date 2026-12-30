@@ -214,8 +214,12 @@ def main(argv):
     elif cmd == 'notes':
         show_notes(p)
     elif cmd == 'wait':
-        while not any(i['status'] == 'open' for i in feedback.notes(p)):
-            time.sleep(2)
+        try:
+            while not any(i['status'] == 'open' for i in feedback.notes(p)):
+                feedback.listen(p)
+                time.sleep(2)
+        finally:
+            feedback.listen(p, False)
         show_notes(p)
     elif cmd == 'working':
         feedback.set_status(p, o.note, 'working')

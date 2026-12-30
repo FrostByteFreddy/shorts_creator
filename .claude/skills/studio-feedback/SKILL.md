@@ -14,6 +14,6 @@ description: ALWAYS use this skill when the user says "work on my feedback", "lo
 
 Several comments on one step: change all, render once, answer each. If two contradict each other or one is unclear, ask in the reply and leave the scene as it is.
 
-**Keep listening:** run `./studio wait VIDEO` in the background. It ends as soon as the user sends new comments and prints them.
+**Keep listening:** ALWAYS run `./studio wait VIDEO` in the background, and start it again after answering. The page tells the user "Claude is listening" only while it runs. It ends as soon as the user sends new comments and prints them.
 
 **Did it make things worse?** `./studio versions VIDEO` and `./studio restore VIDEO N`. What is there now is saved first. Tell the user which version you went back to.

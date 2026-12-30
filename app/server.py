@@ -129,7 +129,7 @@ def project_view(id):
     versions = [dict(n=v['n'], parent=v.get('parent'), made=v['made'], note=v.get('note'), changed=v.get('changed', []), results=with_v.get(v['n'], [])) for v in reversed(vs)]
     info = read_json(p.work / 'build/scene.json')
     out = dict(id=id, title=p.title, kind=p.kind, voice=p.voice_on, music=p.music(), plate=p.data.get('plate'), settings=p.set, settings_from=p.set_from, own_settings=p.data.get('settings') or {}, needs=p.missing(),
-               steps=[step_view(p, s, js) for s in p.step_ids()], skipped=[s for s in ORDER[p.kind] if s not in p.step_ids()], versions=versions, head=head, unsaved=not cur or cur['hash'] != h, jobs=js[:12], notes=feedback.notes(p), info=info)
+               steps=[step_view(p, s, js) for s in p.step_ids()], skipped=[s for s in ORDER[p.kind] if s not in p.step_ids()], versions=versions, head=head, unsaved=not cur or cur['hash'] != h, jobs=js[:12], notes=feedback.notes(p), listening=feedback.listening(p), info=info)
     if p.kind == 'explainer':
         out['script'] = dict(data=p.script, hash=file_hash(p.dir / 'script.json'), facts=(p.dir / 'facts.md').read_text(encoding='utf-8', errors='replace') if (p.dir / 'facts.md').exists() else '')
     return out
@@ -246,7 +246,7 @@ class Actions:
         feedback.set_status(Project(b['project']), b['id'], b['status'])
 
     def note_reply(self, b):
-        feedback.reply(Project(b['project']), b['id'], b['text'], 'draft', 'you')
+        feedback.reply(Project(b['project']), b['id'], b['text'], 'open', 'you')
 
     def note_delete(self, b):
         feedback.remove(Project(b['project']), b['id'])

@@ -450,7 +450,12 @@ class Api(unittest.TestCase):
         self.do('notes_send', 400, project=a)
         self.do('note_status', project=a, id=n['id'], status='answered')
         self.do('note_reply', project=a, id=n['id'], text='not yet')
-        self.assertEqual(self.view(a)['notes'][0]['status'], 'draft')
+        self.assertEqual(self.view(a)['notes'][0]['status'], 'open', 'goes straight out, no second click')
+        from app import feedback
+        from app.project import Project
+        self.assertFalse(self.view(a)['listening'])
+        feedback.listen(Project(a))
+        self.assertTrue(self.view(a)['listening'])
         self.do('note_status', 400, project=a, id=n['id'], status='?')
         self.do('note_delete', project=a, id=n['id'])
         self.assertEqual(self.view(a)['notes'], [])
