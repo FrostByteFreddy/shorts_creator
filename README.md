@@ -24,6 +24,12 @@ claude
 
 The answers are saved in `config.env`, and Claude reads them. Run it again to change them. `./setup.sh check` only looks. Car reels and explainers come with a finished example; the others Claude builds from scratch with you.
 
+Open the studio in a second terminal, it shows everything in your browser:
+
+```bash
+./studio
+```
+
 Then just write to Claude, for example:
 
 > Open the tower crane example and render a draft
@@ -110,14 +116,31 @@ ENGINE=unreal ./reel 02_tower_crane draft
 ```
 Drafts and finals of both engines are kept apart, so you can compare them.
 
+## The studio
+
+`./studio` opens a page in your browser. It is laid out like Photoshop: tools on the left, options on top, panels on the right, timeline at the bottom.
+
+1. Go through the **Steps** (lower right) from top to bottom: motion, look, draft, test frames, final. Explainers also have script, voice and sound.
+2. Render a step and look at it. You see frames, time per frame, time left and the newest picture while it works.
+3. Not right? Take the **Note tool (N)**, click into the picture or video, write what should change, then **Send to Claude**. Claude reads it in the terminal, changes the scene and answers next to your comment.
+4. Right? **Approve**. The final only starts after you approved the draft.
+
+- **History** keeps every state. Going back never deletes anything: what is there now is saved first. Old results count again without rendering.
+- **Image > Image Size and Quality**: resolution (Shorts, 4K, square, 16:9, your own), frames per second, engine, samples, compression. **Edit > Preferences** sets the defaults for all videos.
+- Only what a change really affects turns to "Needs redo", and it says why.
+- Renders keep running when you close the page. Stopped ones continue where they were. If another Blender render is running on the PC, the studio waits for it.
+- The page is only reachable from your own PC. The link contains a personal key, do not share it.
+
+Everything also works in the terminal: `./studio help`.
+
 ## Explainer videos by hand
 
 ```bash
 ./reel 02_tower_crane all                  # voice, scene, sound and half-size draft
 ./reel 02_tower_crane stills 100,700,1500  # a few test pictures
-./reel 02_tower_crane final                # full size
+./reel 02_tower_crane final                # full size, after you approved the draft
 ```
-The video lands in `videos/02_tower_crane/out/`. If a draft stops halfway: `./reel 02_tower_crane resume`. A final simply continues when you start it again.
+The video lands in `videos/02_tower_crane/out/`. If a render stops halfway, start it again: it continues.
 
 A new video is a new folder in `videos/` with `script.json`, `facts.md` and `scene.py`. Ask Claude, or copy the crane.
 
@@ -126,27 +149,31 @@ A new video is a new folder in `videos/` with `script.json`, `facts.md` and `sce
 The example is a black RS6 in the snow. The car model and the song are not in here, because we may not share them.
 ```bash
 scripts/get_assets.sh rs6      # downloads trees, snow and sky (about 730 MB), then says what you must add
-scripts/rs6_from_zero.sh       # builds build/rs6_final.blend, about 4 minutes
-scripts/rs6_draft.sh           # half-size draft with music
+./studio new 03_my_rs6 car     # your own copy of the scene in videos/03_my_rs6, or File > New Video on the page
+./studio run 03_my_rs6 preview # cameras and cuts with the song
 ```
+Every reel has its own scripts, scene files and versions, so several never get in each other's way. The old way without the studio still works: `scripts/rs6_from_zero.sh`, then `scripts/rs6_draft.sh`.
+
 For the model you need a free Sketchfab account. It is **not for commercial use**, see [LICENSES.md](LICENSES.md).
 
 ## Folders
 
 | | |
 |---|---|
-| `reel` | makes explainer videos |
+| `studio`, `app/` | the page in your browser, versions, jobs |
+| `reel` | short form of `./studio run` |
 | `setup.sh`, `config.env`, `env.sh` | setup, your settings, where the tools are |
 | `CLAUDE.md`, `.claude/skills/` | what Claude reads: rules, style, lighting, beat matching |
-| `videos/` | one folder per explainer |
+| `videos/` | one folder per video |
 | `kit/`, `pipeline/` | shared parts: 3D building blocks, voice, captions, sound, frames |
-| `scripts/` | the RS6 car reel |
+| `scripts/` | the RS6 car reel, the template for new car reels |
+| `tests/` | `python3 -m unittest discover tests` |
 | `unreal/` | takes a Blender scene over into Unreal and renders it |
 
 ## If something goes wrong
 
 - **No captions on a Mac**: the normal Homebrew `ffmpeg` cannot write them. `brew install ffmpeg-full`
 - **`blender: command not found`** (Linux): `~/.local/bin` is not in your PATH. Add `export PATH="$HOME/.local/bin:$PATH"` to `~/.bashrc` or `~/.zshrc` and open a new terminal.
-- **A render stops**: the reason is in `videos/NAME/out/render.log`, for Unreal also in `unreal/Saved/`.
+- **A render stops**: the reason is in the Log panel of the studio, for Unreal also in `unreal/Saved/`.
 - **PC too slow while rendering**: tell Claude, it can slow the render down.
 - **Anything else**: tell Claude what you see, or run `./setup.sh check`.

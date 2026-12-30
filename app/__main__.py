@@ -145,6 +145,9 @@ def main(argv):
             frames = [int(x) for x in o.frames.split(',')] if o.frames else None
         except ValueError:
             raise StudioError('--frames needs numbers like 100,700,1500')
+        why = Project(o.video).gate(o.step) if not o.force else None
+        if why:
+            raise StudioError(f'{why}. The user approves it on the page, open it with ./studio')
         id = jobs.start(o.video, o.step, os.environ.get('ENGINE') or None, frames, o.force, o.fresh)
         print('job', id, flush=True)
         return 0 if o.no_wait else follow(id)
