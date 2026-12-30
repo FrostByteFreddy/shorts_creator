@@ -1,5 +1,5 @@
-"""tools/voice/bin/python pipeline/mix.py VIDEO   made-to-fit sound effects from audio/events.json + ducked music + voice, -14 LUFS -> audio/mix.wav"""
-import sys, json, subprocess, numpy as np, soundfile as sf
+"""python3 pipeline/mix.py VIDEO   made-to-fit sound effects from audio/events.json + ducked music + voice, -14 LUFS -> audio/mix.wav"""
+import sys, os, json, subprocess, wave, numpy as np
 D = sys.argv[1]; A = f'{D}/audio'; SR = 48000; E = json.load(open(f'{A}/events.json')); S = json.load(open(f'{D}/script.json')); T = json.load(open(f'{A}/timing.json'))['total']; n = int(T * SR); rng = np.random.default_rng(3); t = np.arange(n) / SR
 def ff(*a): subprocess.run(['ffmpeg', '-y', '-v', 'error', *a], check=True)
 def band(x, lo, hi):
@@ -22,11 +22,14 @@ def wind(a, b, g=.2):
 F = dict(hyd=hyd, hit=hit, psh=psh, clink=clink, motor=motor, wind=wind)
 for k, *a in E['sound']: F[k](*a)
 for c in E['shots'][1:]: k = np.exp(-((t - c) / .11) ** 2); fx += .035 * k * norm(band(noise, 500, 5000))
-sf.write('/tmp/reel_fx.wav', (fx / max(1, abs(fx).max() / .95)).astype('f4'), SR)
+FX, RAW, VO = f'{A}/.fx.wav', f'{A}/.raw.wav', f'{A}/voice.wav'; MU = S.get('music'); voice = os.environ.get('REEL_VOICE', '1') == '1' and os.path.exists(VO)
+with wave.open(FX, 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((fx / max(1, abs(fx).max() / .95) * 32767).astype('<i2').tobytes())
 fmt = 'aformat=sample_rates=48000:channel_layouts=stereo'
-g = f'[0:a]{fmt},highpass=f=70,acompressor=threshold=0.12:ratio=3:attack=8:release=120:makeup=1.6,asplit=3[v][k1][k2];[1:a]{fmt},atrim=0:{T},volume=0.42,afade=t=in:d=0.4,afade=t=out:st={T - 2}:d=2[m];[m][k1]sidechaincompress=threshold=0.03:ratio=5:attack=15:release=350[md];[2:a]{fmt},volume=0.55[f];[f][k2]sidechaincompress=threshold=0.05:ratio=2.5:attack=15:release=250[fd];[v][md][fd]amix=inputs=3:normalize=0:duration=longest,atrim=0:{T}[o]'
-ff('-i', f'{A}/voice.wav', '-i', S['music'], '-i', '/tmp/reel_fx.wav', '-filter_complex', g, '-map', '[o]', f'/tmp/reel_raw.wav')
-r = subprocess.run(['ffmpeg', '-hide_banner', '-i', f'/tmp/reel_raw.wav', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr; s = json.loads(r[r.rindex('{'):r.rindex('}') + 1])
-ff('-i', f'/tmp/reel_raw.wav', '-af', f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={s['input_i']}:measured_TP={s['input_tp']}:measured_LRA={s['input_lra']}:measured_thresh={s['input_thresh']}:offset={s['target_offset']}:linear=true,aresample=48000", f'{A}/mix.wav')
-def lvl(p, a, b): x, r = sf.read(p); x = x[int(a * r):int(b * r)]; return round(20 * np.log10((x ** 2).mean() ** .5 + 1e-9), 1)
+mus = f'[1:a]{fmt},atrim=0:{T},volume=' + ('0.42' if voice else '0.8') + f',afade=t=in:d=0.4,afade=t=out:st={max(0, T - 2)}:d=2[m]'; src = ['-i', VO] if voice else ['-f', 'lavfi', '-i', f'anullsrc=r={SR}:cl=stereo']; src += ['-i', MU] if MU else ['-f', 'lavfi', '-i', f'anullsrc=r={SR}:cl=stereo']
+if voice: g = f'[0:a]{fmt},highpass=f=70,acompressor=threshold=0.12:ratio=3:attack=8:release=120:makeup=1.6,apad,atrim=0:{T},asplit=3[v][k1][k2];{mus};[m][k1]sidechaincompress=threshold=0.03:ratio=5:attack=15:release=350[md];[2:a]{fmt},volume=0.55[f];[f][k2]sidechaincompress=threshold=0.05:ratio=2.5:attack=15:release=250[fd];[v][md][fd]amix=inputs=3:normalize=0:duration=longest,atrim=0:{T}[o]'
+else: g = f'{mus};[2:a]{fmt},volume=0.55[f];[m][f]amix=inputs=2:normalize=0:duration=longest,atrim=0:{T}[o]'
+ff(*src, '-i', FX, '-filter_complex', g, '-map', '[o]', RAW)
+r = subprocess.run(['ffmpeg', '-hide_banner', '-i', RAW, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr; s = json.loads(r[r.rindex('{'):r.rindex('}') + 1])
+quiet = 'inf' in s['input_i']                                                # nothing to hear at all: loudness cannot be measured
+ff('-i', RAW, *([] if quiet else ['-af', f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={s['input_i']}:measured_TP={s['input_tp']}:measured_LRA={s['input_lra']}:measured_thresh={s['input_thresh']}:offset={s['target_offset']}:linear=true,aresample=48000"]), f'{A}/mix.wav'); [os.remove(p) for p in (FX, RAW)]
 print('MIX', T, s['input_i'])

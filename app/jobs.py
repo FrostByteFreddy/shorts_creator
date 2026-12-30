@@ -1,0 +1,639 @@
+"""Jobs: what the page and the command line start, and the separate process that does the work.
+
+Every job is a folder in .studio/jobs with job.json (what), state.json (progress) and log.txt. The worker is its own
+process, so closing the page or restarting the studio never stops a render. While it lives it holds alive.lock."""
+import os, re, shlex, shutil, signal, subprocess, sys, threading, time
+from pathlib import Path
+from .core import ROOT, STATE, FileLock, StudioError, is_locked, link_or_copy, now, read_json, tool_env, tool_version, write_json
+from .project import NO_GPU, TEXT, Project
+
+JOBS = STATE / 'jobs'
+ACTIVE = ('starting', 'waiting', 'running', 'stopping')
+STATS = STATE / 'stats.json'
+
+
+# ---------------------------------------------------------------- used by the page and the command line
+def job_dir(id):
+    if not re.fullmatch(r'\d{8}-\d{6}-\d{3,6}', str(id)):
+        raise StudioError('unknown job')
+    return JOBS / str(id)
+
+
+def load(id):
+    d = job_dir(id)
+    j, s = read_json(d / 'job.json'), read_json(d / 'state.json') or {}
+    if not j:
+        return None
+    out = {**j, 'status': 'starting', **s}
+    if out['status'] in ACTIVE and not is_locked(d / 'alive.lock') and now() - j['created'] > 5:
+        s = read_json(d / 'state.json') or {}                              # it may have finished between the two looks
+        out.update(s)
+        if out['status'] in ACTIVE:
+            out.update(status='failed', error='The worker stopped without a word (PC restarted or it was killed). Finished frames are kept, just start it again.')
+    return out
+
+
+def listing(limit=60):
+    if not JOBS.is_dir():
+        return []
+    ids = sorted((p.name for p in JOBS.iterdir() if re.fullmatch(r'\d{8}-\d{6}-\d{3,6}', p.name)), reverse=True)[:limit]
+    return [j for j in map(load, ids) if j]
+
+
+def active(project=None):
+    return [j for j in listing() if j['status'] in ACTIVE and (project is None or j['project'] == project)]
+
+
+def start(project, step, engine=None, frames=None, force=False, fresh=False):
+    """Check everything that can be known now, then start the worker."""
+    p = Project(project, engine)
+    if step not in p.step_ids() or step == 'script':
+        raise StudioError(f'{p.title} has no step called {step}')
+    lost = [m for m in p.missing() if not m['ok']]
+    if lost:
+        raise StudioError('Missing: ' + ', '.join(m['path'] for m in lost))
+    if not force and p.gate(step):
+        raise StudioError(p.gate(step))
+    if step not in NO_GPU and not tool_version('blender'):
+        raise StudioError('Blender is not installed. Run ./setup.sh')
+    if p.frame_spec(step)['engine'] == 'unreal' and step not in NO_GPU and not p.set['unreal_root']:
+        raise StudioError('The engine is Unreal, but its folder is not set. See Settings.')
+    if step == 'voice' and not (ROOT / 'tools/voice/bin/python').exists():
+        raise StudioError('The voice is not installed. Run ./setup.sh voice')
+    if frames is not None:
+        if step != 'stills' or not frames or not all(isinstance(f, int) and not isinstance(f, bool) and 0 < f < 10 ** 6 for f in frames) or len(frames) > 60:
+            raise StudioError('Frames must be up to 60 frame numbers, and only stills can use them.')
+    with FileLock(STATE / 'start.lock'):
+        for j in active(project):
+            if j['step'] == step:
+                raise StudioError(f'{TEXT[step][0]} is already running or waiting')
+        t = time.time()
+        while True:
+            id = time.strftime('%Y%m%d-%H%M%S', time.localtime(t)) + f'-{int(t * 1000) % 1000:03d}'
+            d = JOBS / id
+            try:
+                d.mkdir(parents=True)
+                break
+            except FileExistsError:
+                t += .001
+        write_json(d / 'job.json', dict(id=id, project=project, title=p.title, step=step, label=TEXT[step][0], engine=engine, frames=frames, force=force, fresh=fresh, created=now(), gpu=step not in NO_GPU))
+        with open(d / 'log.txt', 'ab') as log:
+            w = subprocess.Popen([sys.executable, '-m', 'app.jobs', id], cwd=ROOT, env={**tool_env(), 'STUDIO_ROOT': str(ROOT), 'PYTHONPATH': str(Path(__file__).resolve().parent.parent)}, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+        threading.Thread(target=w.wait, daemon=True).start()               # no zombies in a studio that runs for days
+    return id
+
+
+def stop(id):
+    j = load(id)
+    if not j or j['status'] not in ACTIVE:
+        raise StudioError('This job is not running any more.')
+    (job_dir(id) / 'stop').touch()
+
+
+def skip_wait(id):
+    (job_dir(id) / 'go').touch()
+
+
+def foreign_renders():
+    """Blender or Unreal renders the studio did not start."""
+    try:
+        out = subprocess.run(['ps', '-axo', 'pid=,ppid=,args='], capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    rows = {}
+    for line in out.splitlines():
+        a = line.split(None, 2)
+        if len(a) == 3:
+            rows[int(a[0])] = (int(a[1]), a[2])
+    found = []
+    for pid, (parent, args) in rows.items():
+        first = args.split()
+        name = os.path.basename(first[0]).lower()
+        if not (name.startswith('blender') and any(x in ('-b', '--background') for x in first[1:]) or name.startswith('unrealeditor') and '-game' in first):
+            continue
+        q, ours = parent, False
+        while q in rows and q > 1:
+            if ' app.jobs ' in rows[q][1] + ' ':
+                ours = True
+                break
+            q = rows[q][0]
+        if not ours:
+            found.append(dict(pid=pid, what=args[:160]))
+    return found
+
+
+# ---------------------------------------------------------------- the worker
+class Stopped(Exception):
+    pass
+
+
+class Failed(Exception):
+    pass
+
+
+class Worker:
+    def __init__(self, id):
+        self.id, self.dir = id, job_dir(id)
+        self.job = read_json(self.dir / 'job.json')
+        self.state = dict(status='waiting', started=now(), phases=[], checks=[], warnings=[], frames=None, pinned=False)
+        self.child, self.lock, self.last_save = None, threading.RLock(), 0
+        self.stats = read_json(STATS, {}) or {}
+        self.env, self.nice, self.shots = tool_env(), 0, []
+
+    # ---- telling the world
+    def save(self, force=True):
+        with self.lock:
+            if force or time.time() - self.last_save > .4:
+                self.last_save = time.time()
+                self.state['updated'] = now()
+                write_json(self.dir / 'state.json', self.state)
+
+    def log(self, text):
+        print(text, flush=True)
+
+    def stopped(self):
+        return (self.dir / 'stop').exists()
+
+    # ---- running programs
+    def run(self, cmd, cwd=ROOT, env=None, watch=None, ok=(0,), polite=True):
+        """Run one program, its output goes to the log. watch() is called about twice a second."""
+        if polite and self.nice:
+            cmd = ['nice', '-n', str(self.nice), *cmd]
+        self.log('$ ' + shlex.join(map(str, cmd)))
+        try:
+            self.child = subprocess.Popen(list(map(str, cmd)), cwd=cwd, env={**self.env, **(env or {})}, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True, text=True, errors='replace')
+        except FileNotFoundError:
+            raise Failed(f'{cmd[0]} is not installed. Run ./setup.sh check')
+        lines, done = [], threading.Event()
+
+        def read():
+            for line in self.child.stdout:
+                line = line.rstrip()
+                if self.noise(line):
+                    continue
+                self.log(line)
+                lines.append(line)
+                del lines[:-60]
+                self.notice(line)
+            done.set()
+        t = threading.Thread(target=read, daemon=True)
+        t.start()
+        try:
+            while self.child.poll() is None:
+                if self.stopped():
+                    raise Stopped
+                if watch:
+                    watch()
+                self.save(force=False)
+                try:
+                    self.child.wait(.4)
+                except subprocess.TimeoutExpired:
+                    pass
+        except BaseException:
+            self.kill()
+            raise
+        done.wait(5)
+        code = self.child.returncode
+        self.child = None
+        if watch:
+            watch()
+        if self.stopped():
+            raise Stopped
+        if code not in ok:
+            why = [l for l in lines if re.search(r'error|assert|no space|out of memory|missing|not found', l, re.I)]
+            raise Failed((why or lines or [f'{cmd[0]} ended with code {code}'])[-1][:400])
+        return code, lines
+
+    def kill(self):
+        c = self.child
+        if not c:
+            return
+        for sig, wait in ((signal.SIGTERM, 12), (signal.SIGKILL, 5)):       # the whole group: a script must not restart its renderer
+            try:
+                os.killpg(c.pid, sig)
+            except ProcessLookupError:
+                break
+            try:
+                c.wait(wait)
+            except subprocess.TimeoutExpired:
+                continue
+            end = time.time() + 3
+            while time.time() < end:
+                try:
+                    os.killpg(c.pid, 0)
+                except (ProcessLookupError, PermissionError):
+                    break
+                time.sleep(.1)
+            else:
+                continue
+            break
+        self.child = None
+
+    NOISE = re.compile(r'^(Fra:|Saved:|Time:|\s*$|\d\d:\d\d\.\d+\s+(render|reports)\s+\|)|HIPEW init|use_nodes. is deprecated|Warning: .*datablock')
+
+    def noise(self, line):
+        m = re.search(r'Sample (\d+)/(\d+)', line)
+        if m and self.state['frames']:
+            self.state['frames']['sample'] = [int(m[1]), int(m[2])]
+        return bool(m or self.NOISE.search(line))
+
+    def notice(self, line):
+        """Lines the scripts print for people."""
+        m = re.fullmatch(r'SHOT \d+ ([\d.]+)', line)
+        if m:
+            self.shots.append(float(m[1]))
+        with self.lock:
+            if line.startswith(('LOST', 'EXPORT LOST')) and line not in self.state['warnings']:
+                self.state['warnings'].append(line[:400])
+            elif line.startswith('CHECK') and not re.match(r'CHECK (\d+|frame \d+) ', line):
+                self.state['checks'].append(line[6:400])
+                if re.match(r'CHECK problems [1-9]', line):
+                    self.state['warnings'].append('The camera check found problems: ' + line[6:400])
+            elif line.startswith('NO graphics card'):
+                self.state['warnings'].append(line)
+            del self.state['checks'][:-80], self.state['warnings'][:-80]
+
+    # ---- progress
+    def plan(self, phases):
+        self.state['phases'] = [dict(id=i, label=l, status='todo', expect=self.stats.get(k), key=k) for i, l, k in phases]
+        self.save()
+
+    def phase(self, id):
+        return next(p for p in self.state['phases'] if p['id'] == id)
+
+    def begin(self, id):
+        p = self.phase(id)
+        p.update(status='running', started=now())
+        self.state['phase'] = id
+        self.save()
+        return p
+
+    def end(self, id, status='done', remember=True):
+        p = self.phase(id)
+        p.update(status=status, ended=now())
+        if remember and status == 'done' and p.get('started'):
+            self.remember(p['key'], round(p['ended'] - p['started'], 1))
+        self.save()
+
+    def remember(self, key, value):
+        with FileLock(STATE / 'stats.lock'):
+            s = read_json(STATS, {}) or {}
+            s[key] = value
+            write_json(STATS, s)
+
+    # ---- waiting for the graphics card
+    def wait_turn(self, p):
+        """One GPU job at a time, oldest first."""
+        self.gpu = FileLock(STATE / 'gpu.lock')
+        while True:
+            if self.stopped():
+                raise Stopped
+            reason = None
+            older = [j for j in active() if j['gpu'] and j['id'] < self.id]
+            if older:
+                reason = f'Waiting for {older[-1]["title"]}: {older[-1]["label"]}'
+            elif p.set['wait_foreign'] and not (self.dir / 'go').exists():
+                other = foreign_renders()
+                if other:
+                    reason = 'Waiting: another render is running on this PC'
+                    self.state['foreign'] = other[0]['what']
+            if not reason:
+                if self.gpu.acquire():
+                    self.state.pop('foreign', None)
+                    break
+                reason = 'Waiting for the graphics card'
+            self.state.update(status='waiting', waiting=reason)
+            self.save()
+            time.sleep(2)
+        self.state.pop('waiting', None)
+
+    def awake(self):
+        """Stops sleep while we live. Not being able to is fine."""
+        for cmd in (['caffeinate', '-i', '-w', str(os.getpid())], ['systemd-inhibit', '--what=sleep:idle', '--who=Shorts Studio', '--why=Rendering', 'tail', f'--pid={os.getpid()}', '-f', '/dev/null']):
+            try:
+                subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return
+            except OSError:
+                continue
+
+    # ---- the job itself
+    def main(self):
+        self.alive = FileLock(self.dir / 'alive.lock')
+        if not self.alive.acquire():
+            return
+        signal.signal(signal.SIGTERM, lambda *_: (self.dir / 'stop').touch())
+        self.save()
+        try:
+            self.work()
+            self.state['status'] = 'done'
+        except Stopped:
+            self.state['status'] = 'stopped'
+        except (Failed, StudioError) as e:
+            self.state.update(status='failed', error=str(e))
+        except Exception as e:
+            import traceback
+            self.log(traceback.format_exc())
+            self.state.update(status='failed', error=f'{type(e).__name__}: {e}')
+        for ph in self.state['phases']:
+            if ph['status'] == 'running':
+                ph.update(status=self.state['status'], ended=now())
+        self.state['ended'] = now()
+        self.save()
+
+    def work(self):
+        j = self.job
+        step = j['step']
+        p = Project(j['project'], j['engine'])
+        if j['frames']:
+            p.data['stills_frames'] = j['frames']
+        self.nice = p.set['nice']
+        if p.set['keep_awake']:
+            self.awake()
+        if j['gpu']:
+            self.wait_turn(p)
+            p = Project(j['project'], j['engine'])                          # it may have changed while waiting
+            if j['frames']:
+                p.data['stills_frames'] = j['frames']
+        if not j['force'] and p.gate(step):
+            raise Failed(p.gate(step))
+        self.state.update(status='running', running_since=now())
+        building = FileLock(p.meta / 'building.lock')
+        while not building.acquire():
+            self.state.update(status='waiting', waiting='Waiting for another step of this video')
+            self.save()
+            if self.stopped():
+                raise Stopped
+            time.sleep(1)
+        self.state.update(status='running')
+        self.state.pop('waiting', None)
+        try:
+            self.build(p, step, building)
+        finally:
+            building.release()
+
+    def build(self, p, step, building):
+        with p.lock():
+            version = p.snapshot()
+        inputs, key = p.inputs(step), p.result_key(step)
+        self.state.update(version=version, result=key, engine=p.frame_spec(step)['engine'] if step not in NO_GPU else None)
+        stages = p.with_deps(p.step_stages(step))
+        keys = {s.id: p.stage_key(s.id) for s in stages}
+        phases = [(s.id, s.label, f'{p.id}/stage/{s.id}') for s in stages]
+        self.rate_key = f'{p.id}/frame/{step if step != "test" else "final"}/{p.frame_spec(step)["engine"]}/{p.set["width"]}x{p.set["height"]}@{p.frame_spec(step)["percent"]}/{p.frame_spec(step)["samples"]}' if step not in NO_GPU else None
+        if step not in NO_GPU:
+            phases.append(('frames', 'Render frames', self.rate_key))
+        if step in ('preview', 'draft', 'final'):
+            phases.append(('video', 'Make the video', f'{p.id}/video/{step}'))
+            if self.beat(p):
+                phases.append(('beat', 'Check the beat', f'{p.id}/beat/{step}'))
+        self.plan(phases)
+        p.prepare_work()
+        env = {**p.env(), 'REEL_VOICE': '1' if p.voice_on else '0', 'UNREAL_ROOT': p.set['unreal_root']}
+        fresh = self.job['fresh']
+        for s in stages:
+            if not fresh and p.built(s) or not fresh and p.from_cache(s, keys[s.id]):
+                self.end(s.id, 'kept')
+                continue
+            self.begin(s.id)
+            self.build_stage(p, s, env)
+            q = Project(p.id, self.job['engine'])
+            if q.stage_key(s.id) != keys[s.id]:
+                raise Failed(f'The files of "{s.label}" were changed while it was being built. Start again to use the new ones.')
+            p.mark_built(s, keys[s.id])
+            self.end(s.id)
+        result = p.result_dir(key)
+        tmp = result.with_name(f'.new_{key}')
+        shutil.rmtree(tmp, ignore_errors=True)
+        tmp.mkdir(parents=True)
+        r = dict(key=key, step=step, version=version, job=self.id, inputs=inputs, stages=keys, files=[], checks=[], warnings=[])
+        try:
+            if step == 'voice':
+                self.take(p, tmp, r, 'audio/voice.wav', 'voice.wav')
+                self.take(p, tmp, r, 'audio/subs.ass', 'captions.ass')
+                r['timing'] = read_json(p.dir / 'audio/timing.json')
+            elif step == 'mix':
+                self.take(p, tmp, r, 'audio/mix.wav', 'mix.wav')
+            else:
+                self.pictures(p, step, tmp, r, building, env)
+            r.update(made=now(), checks=self.state['checks'], warnings=self.state['warnings'], seconds=round(now() - self.state['running_since'], 1))
+            write_json(tmp / 'result.json', r)
+            with p.lock():
+                old = p.result(key)
+                if old and old.get('approved') and not fresh:
+                    r['approved'] = old['approved']
+                    write_json(tmp / 'result.json', r)
+                shutil.rmtree(result, ignore_errors=True)
+                os.replace(tmp, result)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        with p.lock():
+            p.prune_cache()
+
+    def take(self, p, tmp, r, src, name):
+        if (p.dir / src).exists():
+            link_or_copy(p.dir / src, tmp / name)
+            r['files'].append(name)
+
+    def build_stage(self, p, s, env):
+        """Old outputs are moved aside, not overwritten: older results still share them, and they come back if this fails."""
+        aside = []
+        for o in s.outputs:
+            f = p.stage_file(s, o)
+            f.parent.mkdir(parents=True, exist_ok=True)
+            if f.exists():
+                b = f.with_name(f'.old_{f.name}')
+                os.replace(f, b)
+                aside.append((b, f))
+        if p.set['threads'] and s.cmd[0] == 'blender':
+            s.cmd[2:2] = ['-t', str(p.set['threads'])]
+        try:
+            self.run(s.cmd, cwd=p.work if s.cwd == 'work' else ROOT, env=env)
+            lost = [o for o in s.outputs if not p.stage_file(s, o).is_file()]
+            if lost:
+                raise Failed(f'{s.label} did not write {", ".join(lost)}')
+        except BaseException:
+            for b, f in aside:
+                os.replace(b, f)
+            raise
+        for b, _ in aside:
+            b.unlink(missing_ok=True)
+
+    def beat(self, p):
+        m = p.music()
+        return p.kind == 'car' and m and m.get('bpm')
+
+    def pictures(self, p, step, tmp, r, building, env):
+        info = read_json(p.work / 'build/scene.json')
+        spec, frames = p.frame_spec(step), self.choose(p, step, info)
+        out, ext = p.frame_dir(step), spec['format']
+        out.mkdir(parents=True, exist_ok=True)
+        if self.job['fresh'] and step != 'final':
+            for f in frames:
+                (out / f'{f:04d}.{ext}').unlink(missing_ok=True)
+        # from here on everything is pinned: scripts may change, a new build may run, this render keeps its own files
+        stage = p.scene_stage(step)
+        scene = p.stage_file(stage, stage.outputs[0])
+        pin = scene.with_name(f'pinned_{self.id}.blend')
+        link_or_copy(scene, pin)                                           # same folder, because textures are found relative to it
+        audio, subs = None, None
+        if step in ('preview', 'draft', 'final'):
+            m = p.music()
+            src = p.dir / 'audio/mix.wav' if p.kind == 'explainer' else p.path(m['file']) if m else None
+            if src:
+                audio = self.dir / ('audio' + src.suffix)
+                link_or_copy(src, audio)
+            if p.voice_on and p.set['captions']:
+                subs = self.dir / 'captions.ass'
+                link_or_copy(p.dir / 'audio/subs.ass', subs)
+        building.release()
+        self.state['pinned'] = True
+        try:
+            self.render(p, pin, out, spec, frames, env)
+        finally:
+            pin.unlink(missing_ok=True)
+        got = [f for f in frames if self.good(out / f'{f:04d}.{ext}')]
+        r.update(shots=info['shots'], fps=info['fps'], total=info['last'] - info['first'] + 1, size=[round(x * spec['percent'] / 100) for x in spec['size']], engine=spec['engine'], frame_dir=out.name)
+        rate = self.state['frames'].get('rate') or (read_json(STATS, {}) or {}).get(self.rate_key)
+        r['rate'] = rate
+        if step in ('stills', 'test'):
+            for f in got:
+                link_or_copy(out / f'{f:04d}.{ext}', tmp / f'{f:04d}.{ext}')
+                r['files'].append(f'{f:04d}.{ext}')
+            if step == 'test' and rate:
+                r['estimate'] = round(rate * r['total'])
+            return
+        self.begin('video')
+        name = f'{step}.mp4'
+        self.encode(p, step, out, ext, frames, info['fps'], audio, subs, tmp / name)
+        r['files'].append(name)
+        r['bytes'] = (tmp / name).stat().st_size
+        mid = frames[len(frames) // 3]
+        self.run(['ffmpeg', '-y', '-v', 'error', '-i', out / f'{mid:04d}.{ext}', '-vf', 'scale=360:-2', '-frames:v', '1', '-update', '1', tmp / 'poster.jpg'])
+        self.end('video')
+        if self.beat(p):
+            self.begin('beat')
+            cuts = [s['first'] - info['first'] + 1 for s in info['shots'][1:]]
+            if cuts:
+                code, lines = self.run(['python3', ROOT / '.claude/skills/beat-synced-video/scripts/beat_check.py', tmp / name, '--bpm', p.music()['bpm'], '--cuts', ','.join(map(str, cuts))], ok=(0, 1))
+                r['beat'] = dict(ok=code == 0, lines=[l for l in lines if l.startswith(('cut ', 'worst '))])
+                if code:
+                    self.state['warnings'].append('Beat check: ' + (lines[-1] if lines else 'could not be done'))
+            self.end('beat')
+        if step != 'preview':                                              # an easy to find copy for people
+            link_or_copy(tmp / name, p.dir / 'out' / f'{step}_{spec["engine"]}.mp4')
+
+    def choose(self, p, step, info):
+        F, L = info['first'], info['last']
+        if step == 'stills':
+            own = p.data.get('stills_frames')
+            if own:
+                bad = [f for f in own if not isinstance(f, int) or not F <= f <= L]
+                if bad:
+                    raise Failed(f'Frame {bad[0]} does not exist, this video has frames {F} to {L}')
+                return sorted(set(own))
+            return [round(s['first'] + (s['last'] - s['first']) * .6) for s in info['shots']]
+        if step == 'test':
+            n = min(p.set['test_frames'], L - F + 1)
+            return sorted({round(F + (L - F) * (i + .5) / n) for i in range(n)})
+        return list(range(F, L + 1))
+
+    @staticmethod
+    def good(f):
+        """A finished picture file, not one cut off by a crash."""
+        try:
+            with open(f, 'rb') as x:
+                x.seek(0, 2)
+                if x.tell() < 200:
+                    return False
+                x.seek(-12, 2)
+                end = x.read()
+        except OSError:
+            return False
+        return end[4:8] == b'IEND' if str(f).endswith('.png') else end.endswith(b'\xff\xd9')
+
+    def render(self, p, scene, out, spec, frames, env):
+        ext = spec['format']
+        name = lambda f: out / f'{f:04d}.{ext}'
+        for f in frames:
+            if name(f).exists() and not self.good(name(f)):
+                name(f).unlink()
+        have = {f for f in frames if name(f).exists()}
+        known = self.stats.get(self.rate_key)
+        fr = self.state['frames'] = dict(total=len(frames), done=len(have), before=len(have), rate=known, measured=False, dir=out.name, project=p.id, last=max(have, default=None))
+        if len(have) == len(frames):
+            self.end('frames', 'kept')
+            return
+        self.begin('frames')
+        first = []                                                         # (time, count) once the first new frame is there: loading is not render time
+
+        def look():
+            n = {f for f in frames if name(f).exists()}
+            parts = [q for d in out.glob('.part_*') if d.is_dir() for q in d.glob('*.jp*g')]        # Unreal collects them at the end
+            done = min(len(frames), len(n) + len(parts))
+            if done != fr['done']:
+                new = n - have
+                have.update(new)
+                fr.update(done=done, sample=None)
+                if new:
+                    fr['last'] = max(new)
+                if not first:
+                    first.append((time.time(), done))
+                if self.shots:
+                    use = self.shots[1:] if len(self.shots) > 3 else self.shots    # the first one also loads the scene
+                    fr.update(rate=round(sum(use[-40:]) / len(use[-40:]), 3), measured=True)
+                elif done > first[0][1]:
+                    fr.update(rate=round((time.time() - first[0][0]) / (done - first[0][1]), 3), measured=True)
+        e = {**env, 'REEL_FORMAT': ext}
+        if spec['fast']:
+            e['REEL_FAST'] = '1'
+        for t in range(1, 9):
+            todo = [f for f in frames if not self.good(name(f))]
+            if not todo:
+                break
+            whole = len(frames) > 1 and frames == list(range(frames[0], frames[-1] + 1))
+            pick = f'{frames[0]}-{frames[-1]}' if whole else ','.join(map(str, frames))
+            begun, before = time.time(), len(todo)
+            try:
+                if spec['engine'] == 'unreal':
+                    self.run([ROOT / 'unreal/render.sh', scene, out, spec['percent'], 1 if spec['samples'] < 32 else 4, pick], env=e, watch=look)
+                else:
+                    th = ['-t', str(p.set['threads'])] if p.set['threads'] else []
+                    self.run(['blender', '-b', *th, scene, '--python-exit-code', '1', '--python', ROOT / 'pipeline/frames.py', '--', out, spec['percent'], spec['samples'], pick], env=e, watch=look)
+            except Failed as x:
+                left = len([f for f in frames if not self.good(name(f))])
+                if left == before:                                         # no progress at all: trying again changes nothing
+                    raise
+                self.log(f'restart {t} after: {x}')
+                continue
+        todo = [f for f in frames if not self.good(name(f))]
+        if todo:
+            raise Failed(f'{len(todo)} frames are still missing after several tries')
+        look()
+        if fr['measured']:
+            self.remember(self.rate_key, fr['rate'])
+        self.end('frames', remember=False)
+
+    def encode(self, p, step, frames_dir, ext, frames, fps, audio, subs, out):
+        s = p.set
+        vf = ['scale=trunc(iw/2)*2:trunc(ih/2)*2:flags=lanczos']
+        if subs:                                                           # run inside the job folder, so no path needs quoting inside the filter
+            link = self.dir / 'fonts'
+            if not link.exists():
+                link.symlink_to(ROOT / 'fonts')
+            vf.append('subtitles=captions.ass:fontsdir=fonts')
+        if step != 'preview' and s['grain']:
+            vf.append(f'noise=alls={s["grain"]}:allf=t')
+        vf.append('format=yuv420p')
+        crf = s[f'{step}_crf'] if step != 'preview' else 23
+        sound = ['-i', audio] if audio else []
+        part = out.with_name('.part.mp4')
+        self.run(['ffmpeg', '-y', '-v', 'error', '-framerate', f'{fps:g}', '-start_number', frames[0], '-i', frames_dir / f'%04d.{ext}', *sound, '-vf', ','.join(vf), '-c:v', 'libx264', '-crf', crf, '-preset', 'slow' if step == 'final' else 'medium' if step == 'draft' else 'veryfast',
+                  *(['-c:a', 'aac', '-b:a', '256k', '-map', '0:v', '-map', '1:a'] if audio else []), '-frames:v', len(frames), '-t', f'{len(frames) / fps:.4f}', '-movflags', '+faststart', part], cwd=self.dir)
+        n = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=nb_frames', '-of', 'csv=p=0', str(part)], capture_output=True, text=True, env=self.env).stdout.strip().strip(',')
+        if n != str(len(frames)):
+            raise Failed(f'The video has {n} frames instead of {len(frames)}')
+        os.replace(part, out)
+
+
+if __name__ == '__main__':
+    Worker(sys.argv[1]).main()

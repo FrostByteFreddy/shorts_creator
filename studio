@@ -1,0 +1,6 @@
+#!/bin/bash
+# ./studio            opens the web page: videos, steps, previews, versions, feedback
+# ./studio help       everything it can do in the terminal
+cd "$(dirname "$0")" || exit 1; . ./env.sh
+python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null || { echo "Python 3.10 or newer is needed. Run ./setup.sh"; exit 1; }
+exec python3 -m app "$@"

@@ -12,4 +12,4 @@ else:
     for f in M:
         if R and R[-1][1] == f - 1: R[-1][1] = f
         else: R.append([f, f])
-    print(len(M), ','.join(f'{a}-{b}' for a, b in R) or '-', 'x'.join(str(int(x * int(pc) / 100) // 2 * 2) for x in d['size']))
+    print(len(M), ','.join(f'{a}-{b}' for a, b in R) or '-', 'x'.join(str(int(x * int(pc) / 100) // 2 * 2) for x in (map(int, os.environ['REEL_SIZE'].split('x')) if os.environ.get('REEL_SIZE') else d['size'])))

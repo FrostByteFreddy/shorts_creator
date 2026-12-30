@@ -1,0 +1,563 @@
+"""One video = one folder in videos/. Knows its steps, what they depend on, its results and its versions.
+
+A result belongs to the exact inputs it was made from (scripts, settings, songs, Blender version). Its key is the
+hash of those inputs. So "outdated" is never guessed from file times, and going back to an old version makes the
+old results current again without rendering anything."""
+import os, re, shutil
+from pathlib import Path
+from . import settings as st
+from .core import (ID_RE, ROOT, STATE, VIDEOS, FileLock, StudioError, big_file_sign, data_hash, file_hash, is_locked,
+                   link_or_copy, now, read_json, tool_version, write_json)
+
+SOURCE_EXT = {'.py', '.json', '.md', '.txt', '.sh'}
+NOT_SOURCE = {'work', 'build', 'out', 'audio', 'refs', '__pycache__'}
+RENDER_CODE = ['pipeline/frames.py', 'kit/cycles_gpu.py']
+UNREAL_CODE = ['unreal/render.sh', 'unreal/helper.py', 'unreal/export_scene.py', 'unreal/build_level.py', 'unreal/queue.py']
+CAR_TEMPLATE = {
+    'kind': 'car', 'music': {'file': 'assets/music/cigarettes_cut.wav', 'bpm': 144}, 'plate': ['BE', '5806'],
+    'needs': [
+        {'path': 'assets/sketchfab/rs6_c6/rs6.glb', 'what': 'Car model', 'how': 'Download as GLB with a free Sketchfab account. Not for commercial use.', 'url': 'https://sketchfab.com/3d-models/2009-audi-rs6-63719bba5217434c94fed1ee7a985142'},
+        {'path': 'assets/polyhaven/fir_tree_01', 'what': 'Trees', 'fetch': 'blend:fir_tree_01:2k'},
+        {'path': 'assets/polyhaven/fir_sapling_medium', 'what': 'Small trees', 'fetch': 'blend:fir_sapling_medium:2k'},
+        {'path': 'assets/polyhaven/snow_02', 'what': 'Snow', 'fetch': 'blend:snow_02:4k'},
+        {'path': 'assets/polyhaven/snow_05', 'what': 'Snow', 'fetch': 'blend:snow_05:4k'},
+        {'path': 'assets/polyhaven/rural_winter_roadside', 'what': 'Sky', 'fetch': 'hdri:rural_winter_roadside:4k'}],
+    'chain': [
+        {'id': 'arms', 'label': 'Coat of arms', 'script': 'scripts/swiss_arms.py', 'plain': True, 'out': ['assets/rs6/ch.png', 'assets/rs6/be.png']},
+        {'id': 'plate', 'label': 'Number plates', 'script': 'scripts/swiss_plate.py', 'plain': True, 'args': '$plate', 'out': ['assets/rs6/plate_rear.png', 'assets/rs6/plate_front.png', 'assets/rs6/plate_rear_h.npy', 'assets/rs6/plate_front_h.npy']},
+        {'id': 'car', 'label': 'Car', 'script': 'scripts/rs6_car.py', 'out': 'build/rs6_black.blend'},
+        {'id': 'detail', 'label': 'Details', 'script': 'scripts/rs6_detail.py', 'on': 'build/rs6_black.blend', 'out': 'build/rs6_ready.blend'},
+        {'id': 'forest', 'label': 'Forest and road', 'script': 'scripts/rs6_forest.py', 'on': 'build/rs6_ready.blend', 'out': 'build/rs6_forest.blend'},
+        {'id': 'anim', 'label': 'Cameras and cuts', 'script': 'scripts/rs6_anim.py', 'on': 'build/rs6_forest.blend', 'out': 'build/rs6_anim.blend'},
+        {'id': 'play', 'label': 'Light preview scene', 'script': 'scripts/rs6_play.py', 'on': 'build/rs6_anim.blend', 'out': 'build/rs6_play.blend', 'after': 'anim', 'side': True},
+        {'id': 'snow', 'label': 'Snow', 'script': 'scripts/rs6_snow.py', 'on': 'build/rs6_anim.blend', 'out': 'build/rs6_snow.blend', 'after': 'anim'},
+        {'id': 'look', 'label': 'Light and colour', 'script': 'scripts/rs6_look.py', 'on': 'build/rs6_snow.blend', 'out': 'build/rs6_final.blend'}],
+    'timing_from': 'anim', 'preview_from': 'play', 'final_from': 'look',
+}
+TEXT = {  # step -> label, what it is for
+    'script': ('Script', 'What is said, and the sources for it'), 'voice': ('Voice', 'Speech and word timing'),
+    'preview': ('Motion', 'Rough moving version: judge cuts and cameras'), 'stills': ('Look', 'One real picture per shot: judge light, colour, details'),
+    'mix': ('Sound', 'Voice, music and effects together'), 'draft': ('Draft', 'The whole video, small and quick'),
+    'test': ('Test frames', 'A few frames in final quality: the real render time'), 'final': ('Final', 'Full quality')}
+ORDER = {'car': ['preview', 'stills', 'draft', 'test', 'final'], 'explainer': ['script', 'voice', 'stills', 'mix', 'preview', 'draft', 'test', 'final']}
+NO_GPU = {'script', 'voice', 'mix'}
+
+
+class Stage:
+    """One building block: script in, files out. Paths are relative to the video folder."""
+
+    def __init__(self, id, label, deps, own, outputs, cmd, gpu=False, cwd=None, scene=None):
+        self.id, self.label, self.deps, self.own, self.outputs, self.cmd, self.gpu, self.cwd, self.scene = id, label, deps, own, outputs, cmd, gpu, cwd, scene
+
+
+def all_ids():
+    if not VIDEOS.is_dir():
+        return []
+    return sorted(p.name for p in VIDEOS.iterdir() if p.is_dir() and ID_RE.match(p.name) and ((p / 'reel.json').is_file() or (p / 'script.json').is_file()))
+
+
+class Project:
+    def __init__(self, id, engine=None):
+        if not isinstance(id, str) or not ID_RE.match(id):
+            raise StudioError('a video name may only contain letters, numbers, - and _')
+        self.id, self.dir = id, VIDEOS / id
+        self.data = read_json(self.dir / 'reel.json') or {}
+        self.script = read_json(self.dir / 'script.json') or {}
+        if not self.data and not self.script:
+            raise StudioError(f'there is no video called {id}')
+        if not isinstance(self.data, dict) or not isinstance(self.script, dict):
+            raise StudioError(f'{id}: reel.json and script.json must be JSON objects')
+        self.kind = self.data.get('kind') or 'explainer'
+        if self.kind not in ORDER:
+            raise StudioError(f'{id}: unknown kind {self.kind!r} in reel.json')
+        self.title = self.data.get('title') or self.script.get('title') or id
+        self.set, self.set_from = st.merged(self.kind, self.data.get('settings'), engine)
+        self.meta = self.dir / '.studio'
+        self.voice_on = self.kind == 'explainer' and self.data.get('voice', True) is not False
+        self._stages = None
+
+    # ---- places
+    @property
+    def work(self):
+        """Car scripts run in work/, which looks like the project root to them: own build/ and scripts/, shared assets."""
+        return self.dir / 'work' if self.kind == 'car' else self.dir
+
+    def path(self, p):
+        """A path from reel.json. Must stay inside the project."""
+        q = os.path.normpath(os.path.join(ROOT, str(p)))
+        if not q.startswith(str(ROOT) + os.sep):
+            raise StudioError(f'{p} is outside the project folder')
+        return ROOT / os.path.relpath(q, ROOT)
+
+    def prepare_work(self):
+        if self.kind != 'car':
+            (self.dir / 'build').mkdir(exist_ok=True)
+            (self.dir / 'audio').mkdir(exist_ok=True)
+            return
+        w = self.work
+        for d in ('build', 'renders', 'assets'):
+            (w / d).mkdir(parents=True, exist_ok=True)
+        own = {o.split('/')[1] for c in self.data.get('chain', []) for o in _list(c.get('out')) if o.startswith('assets/')}
+        links = {'scripts': self.dir / 'scripts', 'kit': ROOT / 'kit', 'fonts': ROOT / 'fonts', 'music': ROOT / 'music'}
+        if (ROOT / 'assets').is_dir():
+            links.update({f'assets/{p.name}': p for p in (ROOT / 'assets').iterdir() if p.name not in own})
+        for o in own:
+            (w / 'assets' / o).mkdir(exist_ok=True)
+        for name, target in links.items():
+            a = w / name
+            if a.is_symlink() and os.readlink(a) != os.path.relpath(target, a.parent):
+                a.unlink()
+            if not a.is_symlink() and not a.exists():
+                a.symlink_to(os.path.relpath(target, a.parent))
+
+    # ---- what scripts can read
+    def env(self):
+        s, m = self.set, self.music()
+        e = {'REEL_FPS': str(s['fps']), 'REEL_SIZE': f'{s["width"]}x{s["height"]}'}
+        if m:
+            e['REEL_SONG'] = str(self.path(m['file']))
+            if m.get('bpm'):
+                e['REEL_BPM'] = f'{float(m["bpm"]):g}'
+        return e
+
+    def music(self):
+        m = self.data.get('music')
+        if not m and self.script.get('music'):
+            m = {'file': self.script['music']}
+        if m and (not isinstance(m, dict) or not isinstance(m.get('file'), str)):
+            raise StudioError(f'{self.id}: "music" in reel.json needs a "file"')
+        return m
+
+    def _script_inputs(self, path):
+        """The script itself, shared kit files it uses, and those settings it really mentions."""
+        out, name = {self._name(path): file_hash(path)}, str(path)
+        try:
+            text = Path(name).read_text(encoding='utf-8')
+        except OSError:
+            raise StudioError(f'missing: {self._name(path)}')
+        if '/kit' in text or 'from bl import' in text:
+            out.update({f'kit/{p.name}': file_hash(p) for p in sorted((ROOT / 'kit').glob('*.py'))})
+        env = self.env()
+        for k in sorted(set(re.findall(r'REEL_[A-Z]+', text + ''.join(p.read_text(encoding='utf-8') for p in (ROOT / 'kit').glob('*.py') if f'kit/{p.name}' in out)))):
+            if k == 'REEL_SONG' and k in env:
+                out[_env_name(k)] = f'{self.music()["file"]} {big_file_sign(env[k])}'
+            elif k in env:
+                out[_env_name(k)] = env[k]
+        return out
+
+    def _name(self, path):
+        try:
+            return str(path.relative_to(self.dir))
+        except ValueError:
+            return str(path.relative_to(ROOT))
+
+    # ---- stages
+    def stages(self):
+        if self._stages is None:
+            self._stages = {s.id: s for s in (self._car() if self.kind == 'car' else self._explainer())}
+        return self._stages
+
+    def _blender(self, script, on=None, *args):
+        return ['blender', '-b', *([on] if on else ['--factory-startup']), '--python-exit-code', '1', '--python', script, *(['--', *args] if args else [])]
+
+    def _info(self, dep, blend, cwd):
+        out = 'build/scene.json'
+        return Stage('info', 'Read shots', [dep], {'pipeline/info.py': file_hash(ROOT / 'pipeline/info.py')}, [out], self._blender(str(ROOT / 'pipeline/info.py'), blend, out), cwd=cwd)
+
+    def _car(self):
+        out, prev = [], None
+        for c in self.data.get('chain') or []:
+            if not isinstance(c, dict) or not ID_RE.match(str(c.get('id'))) or not str(c.get('script', '')).startswith('scripts/') or '..' in c['script'] or c['id'] == 'info':
+                raise StudioError(f'{self.id}: every "chain" entry in reel.json needs an "id" and a "script" in scripts/')
+            outs = _list(c.get('out'))
+            if not outs or any(os.path.isabs(o) or '..' in o.split('/') or o.split('/')[0] not in ('build', 'assets') for o in outs):
+                raise StudioError(f'{self.id}: "out" of {c["id"]} must be in build/ or assets/')
+            args = [str(a) for a in (self.data.get(c['args'][1:], []) if isinstance(c.get('args'), str) and c['args'].startswith('$') else _list(c.get('args')))]
+            own = self._script_inputs(self.dir / c['script'])
+            if args:
+                own[f'{c.get("label", c["id"])}: values'] = ' '.join(args)
+            if not c.get('plain'):
+                own['Blender'] = tool_version('blender') or '-'
+            if not prev or c.get('uses_needs', c['id'] in ('car', 'forest')):
+                own.update({n['path']: big_file_sign(self.path(n['path'])) for n in self.needs() if not self.path(n['path']).is_dir()})
+            dep = c.get('after') or prev
+            cmd = ['python3', c['script'], *args] if c.get('plain') else self._blender(c['script'], c.get('on'), *args)
+            if c.get('side'):
+                cmd += [] if '--' in cmd else ['--']
+            out.append(Stage(c['id'], c.get('label', c['id']), [dep] if dep else [], own, outs, cmd, gpu=not c.get('plain'), cwd='work', scene=outs[0] if outs[0].endswith('.blend') else None))
+            if not c.get('side'):
+                prev = c['id']
+        ids = [s.id for s in out]
+        if len(set(ids)) != len(ids):
+            raise StudioError(f'{self.id}: two "chain" entries have the same id')
+        for i, s in enumerate(out):
+            if s.deps and s.deps[0] not in ids[:i]:
+                raise StudioError(f'{self.id}: {s.id} waits for {s.deps[0]}, which does not come before it')
+        for k in ('timing_from', 'preview_from', 'final_from'):
+            if self.data.get(k) not in ids or not next(s for s in out if s.id == self.data[k]).scene:
+                raise StudioError(f'{self.id}: "{k}" in reel.json must name a "chain" entry that saves a .blend')
+        t = next(s for s in out if s.id == self.data['timing_from'])
+        return out + [self._info(t.id, t.scene, 'work')]
+
+    def _explainer(self):
+        v, S, py, out = str(self.dir), self.script, str(ROOT / 'tools/voice/bin/python'), []
+        code = lambda *f: {x: file_hash(ROOT / x) for x in f}
+        said = {'Script: spoken lines': data_hash(S.get('lines'))}
+        if self.voice_on:
+            out.append(Stage('voice', 'Speech', [], {**said, 'Script: voice': str(S.get('voice')), 'Script: speed': str(S.get('speed')), **code('pipeline/voice.py')}, ['audio/voice.wav', 'audio/timing.json'], [py, 'pipeline/voice.py', v]))
+        else:
+            out.append(Stage('voice', 'Timing', [], {**said, 'Voice': 'off', **code('pipeline/timing.py')}, ['audio/timing.json'], ['python3', 'pipeline/timing.py', v]))
+        if self.voice_on and self.set['captions']:
+            out.append(Stage('captions', 'Captions', ['voice'], {'Script: key words': data_hash(S.get('key_words')), 'Resolution': self.env()['REEL_SIZE'], **code('pipeline/subs.py')}, ['audio/subs.ass'], [str(ROOT / 'tools/whisper/bin/python'), '-W', 'ignore', 'pipeline/subs.py', v]))
+        out.append(Stage('scene', 'Scene', ['voice'], {**self._script_inputs(self.dir / 'scene.py'), 'Blender': tool_version('blender') or '-'}, ['build/scene.blend', 'audio/events.json'], self._blender(str(self.dir / 'scene.py')), gpu=True, scene='build/scene.blend'))
+        out.append(self._info('scene', str(self.dir / 'build/scene.blend'), None))
+        out[-1].cmd[-1] = str(self.dir / 'build/scene.json')
+        m = self.music()
+        own = {'Song': f'{m["file"]} {big_file_sign(self.path(m["file"]))}' if m else 'none', **code('pipeline/mix.py')}
+        out.append(Stage('sound', 'Sound mix', ['scene'], own, ['audio/mix.wav'], ['python3', 'pipeline/mix.py', v]))
+        return out
+
+    def with_deps(self, ids):
+        """Stages in building order, everything they need included."""
+        S, seen = self.stages(), []
+        def add(i):
+            for d in S[i].deps:
+                add(d)
+            if i not in seen:
+                seen.append(i)
+        for i in ids:
+            if i in S:
+                add(i)
+        return [S[i] for i in S if i in seen]
+
+    def stage_inputs(self, id):
+        out = {}
+        for s in self.with_deps([id]):
+            out.update(s.own)
+        return out
+
+    def stage_key(self, id):
+        return data_hash([id, self.stage_inputs(id)])
+
+    def stage_file(self, s, name):
+        return (self.work if s.cwd == 'work' else self.dir) / name
+
+    def built(self, s):
+        """True when the files on disk are exactly what the current scripts would make."""
+        mark = read_json(self.meta / 'built' / f'{s.id}.json') or {}
+        return mark.get('key') == self.stage_key(s.id) and all(big_file_sign(self.stage_file(s, o)) == mark['files'].get(o) != '-' for o in s.outputs)
+
+    # ---- steps
+    def step_ids(self):
+        return [s for s in ORDER[self.kind] if self.enabled(s)]
+
+    def enabled(self, step):
+        if step == 'voice':
+            return self.voice_on
+        return step not in (self.data.get('skip') or [])
+
+    def step_stages(self, step):
+        """Building stages a step needs."""
+        car, S = self.kind == 'car', self.stages()
+        audio = [] if car else ['sound', 'captions']
+        ids = {'script': [], 'voice': ['voice', 'captions'], 'mix': ['sound'],
+               'preview': [self.data.get('preview_from') if car else 'scene', 'info', *audio],
+               'stills': [self.data.get('final_from') if car else 'scene', 'info'],
+               'test': [self.data.get('final_from') if car else 'scene', 'info']}.get(step, [self.data.get('final_from') if car else 'scene', 'info', *audio])
+        return [i for i in ids if i in S]
+
+    def scene_stage(self, step):
+        if step in NO_GPU:
+            return None
+        return self.stages()[('scene' if self.kind != 'car' else self.data['preview_from' if step == 'preview' else 'final_from'])]
+
+    def frame_spec(self, step):
+        """How frames of this step are rendered."""
+        s = self.set
+        q = {'preview': ('preview', 0), 'stills': ('stills', s['stills_samples']), 'draft': ('draft', s['draft_samples'])}.get(step, ('final', s['final_samples']))
+        engine = 'blender' if step == 'preview' else s['engine']
+        fmt = s['final_format'] if q[0] == 'final' and engine == 'blender' else 'jpg'
+        return dict(size=[s['width'], s['height']], percent=s[f'{q[0]}_percent'], samples=q[1], engine=engine, format=fmt, fast=step == 'preview', fps=s['fps'])
+
+    def frame_inputs(self, step):
+        spec, stage = self.frame_spec(step), self.scene_stage(step)
+        code = RENDER_CODE + (UNREAL_CODE if spec['engine'] == 'unreal' else [])
+        return {**self.stage_inputs(stage.id), 'Resolution': f'{spec["size"][0]}x{spec["size"][1]}', 'Frames per second': str(spec['fps']), 'Size': f'{spec["percent"]}%', 'Samples': str(spec['samples']),
+                'Engine': spec['engine'], 'Frame files': spec['format'], **{c: file_hash(ROOT / c) for c in code}}
+
+    def frame_key(self, step):
+        """Test frames share the folder with the final, so the final does not render them again."""
+        return data_hash([self.scene_stage(step).id, self.frame_inputs(step)])
+
+    def frame_dir(self, step):
+        return self.meta / 'frames' / f'{"final" if step == "test" else step}-{self.frame_key(step)}'
+
+    def inputs(self, step):
+        if step == 'script':
+            return {n: file_hash(self.dir / n) for n in ('script.json', 'facts.md') if (self.dir / n).exists()}
+        out = {}
+        for i in self.step_stages(step):
+            out.update(self.stage_inputs(i))
+        if step not in NO_GPU:
+            out.update(self.frame_inputs(step))
+        if step == 'stills':
+            out['Chosen frames'] = ','.join(map(str, self.data.get('stills_frames') or [])) or 'one per shot'
+        if step == 'test':
+            out['Test frames'] = str(self.set['test_frames'])
+        if step in ('preview', 'draft', 'final'):
+            m = self.music()
+            out['Film grain'] = str(self.set['grain'] if step != 'preview' else 0)
+            out['Captions'] = str(bool(self.voice_on and self.set['captions']))
+            out['Song'] = f'{m["file"]} {big_file_sign(self.path(m["file"]))} {m.get("bpm", "")}' if m else 'none'
+            if step != 'preview':
+                out['Compression'] = str(self.set[f'{step}_crf'])
+        return out
+
+    def result_key(self, step):
+        return f'{step}-{data_hash(self.inputs(step))}'
+
+    def needs(self):
+        """Files the user has to supply, song included."""
+        out = [n for n in self.data.get('needs') or [] if isinstance(n, dict) and n.get('path')]
+        m = self.music()
+        if m and all(n['path'] != m['file'] for n in out):
+            out.append({'path': m['file'], 'what': 'Song', 'song': True, 'how': 'Your own song, cut so it starts on a beat. Drop the file here.'})
+        return out
+
+    def missing(self):
+        def there(p):
+            return p.is_file() and p.stat().st_size > 0 or p.is_dir() and any(p.iterdir())
+        return [{**n, 'ok': there(self.path(n['path']))} for n in self.needs()]
+
+    # ---- results
+    def result_dir(self, key):
+        return self.meta / 'results' / key
+
+    def result(self, key):
+        return read_json(self.result_dir(key) / 'result.json')
+
+    def results(self, step=None):
+        d = self.meta / 'results'
+        out = []
+        for p in d.iterdir() if d.is_dir() else []:
+            if step is None or p.name.rsplit('-', 1)[0] == step:
+                r = read_json(p / 'result.json')
+                if r:
+                    out.append(r)
+        return sorted(out, key=lambda r: r['made'])
+
+    def approve(self, step, key, on):
+        """key comes from the page: approving something the user did not look at must fail."""
+        with self.lock():
+            if step == 'script':
+                if key != self.result_key('script'):
+                    raise StudioError('The script changed in the meantime. Read it again before you approve it.')
+                version = self.snapshot()
+                write_json(self.result_dir(key) / 'result.json', dict(key=key, step=step, made=now(), inputs=self.inputs(step), files=[], version=version, checks=[], warnings=[]))
+            r = self.result(key)
+            if not r or r['step'] != step:
+                raise StudioError('This result no longer exists.')
+            r['approved'] = now() if on else None
+            write_json(self.result_dir(key) / 'result.json', r)
+
+    def gate(self, step):
+        """Reason why a step may not start yet, or None."""
+        mode, ids = self.set['approval'], self.step_ids()
+        if mode == 'never' or step not in ids:
+            return None
+        before = [s for s in ids[:ids.index(step)] if s != 'test']
+        if mode == 'final':
+            before = ['draft'] if step == 'final' and 'draft' in before else []
+        for s in before:
+            r = self.result(self.result_key(s))
+            if not r or not r.get('approved'):
+                return f'{TEXT[s][0]} is not approved yet' + (' in its current state' if r is None and self.results(s) else '')
+        return None
+
+    # ---- versions
+    def lock(self):
+        return FileLock(self.meta / 'project.lock')
+
+    def source_files(self):
+        out = []
+        for base, dirs, files in os.walk(self.dir):
+            dirs[:] = sorted(d for d in dirs if d not in NOT_SOURCE and not d.startswith('.') and not os.path.islink(os.path.join(base, d)))
+            for f in sorted(files):
+                p = os.path.join(base, f)
+                if os.path.splitext(f)[1] in SOURCE_EXT and not f.startswith('.') and not os.path.islink(p) and os.path.relpath(p, self.dir) != 'feedback.json':
+                    out.append(os.path.relpath(p, self.dir))
+        return out
+
+    def source_hash(self):
+        return data_hash({f: file_hash(self.dir / f) for f in self.source_files()})
+
+    def versions(self):
+        d = self.meta / 'versions'
+        out = [read_json(p / 'version.json') for p in d.iterdir()] if d.is_dir() else []
+        return sorted((v for v in out if v), key=lambda v: v['n'])
+
+    def snapshot(self, note=None):
+        """Save the current source files as a version. The same state is never saved twice. Call with the lock held."""
+        h, vs = self.source_hash(), self.versions()
+        for v in reversed(vs):
+            if v['hash'] == h:
+                self._head(v['n'])
+                return v['n']
+        n, head = (vs[-1]['n'] if vs else 0) + 1, self.head()
+        d = self.meta / 'versions' / f'v{n:04d}'
+        tmp = d.with_name(f'.new_{d.name}')
+        shutil.rmtree(tmp, ignore_errors=True)
+        files = {}
+        for f in self.source_files():
+            dst = tmp / 'files' / f
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(self.dir / f, dst)                            # real copies: editors may write into the original
+            files[f] = file_hash(dst)
+        if data_hash(files) != h:
+            shutil.rmtree(tmp)
+            raise StudioError('Files changed while the version was being saved. Try again.')
+        write_json(tmp / 'version.json', dict(n=n, hash=h, parent=head, made=now(), note=note, files=files, settings=self.set, changed=self._changed(files, head)))
+        os.replace(tmp, d)
+        self._head(n)
+        return n
+
+    def _changed(self, files, parent):
+        old = (read_json(self.meta / 'versions' / f'v{parent:04d}' / 'version.json') or {}).get('files', {}) if parent else {}
+        return [f for f in sorted(set(files) | set(old)) if files.get(f) != old.get(f)] if old else []
+
+    def head(self):
+        return (read_json(self.meta / 'head.json') or {}).get('n')
+
+    def _head(self, n):
+        if self.head() != n:
+            write_json(self.meta / 'head.json', {'n': n})
+
+    def version_dir(self, n):
+        d = self.meta / 'versions' / f'v{int(n):04d}'
+        if not (d / 'version.json').is_file():
+            raise StudioError(f'there is no version {n}')
+        return d
+
+    def restore(self, n):
+        """Bring the source files of version n back. What is there now is saved first, so nothing is ever lost."""
+        d = self.version_dir(n)
+        with self.lock():
+            if is_locked(self.meta / 'building.lock'):
+                raise StudioError('This video is being built right now. Wait for it or stop it, then go back.')
+            v = read_json(d / 'version.json')
+            for f, h in v['files'].items():                           # look before anything is touched
+                if file_hash(d / 'files' / f) != h:
+                    raise StudioError(f'Version {n} is damaged: {f} is not what was saved. Nothing was changed.')
+            saved = self.snapshot('Saved before going back')
+            for f in v['files']:
+                dst = self.dir / f
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                tmp = dst.with_name(f'.tmp_{dst.name}')
+                shutil.copy2(d / 'files' / f, tmp)
+                os.replace(tmp, dst)
+            for f in self.source_files():
+                if f not in v['files']:
+                    (self.dir / f).unlink()                            # is in the version saved above
+            self._head(v['n'])
+            return saved
+
+    def name_version(self, n, note):
+        d = self.version_dir(n)
+        v = read_json(d / 'version.json')
+        v['note'] = str(note).strip()[:200] or None
+        write_json(d / 'version.json', v)
+
+    # ---- keeping older scene files
+    def cache_dir(self, stage, key):
+        return self.meta / 'cache' / f'{stage}-{key}'
+
+    def mark_built(self, s, key):
+        write_json(self.meta / 'built' / f'{s.id}.json', dict(key=key, files={o: big_file_sign(self.stage_file(s, o)) for o in s.outputs}))
+        d = self.cache_dir(s.id, key)
+        for o in s.outputs:
+            link_or_copy(self.stage_file(s, o), d / o)
+        write_json(d / 'cache.json', dict(stage=s.id, key=key, made=now()))
+
+    def from_cache(self, s, key):
+        d = self.cache_dir(s.id, key)
+        if not (d / 'cache.json').is_file() or not all((d / o).is_file() for o in s.outputs):
+            return False
+        for o in s.outputs:
+            link_or_copy(d / o, self.stage_file(s, o))
+        write_json(self.meta / 'built' / f'{s.id}.json', dict(key=key, files={o: big_file_sign(self.stage_file(s, o)) for o in s.outputs}))
+        return True
+
+    def prune_cache(self):
+        keep = {(i, k) for r in self.results() if r.get('approved') for i, k in (r.get('stages') or {}).items()}
+        by = {}
+        for p in (self.meta / 'cache').iterdir() if (self.meta / 'cache').is_dir() else []:
+            c = read_json(p / 'cache.json')
+            if c:
+                by.setdefault(c['stage'], []).append((c['made'], c['key'], p))
+        for stage, items in by.items():
+            current = (read_json(self.meta / 'built' / f'{stage}.json') or {}).get('key')
+            spare = [x for x in sorted(items, reverse=True) if x[1] != current and (stage, x[1]) not in keep]
+            for _, _, p in spare[self.set['keep_builds']:]:
+                shutil.rmtree(p, ignore_errors=True)
+
+
+def differences(old, new):
+    """Why a result is outdated, in words."""
+    out = []
+    for k in sorted(set(old) | set(new)):
+        if old.get(k) != new.get(k):
+            a, b = old.get(k), new.get(k)
+            plain = lambda x: x is not None and len(x) <= 24 and not re.fullmatch(r'[0-9a-f]{16}|\d+:\d+|-', x)
+            out.append(f'{k}: {a} → {b}' if plain(a) and plain(b) else f'{k} changed' if a and b else f'{k} is new' if b else f'{k} is gone')
+    return out
+
+
+def create(id, kind, title='', source=None, voice=True):
+    """New video folder: a copy of another one, or from the built-in example."""
+    if not isinstance(id, str) or not ID_RE.match(id):
+        raise StudioError('Use only letters, numbers, - and _ for the folder name (no spaces).')
+    dst = VIDEOS / id
+    with FileLock(STATE / 'create.lock'):
+        if dst.exists():
+            raise StudioError(f'videos/{id} already exists')
+        tmp = VIDEOS / f'.new_{id}'
+        shutil.rmtree(tmp, ignore_errors=True)
+        try:
+            if source:
+                src = Project(source)
+                for f in src.source_files():
+                    (tmp / f).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(src.dir / f, tmp / f)
+                data = dict(src.data) or {'kind': src.kind}
+            elif kind == 'car':
+                (tmp / 'scripts').mkdir(parents=True)
+                for p in [*sorted((ROOT / 'scripts').glob('rs6_*.py')), ROOT / 'scripts/swiss_arms.py', ROOT / 'scripts/swiss_plate.py']:
+                    shutil.copy2(p, tmp / 'scripts' / p.name)
+                data = dict(CAR_TEMPLATE)
+            elif kind == 'explainer':
+                tmp.mkdir(parents=True)
+                data = {'kind': 'explainer'}
+                write_json(tmp / 'script.json', dict(title=title or id, voice='am_michael', speed=1.05, music='music/industrial_cinematic.mp3', key_words=[], lines=[['Write the first sentence here.', .4]]))
+                (tmp / 'facts.md').write_text('# Sources\n\n', encoding='utf-8')
+                shutil.copy2(ROOT / 'app/starter_scene.py', tmp / 'scene.py')
+            else:
+                raise StudioError('Choose a car reel or an explainer.')
+            data['title'] = title or id
+            if not voice and data['kind'] == 'explainer':
+                data['voice'] = False
+            if source and (tmp / 'script.json').exists():
+                write_json(tmp / 'script.json', {**read_json(tmp / 'script.json'), 'title': title or id})
+            write_json(tmp / 'reel.json', data)
+            os.replace(tmp, dst)
+        except BaseException:
+            shutil.rmtree(tmp, ignore_errors=True)
+            raise
+    return Project(id)
+
+
+def _list(v):
+    return [] if v is None else list(v) if isinstance(v, (list, tuple)) else [v]
+
+
+def _env_name(k):
+    return {'REEL_FPS': 'Frames per second', 'REEL_SIZE': 'Resolution', 'REEL_SONG': 'Song', 'REEL_BPM': 'Tempo'}.get(k, k)

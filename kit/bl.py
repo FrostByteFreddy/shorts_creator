@@ -2,7 +2,7 @@
 In a scene script:  sys.path.insert(0, ROOT + '/kit'); from bl import *"""
 import bpy, bmesh, sys, os, math, random, json
 from mathutils import Vector, Matrix
-FPS = 30; sc = col = None
+FPS = int(os.environ.get('REEL_FPS', 30)); sc = col = None
 def start(video):
     """empty scene; returns the voice timing of this video"""
     global sc, col
