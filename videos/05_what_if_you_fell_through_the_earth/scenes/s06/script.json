@@ -1,38 +1,94 @@
 {
- "title": "The centre",
+ "title": "Straight through",
  "voice": "am_michael",
  "speed": 1.05,
- "key_words": [
-  "hole",
-  "jump",
-  "china",
-  "spain",
-  "falling",
-  "wall",
-  "pole",
-  "centre",
-  "sun",
-  "forever",
-  "forty",
-  "engine",
-  "lid"
- ],
+ "key_words": [],
  "lines": [
   [
-   "After nineteen minutes, you reach the centre of the Earth.",
-   0.5
+   "",
+   1.8,
+   {
+    "beat": "turn",
+    "shots": [
+     {
+      "name": "step",
+      "see": "North Pole. He looks at us, closes the visor, takes one step and is gone",
+      "size": "medium",
+      "sound": "wind soft, click 0.5, swish 1.2",
+      "music": "full"
+     }
+    ]
+   }
   ],
   [
-   "It is about as hot here as on the surface of the sun.",
-   0.5
+   "",
+   1.8,
+   {
+    "shots": [
+     {
+      "name": "dive",
+      "see": "He falls head first past brown and then red walls, arms along his body, suitcase trailing",
+      "size": "medium",
+      "cut": "action",
+      "why": "the step becomes the fall",
+      "move": "follow",
+      "sound": "whoosh 0.1, hum"
+     }
+    ]
+   }
   ],
   [
-   "The whole planet pulls at you, but from every side at once. So it does not pull at all.",
-   0.6
+   "The middle of the Earth. About as hot as the surface of the sun.",
+   0.9,
+   {
+    "shots": [
+     {
+      "name": "core",
+      "see": "Everything glows white and gold. He shoots through the middle of the Earth",
+      "size": "wide",
+      "at": 0,
+      "move": "push",
+      "sound": "rumble, sub 2.6"
+     }
+    ]
+   }
   ],
   [
-   "And you do not stop. This is where you are fastest. Almost ten kilometres every second.",
-   0.9
+   "And from here on, he falls up.",
+   1.0,
+   {
+    "shots": [
+     {
+      "name": "flip",
+      "see": "The picture turns over. The walls go from gold to red to dark. He gets slower",
+      "size": "medium",
+      "at": 0,
+      "cut": "match",
+      "why": "he stays in the middle while the world turns round him",
+      "move": "rise",
+      "sound": "hum soft",
+      "music": "low"
+     }
+    ]
+   }
+  ],
+  [
+   "Thirty-eight minutes, and he is at the South Pole. Penguins don't live here, by the way. They're on holiday.",
+   0.8,
+   {
+    "shots": [
+     {
+      "name": "south",
+      "see": "South Pole, quiet. Penguins with cameras and sun hats around a hole. Arthur rises out of it, slower and slower",
+      "size": "wide",
+      "cut": "sound",
+      "why": "wind and penguins before the picture",
+      "at": 0,
+      "move": "still",
+      "sound": "wind soft"
+     }
+    ]
+   }
   ]
  ]
 }

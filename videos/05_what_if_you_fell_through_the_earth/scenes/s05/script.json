@@ -2,37 +2,73 @@
  "title": "The wall",
  "voice": "am_michael",
  "speed": 1.05,
- "key_words": [
-  "hole",
-  "jump",
-  "china",
-  "spain",
-  "falling",
-  "wall",
-  "pole",
-  "centre",
-  "sun",
-  "forever",
-  "forty",
-  "engine",
-  "lid"
- ],
+ "key_words": [],
  "lines": [
   [
-   "Then you hit the wall.",
-   0.7
+   "",
+   1.7,
+   {
+    "shots": [
+     {
+      "name": "wall",
+      "see": "BANG. He hits the wall of the pipe and slides down it",
+      "size": "close",
+      "cut": "smash",
+      "why": "the wall finishes the sentence",
+      "sound": "hit 0.02 loud, squeak 0.7, squeak 1.1"
+     }
+    ]
+   }
   ],
   [
-   "The Earth is turning, and the surface moves faster than the deep. You brought that speed with you.",
-   0.5
+   "The ground up here turns faster than the rock down there. Nobody told Arthur.",
+   0.6,
+   {
+    "shots": [
+     {
+      "name": "spin",
+      "see": "The Earth from above, turning. A straight pipe. The dot inside drifts sideways and hits the wall",
+      "size": "wide",
+      "sound": "hum soft, blip 0.8, bonk 3 soft"
+     }
+    ]
+   }
   ],
   [
-   "Only one tunnel is safe. The one along the axis, from pole to pole.",
-   0.5
+   "Only one straight line works. Pole to pole.",
+   0.7,
+   {
+    "shots": [
+     {
+      "name": "axis",
+      "see": "The Earth tips over. The pipe now runs along the axis it turns around",
+      "size": "wide",
+      "cut": "action",
+      "why": "it goes on turning while it tips over",
+      "at": 0,
+      "move": "drift",
+      "sound": "swish 1.9, blip 2.4",
+      "music": "low"
+     }
+    ]
+   }
   ],
   [
-   "So we move the garden to the North Pole. Sorry.",
-   0.9
+   "",
+   3.2,
+   {
+    "shots": [
+     {
+      "name": "north",
+      "see": "White nothing. Tiny Arthur pulls the whole pipe across the ice on a rope. The suitcase rides on it",
+      "size": "wide",
+      "cut": "sound",
+      "why": "the wind is there before the snow",
+      "move": "still",
+      "sound": "wind, drag, snow 0.4, snow 1.4, snow 2.4"
+     }
+    ]
+   }
   ]
  ]
 }

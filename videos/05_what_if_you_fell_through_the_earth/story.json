@@ -1,0 +1,54 @@
+{
+ "type": "story",
+ "seconds": 120,
+ "brief": {
+  "who": "Arthur lives in Spain and wants to go to New Zealand. Today. But not by plane.",
+  "flaw": "He is stubborn, and he does not let go of his red suitcase. Not for anything.",
+  "tries": "Every plan removes the last problem and brings a bigger one: rock, then air, then the turning Earth, then his own suitcase.",
+  "plant": "The ticket he tears up in the first picture, and the suitcase."
+ },
+ "ideas": [
+  "Arthur refuses to fly to New Zealand, so he falls there, straight through the Earth, and nearly falls forever because he will not let go of his suitcase.",
+  "Two neighbours bet a cake: she takes the plane to New Zealand, he takes the hole. He is faster, and still loses.",
+  "A postman has one parcel for the other side of the Earth and forty minutes, and learns too late that the parcel is a parachute."
+ ],
+ "idea": "Arthur refuses to fly to New Zealand, so he falls there, straight through the Earth, and nearly falls forever because he will not let go of his suitcase.",
+ "beats": [
+  {
+   "id": "want",
+   "link": "",
+   "what": "Arthur looks at a plane, tears up his ticket and takes a shovel.",
+   "change": "There is no way back to the easy way. He digs."
+  },
+  {
+   "id": "obstacle",
+   "link": "but",
+   "what": "The shovel breaks on rock. The deepest hole people ever drilled is a scratch.",
+   "change": "Digging is impossible. He has to cheat."
+  },
+  {
+   "id": "try1",
+   "link": "therefore",
+   "what": "He uses a pipe that cannot melt, and jumps. The air gets so thick that he floats.",
+   "change": "He is stuck, and knows that the air is the problem."
+  },
+  {
+   "id": "try2",
+   "link": "therefore",
+   "what": "He pumps the air out. Bliss, then the wall: the Earth turns. So he drags the pipe to the North Pole.",
+   "change": "Now everything is right. Only he himself can still ruin it."
+  },
+  {
+   "id": "turn",
+   "link": "but",
+   "what": "He falls through the middle and rises at the South Pole. One hand free: the edge or the suitcase. He takes the suitcase.",
+   "change": "He swings from pole to pole, forever."
+  },
+  {
+   "id": "payoff",
+   "link": "therefore",
+   "what": "Next time up he lets go of the suitcase and grabs the edge. Then he queues for the plane, with the taped ticket. The suitcase keeps falling.",
+   "change": "He flies."
+  }
+ ]
+}

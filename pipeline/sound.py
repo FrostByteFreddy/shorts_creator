@@ -14,8 +14,10 @@ def load(f, chain='anull', loop=False):                                    # any
     if r.returncode: raise SystemExit(f'error: {f} cannot be read: {r.stderr.decode()[:200]}')
     return np.frombuffer(r.stdout, '<f4').reshape(-1, 2).astype('f8')
 def fill(x): return np.pad(x[:N], ((0, max(0, N - len(x))), (0, 0)))
+def quick(n):                                                              # next length that is fast to transform
+    k = 2 ** max(0, int(np.ceil(np.log2(max(n, 2)))) - 3); return -(-n // k) * k
 def band(x, lo, hi):
-    F = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR); return np.fft.irfft(F / (1 + (lo / np.maximum(f, 1)) ** 4) / (1 + (f / hi) ** 4), len(x))
+    m = quick(len(x)); f = np.fft.rfftfreq(m, 1 / SR); return np.fft.irfft(np.fft.rfft(x, m) / (1 + (lo / np.maximum(f, 1)) ** 4) / (1 + (f / hi) ** 4), m)[:len(x)]
 def loud(x, w=.05):                                                        # loudness of the loudest moment, w seconds long. Below 120 Hz small speakers play nothing, so it does not count
     y = band(x, 120, 9000) ** 2; k = max(1, int(w * SR)); c = np.concatenate([[0], np.cumsum(y)]); return float(np.sqrt(max((c[k:] - c[:-k]).max() if len(y) > k else c[-1], 0) / k))
 
@@ -111,7 +113,7 @@ for name, a, b, g in sorted(LIST, key=lambda x: x[1]):
     x = x * REF * db(SOUNDS[name][1] + g) / max(loud(x, .4 if b else .05), 1e-9); p = 0 if b else .28 * (r.random() - .5); i = int(a * SR); x = x[:N - i]
     fx[i:i + len(x)] += np.stack([x * (1 - p), x * (1 + p)], 1); told.append((name, i, len(x), bool(b)))
 if told:                                                                   # a little room around the made-up sounds, or they sound like a computer
-    r = np.random.default_rng(1); k = ax(.5); tail = np.stack([band(r.standard_normal(len(k)) * np.exp(-k * 11), 250, 4200) for _ in (0, 1)], 1); m = N + len(k)
+    r = np.random.default_rng(1); k = ax(.5); tail = np.stack([band(r.standard_normal(len(k)) * np.exp(-k * 11), 250, 4200) for _ in (0, 1)], 1); m = quick(N + len(k))
     wet = np.stack([np.fft.irfft(np.fft.rfft(fx[:, c], m) * np.fft.rfft(tail[:, c], m), m)[:N] for c in (0, 1)], 1); fx += wet * .16 * (fx.std() / (wet.std() + 1e-9))
 def _follow(x, up, down):
     y = np.empty(len(x)); s = 0.
@@ -133,7 +135,7 @@ dull = []
 for name, i, n, long in told:
     m = min(n, SR if long else SR // 5); a = float(np.sqrt((band(fx[i:i + m, 0], 120, 9000) ** 2).mean())) if m > 100 else 1; o = float(np.sqrt((band((v + mu)[i:i + m, 0], 120, 9000) ** 2).mean())) if m > 100 else 0
     if not long and a < o * db(-15): dull.append(f'{name} at {i / SR:.1f} s')
-if dull: print(f'WARNING sound: hardly to be heard under voice and music: {", ".join(dull[:6])}' + (f' and {len(dull) - 6} more' if len(dull) > 6 else ''))
+if dull: print(f'WARNING sound: Hardly to be heard under voice and music: {", ".join(dull[:6])}' + (f' and {len(dull) - 6} more' if len(dull) > 6 else ''))
 RAW, TO = A / '.raw.wav', A / ('guide.wav' if GUIDE else 'mix.wav')
 def put(x, f, g=1.):
     with wave.open(str(f), 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(x * g, -1, 1) * 32767).astype('<i2').tobytes())

@@ -1,38 +1,90 @@
 {
- "title": "The deepest hole",
+ "title": "The pipe",
  "voice": "am_michael",
  "speed": 1.05,
- "key_words": [
-  "hole",
-  "jump",
-  "china",
-  "spain",
-  "falling",
-  "wall",
-  "pole",
-  "centre",
-  "sun",
-  "forever",
-  "forty",
-  "engine",
-  "lid"
- ],
+ "key_words": [],
  "lines": [
   [
-   "Nobody has ever come close to digging this.",
-   0.4
+   "So Arthur cheats.",
+   0.8,
+   {
+    "beat": "try1",
+    "shots": [
+     {
+      "name": "pipe",
+      "see": "A shiny pipe drops from the sky into the hole. A label on it: DO NOT ASK",
+      "size": "wide",
+      "sound": "riser 0.9, thud 0.95",
+      "music": "start"
+     }
+    ]
+   }
   ],
   [
-   "The deepest hole ever drilled is in the north of Russia. It took about twenty years.",
-   0.5
+   "",
+   2.2,
+   {
+    "shots": [
+     {
+      "name": "jump",
+      "see": "Suitcase in one hand, nose held shut with the other. He steps over the edge",
+      "size": "medium",
+      "cut": "action",
+      "why": "the pipe still rings when he steps",
+      "move": "fall",
+      "sound": "clink 0.1, whoosh 1.5"
+     }
+    ]
+   }
   ],
   [
-   "It goes down twelve kilometres. That is one five-hundredth of the way to the centre.",
-   0.5
+   "",
+   2.6,
+   {
+    "shots": [
+     {
+      "name": "fall1",
+      "see": "Inside the pipe. The wind pulls his face backwards",
+      "size": "close",
+      "cut": "action",
+      "why": "he falls into the picture",
+      "move": "follow",
+      "sound": "rush loud"
+     }
+    ]
+   }
   ],
   [
-   "Down there, the rock was a hundred and eighty degrees hot, and it started to flow.",
-   0.9
+   "But there's air in the pipe. And the deeper he falls, the thicker it gets.",
+   0.3,
+   {
+    "shots": [
+     {
+      "name": "thick",
+      "see": "He falls slower. The streaks of wind get short, his face relaxes",
+      "size": "medium",
+      "move": "follow",
+      "sound": "rush 0-2.6 soft, hum 1.5"
+     }
+    ]
+   }
+  ],
+  [
+   "Until it holds him up. Like water.",
+   2.2,
+   {
+    "shots": [
+     {
+      "name": "stuck",
+      "see": "He floats in the dark pipe, suitcase next to him. Far above a dot of daylight",
+      "size": "wide",
+      "cut": "cut",
+      "move": "pull",
+      "music": "stop",
+      "sound": "hum soft, squeak 2.6 soft"
+     }
+    ]
+   }
   ]
  ]
 }

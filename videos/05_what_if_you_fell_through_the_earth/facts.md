@@ -1,15 +1,19 @@
 # Sources
-| Said in the film | Where from |
+| In the film | Where from |
 |---|---|
-| 38 minutes through the Earth | A. R. Klotz, The gravity tunnel in a non-uniform Earth, American Journal of Physics 83, 231 (2015), https://arxiv.org/pdf/1308.1342 : 38 min 11 s with the real layers. Our own calculation with the same layers: 38.2 min |
-| 19 minutes to the centre, almost 10 km/s there | Half of it. Speed from our own calculation with the PREM layers: 9.9 km/s |
-| One minute: 12 km passed, 2000 km/h | Own calculation: 17.7 km and 2120 km/h after 60 s, 12.3 km after 50 s |
-| "About forty minutes" between any two cities | Klotz: about 42 min for short tunnels, 38 for the longest. Straight tunnel, no air, no friction |
-| Deepest hole 12 km, north of Russia, about twenty years | Kola Superdeep Borehole, 12,262 m, begun 1970, this depth in 1989, https://en.wikipedia.org/wiki/Kola_Superdeep_Borehole |
-| One five-hundredth of the way | 12.262 of 6371 km = 1/520 |
-| Rock at 180 degrees, starts to flow | Many popular sources, "plastic" near 12,000 m also in https://en.wikipedia.org/wiki/Boring_(earth). No scientific paper checked |
-| United States: Indian Ocean, Spain: New Zealand | https://en.wikipedia.org/wiki/Antipodes_on_Earth . Tiny exceptions in Montana and Colorado, therefore "almost anywhere" |
-| Hitting the wall, only pole to pole is safe | University of Alaska, https://www.gi.alaska.edu/alaska-science-forum/cannon-ball-express-0 |
-| Centre as hot as the surface of the sun | About 5200 °C, https://education.nationalgeographic.org/resource/core/ . Uncertain by several hundred degrees, the sun has about 5500 °C, therefore "about" |
+| Spain is opposite New Zealand | https://en.wikipedia.org/wiki/Antipodes_on_Earth |
+| They drilled for about twenty years | Kola Superdeep Borehole, 12,262 m, begun 1970, this depth in 1989, https://en.wikipedia.org/wiki/Kola_Superdeep_Borehole |
+| Earth as a basketball: one playing card deep | 12.262 of 6371 km = 1/520. A basketball is about 12 cm from the middle to the outside, 1/520 of that is 0.23 mm. A playing card is about 0.3 mm |
+| Air in a deep pipe gets so thick that he floats | Own estimate: air gets denser with depth, after roughly 50 km it is as dense as water. Simplified, temperature left out |
+| The ground at the top turns faster than the rock below, he hits the wall, only pole to pole works | University of Alaska, https://www.gi.alaska.edu/alaska-science-forum/cannon-ball-express-0 |
+| Without air falling feels like nothing | Free fall, as in a space station |
+| The middle is about as hot as the surface of the sun | About 5200 °C, https://education.nationalgeographic.org/resource/core/ . Uncertain by several hundred degrees, the sun has about 5500 °C, therefore "about" |
+| Thirty-eight minutes | A. R. Klotz, The gravity tunnel in a non-uniform Earth, American Journal of Physics 83, 231 (2015), https://arxiv.org/pdf/1308.1342 : 38 min 11 s with the real layers. Own calculation: 38.2 min |
+| Whoever misses the edge falls back, again and again | Follows from the same: without air nothing slows him down |
+| Penguins do not live at the South Pole | They live on the coasts of Antarctica, https://www.nationalgeographic.com/animals/article/arctic-antarctica-wildlife-myths-explained |
 
-Simplified: no air, no heat, no turning wobble. The North Pole is sea ice, not land.
+Left out or simplified, on purpose:
+- The South Pole lies about 2800 m above the sea, the North Pole at sea level. Really he would stop below the edge.
+- Air would run into the open pipe. The lids at both ends are left out.
+- A pipe that does not melt does not exist. That is why it says DO NOT ASK.
+- The North Pole is sea ice over water, not land.

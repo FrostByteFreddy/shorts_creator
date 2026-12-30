@@ -1,42 +1,101 @@
 {
- "title": "Any tunnel",
+ "title": "Letting go",
  "voice": "am_michael",
  "speed": 1.05,
- "key_words": [
-  "hole",
-  "jump",
-  "china",
-  "spain",
-  "falling",
-  "wall",
-  "pole",
-  "centre",
-  "sun",
-  "forever",
-  "forty",
-  "engine",
-  "lid"
- ],
+ "key_words": [],
  "lines": [
   [
-   "And here is the strangest part.",
-   0.4
+   "",
+   2.6,
+   {
+    "beat": "payoff",
+    "shots": [
+     {
+      "name": "again",
+      "see": "He rises again, tired, bearded. The edge. The suitcase",
+      "size": "medium",
+      "sound": "wind soft, breath 1.2"
+     }
+    ]
+   }
   ],
   [
-   "The tunnel does not have to go through the middle. Dig a straight line from London to New York, put a train in it, and simply let go.",
-   0.5
+   "",
+   1.7,
+   {
+    "shots": [
+     {
+      "name": "letgo",
+      "see": "His hand opens. The handle slides out of it",
+      "size": "detail",
+      "cut": "action",
+      "why": "the same grip as before, now it opens",
+      "sound": "squeak 0.6 soft, swish 1.1"
+     }
+    ]
+   }
   ],
   [
-   "Without friction, it rolls down, and up again, all by itself. In about forty minutes. Without an engine.",
-   0.6
+   "",
+   2.2,
+   {
+    "shots": [
+     {
+      "name": "out",
+      "see": "He pulls himself over the edge and falls into the snow next to a penguin",
+      "size": "wide",
+      "cut": "action",
+      "why": "the free hand lands on the edge",
+      "sound": "thud 0.15, snow 0.8, snow 1.2"
+     }
+    ]
+   }
   ],
   [
-   "Any two cities on Earth. Always about forty minutes.",
-   0.8
+   "Almost.",
+   1.6,
+   {
+    "shots": [
+     {
+      "name": "nowhere",
+      "see": "He sits in the snow. White nothing all around him, one penguin",
+      "size": "wide",
+      "cut": "cut",
+      "move": "pull",
+      "sound": "wind"
+     }
+    ]
+   }
   ],
   [
-   "So, that hole in your garden? Maybe put a lid on it.",
-   1.4
+   "",
+   2.4,
+   {
+    "shots": [
+     {
+      "name": "taped",
+      "see": "His hands hold the ticket, stuck together with tape",
+      "size": "detail",
+      "sound": "wind soft, rip 0.3 soft"
+     }
+    ]
+   }
+  ],
+  [
+   "",
+   5.2,
+   {
+    "shots": [
+     {
+      "name": "queue",
+      "see": "A small plane on the ice. The penguins queue to go home, and Arthur queues with them. Behind them the suitcase pops out of the hole, hangs in the air, and falls back in",
+      "size": "wide",
+      "cut": "smash",
+      "why": "from the ticket to the thing he never wanted",
+      "sound": "bell 0.4, motor soft, pop 2.4, swish 3.2"
+     }
+    ]
+   }
   ]
  ]
 }

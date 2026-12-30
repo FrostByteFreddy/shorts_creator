@@ -1,38 +1,104 @@
 {
- "title": "The way out",
+ "title": "One hand",
  "voice": "am_michael",
  "speed": 1.05,
- "key_words": [
-  "hole",
-  "jump",
-  "china",
-  "spain",
-  "falling",
-  "wall",
-  "pole",
-  "centre",
-  "sun",
-  "forever",
-  "forty",
-  "engine",
-  "lid"
- ],
+ "key_words": [],
  "lines": [
   [
-   "From here on, you fall upwards. Every kilometre takes back a little of your speed.",
-   0.5
+   "",
+   3.4,
+   {
+    "shots": [
+     {
+      "name": "top",
+      "see": "He hangs still in the air. Left: the edge. Right: the suitcase, drifting away. He looks at one, then the other",
+      "size": "medium",
+      "music": "stop",
+      "sound": "wind soft, tick 0.6, tick 1.4, tick 2.2, tick 3"
+     }
+    ]
+   }
   ],
   [
-   "After thirty-eight minutes, you rise out of a hole at the South Pole. And for one moment, you stand still in the air.",
-   0.6
+   "",
+   1.3,
+   {
+    "shots": [
+     {
+      "name": "grab",
+      "see": "His hand grabs the handle of the suitcase",
+      "size": "detail",
+      "cut": "action",
+      "why": "the look becomes the reach",
+      "sound": "swish 0.15, clink 0.5"
+     }
+    ]
+   }
   ],
   [
-   "Now grab the edge. Quickly.",
-   0.7
+   "",
+   2.2,
+   {
+    "shots": [
+     {
+      "name": "oh",
+      "see": "He hugs the suitcase, sees the edge pass by, looks at a penguin, and is gone",
+      "size": "medium",
+      "cut": "cut",
+      "move": "still",
+      "sound": "squeak 0.8 soft, whoosh 1.3"
+     }
+    ]
+   }
   ],
   [
-   "Because if you miss it, you fall all the way back. And then back again. Forever.",
-   0.9
+   "Miss the edge, and you fall all the way back.",
+   0.7,
+   {
+    "shots": [
+     {
+      "name": "back",
+      "see": "The Earth cut open. A dot with a red dot falls from pole to pole and back",
+      "size": "wide",
+      "at": 0,
+      "cut": "match",
+      "why": "the round hole becomes the round Earth",
+      "sound": "swish 0.4"
+     }
+    ]
+   }
+  ],
+  [
+   "And back.",
+   0.8,
+   {
+    "shots": [
+     {
+      "name": "back2",
+      "see": "North Pole: he pops up next to a polar bear, waves, drops",
+      "size": "medium",
+      "at": 0,
+      "cut": "action",
+      "sound": "swish 0.1, pop 0.5"
+     }
+    ]
+   }
+  ],
+  [
+   "And back.",
+   0.9,
+   {
+    "shots": [
+     {
+      "name": "back3",
+      "see": "South Pole: up, now with a book. The penguins hold up scores",
+      "size": "medium",
+      "at": 0,
+      "cut": "action",
+      "sound": "swish 0.1, pop 0.5"
+     }
+    ]
+   }
   ]
  ]
 }

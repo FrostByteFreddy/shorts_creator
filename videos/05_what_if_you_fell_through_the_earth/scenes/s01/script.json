@@ -1,34 +1,80 @@
 {
- "title": "The jump",
+ "title": "He does not fly",
  "voice": "am_michael",
  "speed": 1.05,
- "key_words": [
-  "hole",
-  "jump",
-  "china",
-  "spain",
-  "falling",
-  "wall",
-  "pole",
-  "centre",
-  "sun",
-  "forever",
-  "forty",
-  "engine",
-  "lid"
- ],
+ "key_words": [],
  "lines": [
   [
-   "There is a hole in your garden. It goes straight down, through the whole planet, and out the other side.",
-   0.5
+   "",
+   2.6,
+   {
+    "beat": "want",
+    "shots": [
+     {
+      "name": "ticket",
+      "see": "Garden in Spain. Arthur, red suitcase, a ticket: SPAIN to NEW ZEALAND. A plane shadow slides over him, he ducks",
+      "size": "wide",
+      "sound": "birds, whoosh 1"
+     }
+    ]
+   }
   ],
   [
-   "You do what anyone would do. You jump.",
-   0.9
+   "",
+   1.5,
+   {
+    "shots": [
+     {
+      "name": "tear",
+      "see": "Only his hands. He tears the ticket in two and puts both halves into his pocket",
+      "size": "detail",
+      "cut": "cut",
+      "sound": "rip 0.35, birds soft"
+     }
+    ]
+   }
   ],
   [
-   "How long do you fall? Where do you come out? And what kills you first?",
-   0.9
+   "Arthur doesn't fly.",
+   0.8,
+   {
+    "shots": [
+     {
+      "name": "stubborn",
+      "see": "Arthur, arms crossed, shakes his head at the sky",
+      "size": "medium",
+      "move": "push",
+      "sound": "birds soft"
+     }
+    ]
+   }
+  ],
+  [
+   "He lives in Spain. And New Zealand is",
+   2.6,
+   {
+    "shots": [
+     {
+      "name": "down",
+      "see": "He points up, thinks, then points straight down",
+      "size": "medium",
+      "at": 0,
+      "move": "still",
+      "sound": "birds soft, tick 2.3"
+     },
+     {
+      "name": "line",
+      "see": "The Earth cut open: a line from Spain through the middle to New Zealand",
+      "size": "wide",
+      "at": "end",
+      "cut": "match",
+      "why": "his arm points down, the line goes on in the same direction",
+      "move": "pull",
+      "music": "start",
+      "sound": "swish 0.1, blip 0.9"
+     }
+    ]
+   }
   ]
  ]
 }

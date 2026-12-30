@@ -1,34 +1,105 @@
 {
- "title": "Falling",
+ "title": "No air",
  "voice": "am_michael",
  "speed": 1.05,
- "key_words": [
-  "hole",
-  "jump",
-  "china",
-  "spain",
-  "falling",
-  "wall",
-  "pole",
-  "centre",
-  "sun",
-  "forever",
-  "forty",
-  "engine",
-  "lid"
- ],
+ "key_words": [],
  "lines": [
   [
-   "So let us cheat. Our tunnel never melts, and there is no air inside.",
-   0.5
+   "",
+   0.8,
+   {
+    "beat": "try2",
+    "shots": [
+     {
+      "name": "pump",
+      "see": "A pump is slammed onto the pipe",
+      "size": "close",
+      "cut": "smash",
+      "why": "from hanging still to four quick hits",
+      "sound": "clunk 0.05, vacuum 0.2",
+      "music": "full"
+     }
+    ]
+   }
   ],
   [
-   "After one minute, you have already passed the deepest hole ever drilled. You are doing two thousand kilometres an hour.",
-   0.6
+   "",
+   0.6,
+   {
+    "shots": [
+     {
+      "name": "gauge",
+      "see": "A needle drops to zero",
+      "size": "detail",
+      "cut": "action",
+      "sound": "vacuum, tick 0.45"
+     }
+    ]
+   }
   ],
   [
-   "And you feel nothing. No wind. No weight. Falling feels exactly like floating.",
-   0.9
+   "",
+   0.6,
+   {
+    "shots": [
+     {
+      "name": "helmet",
+      "see": "A helmet goes over his head and clicks shut",
+      "size": "close",
+      "cut": "action",
+      "sound": "click 0.3"
+     }
+    ]
+   }
+  ],
+  [
+   "",
+   0.7,
+   {
+    "shots": [
+     {
+      "name": "hatch",
+      "see": "His boots go through the hatch, suitcase behind them",
+      "size": "medium",
+      "cut": "action",
+      "move": "fall",
+      "sound": "clank 0.1"
+     }
+    ]
+   }
+  ],
+  [
+   "No air. No wind. Falling feels like nothing at all.",
+   0.9,
+   {
+    "shots": [
+     {
+      "name": "float",
+      "see": "Total calm. He floats on his back, hands behind his head. The suitcase turns slowly",
+      "size": "wide",
+      "cut": "smash",
+      "why": "all noise is gone at once",
+      "music": "stop",
+      "move": "drift",
+      "sound": "breath 0.6, breath 2.6"
+     }
+    ]
+   }
+  ],
+  [
+   "This is the most peaceful moment of his",
+   0,
+   {
+    "shots": [
+     {
+      "name": "bliss",
+      "see": "He closes his eyes and smiles",
+      "size": "close",
+      "move": "push",
+      "sound": "breath 0.5"
+     }
+    ]
+   }
   ]
  ]
 }

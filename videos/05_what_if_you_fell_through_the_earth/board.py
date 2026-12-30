@@ -1,42 +1,66 @@
-"""Storyboard: (scene, first words of the line, what is seen and moves, picture)"""
+"""Storyboard: one simple picture per shot, by the name of the shot in the script"""
 from draw import *
-from draw import C as O
-SKY, GRASS, SOIL, HOT, SEA, SNOW = '#8fc1e3', '#6fa84f', '#7a5238', '#ff8a2b', '#2f6f9f', '#e9f1f8'
-walk = dict(arms=((-30, -10), (28, 40)), legs=((-24, -30), (22, 8))); fly = dict(arms=((-100, -120), (100, 120)), legs=((-20, -40), (20, 40)))
-def garden(*e): return pic(R(0, 700, 1920, 380, GRASS, 0), R(1200, 470, 420, 230, '#e8d6b8', 4), D('M1160 480 L1410 300 L1660 480Z', RED, 6, RED), f'<ellipse cx="760" cy="820" rx="190" ry="46" fill="{DARK}"/>', *e, bg=SKY)
-def globe(x=960, y=540, r=430, cut=True): return O(x, y, r, SEA) + (O(x, y, r * .95, '#9a5b3a') + O(x, y, r * .55, '#e07a2c') + O(x, y, r * .2, '#ffe08a') if cut else D(f'M{x - r * .5} {y - r * .5} q{r * .4} {-r * .3} {r * .6} 0 q{r * .1} {r * .5} {-r * .3} {r * .5} q{-r * .4} 0 {-r * .3} {-r * .5}Z', GRASS, 4, GRASS))
-def shaft(c='#5d4030', *e): return pic(R(0, 0, 640, 1080, c, 0), R(1280, 0, 640, 1080, c, 0), *e, bg=DARK)
-def pole(*e): return pic(R(0, 720, 1920, 360, SNOW, 0), f'<ellipse cx="960" cy="850" rx="200" ry="46" fill="{DARK}"/>', *e, bg='#a9cbe6')
-CARDS = [
- ('s01', 'There is a hole', 'Garden with a house, camera sinks to a round hole', garden()),
- ('s01', 'You do what anyone', 'Stickman walks up, looks in, jumps', garden(man(760, 640, 380, **fly))),
- ('s01', 'How long do you fall', 'From above: he gets small in the dark, title', pic(O(960, 540, 420, '#5d4030'), O(960, 540, 330, DARK), G(man(0, 60, 160, **fly), x=960, y=540, r=20), T('?', 1560, 640, 300, YEL))),
- ('s02', 'First, the exit', 'Globe with a pin, a red cross over China', pic(globe(cut=False), tag('China?', 1420, 330, 80, RED), P([(1250, 220), (1590, 400)], RED, 14))),
- ('s02', 'Dig down from almost', 'Line through the globe from the USA, comes out in the sea, splash', pic(globe(), arrow(700, 180, 1210, 900), T('USA', 600, 150, 80), T('Indian Ocean', 1500, 960, 70, BLU))),
- ('s02', 'But dig in Spain', 'New line, a sheep looks into the hole', pic(globe(), arrow(960, 90, 960, 990), T('Spain', 1130, 110, 80), T('New Zealand', 1210, 1010, 70, GRN))),
- ('s02', 'So our garden', 'The garden sits on top of the globe', pic(globe(y=900, r=620, cut=False), man(960, 280, 220), tag('Spain', 1240, 200))),
- ('s03', 'Nobody has ever', 'Side view of the ground, a tiny digger', pic(R(0, 300, 1920, 780, SOIL, 0), man(960, 300, 160), bg=SKY)),
- ('s03', 'The deepest hole', 'Drill tower in the snow, the pipe turns', pic(R(0, 300, 1920, 780, SOIL, 0), R(0, 270, 1920, 40, SNOW, 0), P([(860, 270), (960, 40), (1060, 270)], INK, 14), P([(960, 40), (960, 700)], PALE, 8), bg='#a9cbe6')),
- ('s03', 'It goes down twelve', 'Camera pulls back: the hole is a scratch on the globe', pic(globe(), P([(960, 110), (960, 128)], YEL, 8), T('12 km', 1130, 130, 70, YEL), T('6371 km', 1200, 560, 70), P([(960, 110), (960, 540)], INK, 4, dash='4 22'))),
- ('s03', 'Down there', 'Drill head in glowing rock that closes round it', shaft('#a8452a', P([(960, 0), (960, 620)], PALE, 40), O(960, 680, 70, PALE), T('180 °C', 1580, 560, 110, YEL))),
- ('s04', 'So let us cheat', 'A clean lined tunnel slides over the rough hole', shaft('#46536e', R(640, 0, 24, 1080, YEL, 0), R(1256, 0, 24, 1080, YEL, 0))),
- ('s04', 'After one minute', 'He falls, depth marks race past, 12 km sign', shaft('#5d4030', man(960, 640, 340, **fly), tag('12 km', 1460, 400), T('2000 km/h', 420, 600, 90))),
- ('s04', 'And you feel nothing', 'Everything calm, he floats, turns slowly, hat beside him', shaft('#46536e', man(960, 500, 340, r=70, **fly))),
- ('s05', 'Then you hit the wall', 'Bonk. He slides along the wall', shaft('#5d4030', man(1200, 640, 340, r=20, eyes='pin', **fly), tag('bonk', 1500, 330, 90, RED))),
- ('s05', 'The Earth is turning', 'Turning globe from above, long arrow outside, short one inside', pic(globe(cut=False), arrow(960, 70, 1380, 70, YEL, 16), arrow(960, 340, 1130, 340, RED, 12))),
- ('s05', 'Only one tunnel', 'Axis lights up from pole to pole', pic(globe(), P([(960, 20), (960, 1060)], YEL, 16))),
- ('s05', 'So we move', 'The house lands in the snow, he shivers', pole(R(1300, 520, 330, 200, '#e8d6b8', 4), D('M1270 530 L1465 390 L1660 530Z', RED, 6, RED), man(620, 850, 330))),
- ('s06', 'After nineteen', 'He falls into a glowing cave of light', pic(O(960, 540, 500, HOT), O(960, 540, 300, '#ffd76a'), man(960, 640, 260, **fly), bg='#7a2413')),
- ('s06', 'It is about as hot', 'Sun and core side by side, same colour', pic(O(600, 540, 300, '#ffd76a'), O(1320, 540, 300, '#ffd76a'), T('sun', 600, 960, 80), T('core', 1320, 960, 80))),
- ('s06', 'The whole planet pulls', 'Arrows from all sides, equal, he hangs still', pic(man(960, 700, 300), *[arrow(960 + 520 * math.cos(a), 540 + 440 * math.sin(a), 960 + 260 * math.cos(a), 540 + 230 * math.sin(a)) for a in [i * math.pi / 4 for i in range(8)]], bg='#7a2413')),
- ('s06', 'And you do not', 'Whoosh, straight through, speed lines', pic(*[P([(300 + i * 190, 0), (300 + i * 190, 1080)], HOT, 6 + i % 3 * 8, o=.6) for i in range(8)], man(960, 640, 300, **fly), T('10 km/s', 1500, 560, 120, YEL), bg='#7a2413')),
- ('s07', 'From here on', 'He rises feet first, numbers count down', shaft('#5d4030', man(960, 640, 340, r=180, **fly), arrow(1500, 800, 1500, 300))),
- ('s07', 'After thirty-eight', 'Pops out in the snow in front of penguins, hangs in the air', pole(man(960, 560, 330, **fly), *[O(x, 700, 44, DARK) + O(x, 716, 28, '#fff') for x in (400, 500, 1480, 1590)])),
- ('s07', 'Now grab', 'Close: hand at the edge of the ice', pole(man(960, 1000, 330, arms=((-120, -170), (120, 170))))),
- ('s07', 'Because if you miss', 'Globe, a dot swings through and back', pic(globe(), P([(960, 90), (960, 990)], INK, 8), O(960, 300, 34, YEL), T('forever', 1530, 560, 100))),
- ('s08', 'And here is', 'Globe turns, line tilts away from the middle', pic(globe(), P([(640, 260), (1340, 340)], YEL, 14))),
- ('s08', 'The tunnel does not', 'Train slides into the straight tunnel', pic(globe(), P([(640, 260), (1340, 340)], YEL, 14), R(700, 230, 150, 60, INK, 20), T('London', 480, 200, 70), T('New York', 1530, 330, 70))),
- ('s08', 'Without friction', 'Train rolls down and up again, stops exactly at the end', pic(globe(), P([(640, 260), (1340, 340)], YEL, 14), R(1180, 280, 150, 60, INK, 20), T('40 min', 960, 200, 90, YEL))),
- ('s08', 'Any two cities', 'More and more lines, all with the same clock', pic(globe(), *[P([(960 + 430 * math.cos(a), 540 + 430 * math.sin(a)), (960 + 430 * math.cos(b), 540 + 430 * math.sin(b))], YEL, 8) for a, b in ((3.6, 5.8), (4, .3), (2, 5), (3, 1), (.5, 2.4))])),
- ('s08', 'So, that hole', 'Garden again, he drags a lid over the hole and sits on it', garden(f'<ellipse cx="760" cy="812" rx="210" ry="50" fill="#9aa5ba"/>', man(760, 800, 300))),
-]
+SKY, GRASS, SNOW, ICE, ORG, STEEL = '#7db7e0', '#5f9a4c', '#e9eff6', '#c3d3e4', '#d9793a', '#7f8ba3'
+MAN = '#f4f6fb'
+def case(x, y, k=1., r=0): return G(R(-18, -128, 36, 26, 'none', 8, '#7c2219', 9), R(-75, -105, 150, 105, '#c8352a', 12), R(-46, -105, 10, 105, '#7c2219', 0), R(36, -105, 10, 105, '#7c2219', 0), x=x, y=y, k=k, r=r)
+def penguin(x, y, k=1., look=0): return G(f'<ellipse cx="0" cy="-70" rx="46" ry="72" fill="#1d2430"/>', f'<ellipse cx="{look * 8}" cy="-60" rx="28" ry="52" fill="#fff"/>', C(0, -140, 34, '#1d2430'), C(-10 + look * 14, -146, 6, '#fff'), C(12 + look * 14, -146, 6, '#fff'), D(f'M{look * 14 - 8} -134 l{8 + look * 26} 8 l{8 - look * 26} -8z', YEL, 2, YEL), R(-34, -8, 28, 12, YEL, 6), R(6, -8, 28, 12, YEL, 6), x=x, y=y, k=k)
+def tourist(x, y, k=1., look=0): return penguin(x, y, k, look) + G(D('M-52 -166 Q0 -186 52 -166 L30 -170 Q28 -206 0 -206 Q-28 -206 -30 -170Z', '#c9a94f', 4, '#ecd58b'), P([(-26, -116), (0, -78), (26, -116)], DARK, 5), R(-22, -84, 44, 30, DARK, 5), C(0, -69, 9, '#9fc3ea'), x=x, y=y, k=k)
+def tree(x, y, k=1.): return G(R(-18, -120, 36, 120, '#6b4732', 4), C(0, -200, 105, '#47823c'), C(-70, -150, 70, '#47823c'), C(70, -150, 70, '#47823c'), x=x, y=y, k=k)
+def plane(x, y, k=1., c='#fff', r=0): return G(D('M-190 0 Q-190 -40 -110 -40 H130 Q200 -36 205 -4 Q180 26 110 26 H-120 Q-180 26 -190 0Z', PALE, 4, c), D('M-150 -34 L-205 -120 H-160 L-90 -38Z', PALE, 4, c), D('M-10 6 L-90 110 H-40 L70 10Z', PALE, 4, '#d5dfec'), *[C(-70 + i * 40, -14, 9, '#5b7ea8') for i in range(6)], x=x, y=y, k=k, r=r)
+def garden(*e): return pic(R(0, 760, 1920, 320, GRASS, 0), G(R(-150, -190, 300, 190, '#f7f1e4', 0), D('M-180 -190 L0 -310 L180 -190Z', '#b8503a', 6, '#b8503a'), R(-28, -100, 56, 100, '#6b4732', 0), x=330, y=780), tree(1640, 790), *e, bg=SKY)
+def snow(*e, y=700): return pic(R(0, y, 1920, 1080 - y, SNOW, 0), *e, bg='#b9cbdd')
+def hole(x, y, w=230): return f'<ellipse cx="{x}" cy="{y}" rx="{w}" ry="{w * .2}" fill="#1a2436" stroke="{STEEL}" stroke-width="16"/>'
+def half(x, y, w=230): return D(f'M{x - w} {y} A{w} {w * .2} 0 0 0 {x + w} {y} L{x + w} {y + 90} H{x - w}Z', SNOW, 0, SNOW) + D(f'M{x - w} {y} A{w} {w * .2} 0 0 0 {x + w} {y}', STEEL, 16)      # front edge, hides what is still inside
+def tube(*e, c='#26324a', wall='#46536e', lines=0, up=False): return pic(R(0, 0, 420, 1080, wall, 0), R(1500, 0, 420, 1080, wall, 0), *[P([(520 + i * 137 % 880, 120 + i * 211 % 700), (520 + i * 137 % 880, 120 + i * 211 % 700 + lines)], '#a9c1e4', 7, o=.7) for i in range(12 if lines else 0)], *e, bg=c)
+def helmet(x, y, r=86): return C(x, y, r, '#cfe6ff', '#fff', 9, .32)
+def ticket(x, y, k=1., r=0, part='', tape=False):
+    a = R(-330, -120, 660, 240, '#fbf4dd', 10) + R(-330, -120, 660, 54, '#3e6ea8', 10) + T('SPAIN', -190, 50, 66, DARK, w=700) + T('NEW ZEALAND', 130, 50, 50, DARK, w=700)
+    if tape: a += P([(0, -120), (-14, -60), (12, 0), (-10, 60), (0, 120)], '#8a8160', 5) + R(-34, -80, 68, 40, '#e8d58a', 2, o=.85) + R(-34, 40, 68, 40, '#e8d58a', 2, o=.85)
+    return G(a, x=x, y=y, k=k, r=r)
+def globe(*e, x=960, y=540, r=400): return pic(C(x, y, r, '#8a5a3c'), C(x, y, r * .82, '#a8442f'), C(x, y, r * .54, '#dd7a2c'), C(x, y, r * .2, '#ffe08a'), C(x, y, r, 'none', '#4f8f6a', 20), *e)
+hand = lambda x, y, r=0, c=MAN: G(P([(0, 0), (0, 170)], c, 52), C(0, -10, 44, c), P([(-26, -30), (-30, -92)], c, 22), P([(0, -40), (0, -112)], c, 22), P([(26, -30), (30, -92)], c, 22), P([(-36, 10), (-84, -26)], c, 22), x=x, y=y, r=r)
+fist = lambda x, y, r=0, c=MAN: G(P([(0, 20), (0, 260)], c, 56), R(-52, -44, 104, 84, c, 34), *[P([(-26 + i * 26, -40), (-26 + i * 26, 0)], '#c3cddd', 5) for i in range(3)], x=x, y=y, r=r)
+stand = dict(c=MAN); fall = dict(arms=((-150, -165), (150, 165)), legs=((-24, -10), (24, 10)), c=MAN)
+PICTURES = {
+ 'ticket': garden(man(960, 900, 400, arms=((-14, -8), (60, 120)), look=1, **stand), case(790, 905), ticket(1125, 640, .26), G(plane(0, 0, 1., '#8fb6d6'), x=1250, y=170), f'<ellipse cx="1180" cy="960" rx="230" ry="26" fill="#2f5a2a" opacity=".45"/>'),
+ 'tear': pic(ticket(960, 480, 1.35, 0), D('M960 280 L930 380 L985 480 L935 580 L960 690', SKY, 34), fist(520, 640, 24), fist(1400, 640, -24), bg=SKY),
+ 'stubborn': garden(man(960, 1010, 640, arms=((-50, 80), (50, -80)), look=-.6, eyes='closed', **stand), case(1300, 1010, 1.4)),
+ 'down': garden(man(960, 960, 560, arms=((-14, -8), (6, 2)), look=.4, **stand), arrow(1090, 760, 1090, 1000, RED, 16), case(700, 965, 1.2)),
+ 'line': globe(P([(750, 200), (1170, 880)], YEL, 16), C(750, 200, 22, YEL), C(1170, 880, 22, YEL), T('Spain', 610, 170, 58), T('New Zealand', 1400, 950, 58)),
+ 'dig': garden(f'<ellipse cx="1000" cy="880" rx="230" ry="42" fill="#4a3222"/>', *[C(900 + i * 47, 700 - (i * 83 % 260), 16 + i % 3 * 6, '#6b4732') for i in range(7)], G(R(-7, -170, 14, 190, '#b98a52', 4), D('M-36 -170 h72 l-10 -80 h-52z', STEEL, 2, STEEL), x=1040, y=860, r=28), case(690, 905)),
+ 'clang': pic(R(0, 0, 330, 1080, '#5a3d29', 0), R(1590, 0, 330, 1080, '#5a3d29', 0), R(0, 860, 1920, 220, '#8a8f9a', 0), man(860, 860, 560, arms=((-14, -8), (70, 150)), look=1, **stand), P([(1115, 470), (1115, 610)], '#b98a52', 22), G(D('M-50 0 h100 l-14 -110 h-72z', STEEL, 2, STEEL), P([(0, -110), (8, -170)], '#b98a52', 20), x=1330, y=850, r=70), *[P([(1330 + 70 * math.cos(a), 800 + 70 * math.sin(a)), (1330 + 130 * math.cos(a), 800 + 130 * math.sin(a))], YEL, 9) for a in (3.6, 4.2, 4.7, 5.3)], bg='#3c2a1e'),
+ 'rig': snow(D('M820 860 L930 170 H990 L1100 860', '#a33a2c', 20), *[P([(830 + i * 14, 780 - i * 120), (1080 - i * 16, 700 - i * 120)], '#a33a2c', 10) for i in range(5)], C(960, 150, 34, 'none', '#a33a2c', 14), R(730, 800, 460, 90, '#6d7688', 6), P([(960, 180), (960, 860)], DARK, 8), *[C(90 + i * 173 % 1780, 60 + i * 97 % 640, 7, '#fff') for i in range(26)], C(330, 190, 60, '#fdf3cf'), C(1610, 190, 60, '#fdf3cf', o=.35)),
+ 'ball': pic(R(0, 860, 1920, 220, '#6b4732', 0), C(960, 540, 330, '#d9793a', '#6b3517', 10), D('M960 210 V870 M630 540 H1290 M730 300 Q900 540 730 780 M1190 300 Q1020 540 1190 780', '#6b3517', 9), R(790, 192, 340, 22, '#fff', 4, '#9aa5ba', 4), G(D('M-34 0 L-8 -130 H8 L34 0', '#a33a2c', 8), P([(0, -130), (0, 34)], DARK, 7), x=960, y=190), T('one playing card', 1330, 215, 48), bg='#30405c'),
+ 'pipe': garden(R(870, 0, 220, 900, '#c9d6e8', 0, STEEL, 8), R(910, 0, 34, 900, '#fff', 0, o=.7), f'<ellipse cx="980" cy="900" rx="170" ry="30" fill="#4a3222"/>', G(R(-150, -44, 300, 88, YEL, 8), T('DO NOT ASK', 0, 18, 46, DARK, w=700), x=980, y=470, r=-6), man(560, 930, 380, arms=((-14, -8), (30, 60)), look=1, **stand), case(420, 935)),
+ 'jump': garden(hole(1080, 900), man(1010, 860, 560, arms=((-30, -14), (30, 165)), legs=((-8, -4), (50, 10)), eyes='closed', **stand), case(850, 780, 1.1)),
+ 'fall1': tube(man(960, 1330, 1150, arms=((-160, -170), (160, 170)), eyes='open', **stand), P([(860, 640), (800, 560)], MAN, 26), P([(1060, 640), (1120, 560)], MAN, 26), lines=300),
+ 'thick': tube(man(960, 800, 520, **fall), case(1230, 640, 1., 12), lines=90, c='#33507a'),
+ 'stuck': tube(C(960, 90, 26, '#fff8d8'), C(960, 90, 60, '#fff8d8', o=.25), man(900, 720, 330, arms=((-70, -40), (70, 40)), legs=((-20, 10), (30, 40)), eyes='pin', **stand), case(1120, 690, .75, -14), c='#0e1524', wall='#1f2a40'),
+ 'pump': pic(R(700, 640, 520, 440, '#c9d6e8', 0, STEEL, 10), R(620, 360, 680, 280, '#b8503a', 24), C(960, 500, 96, '#fff', DARK, 12), P([(1300, 460), (1560, 460), (1560, 220)], '#b8503a', 60), *[P([(620 - 40, 340 + i * 80), (500, 330 + i * 90)], YEL, 12) for i in range(4)]),
+ 'gauge': pic(C(960, 560, 400, '#f7f8fb', STEEL, 30), *[P([(960 + 330 * math.cos(math.radians(a)), 560 + 330 * math.sin(math.radians(a))), (960 + 370 * math.cos(math.radians(a)), 560 + 370 * math.sin(math.radians(a)))], DARK, 12) for a in range(150, 391, 30)], P([(960, 560), (690, 710)], RED, 22), C(960, 560, 36, DARK), T('AIR', 960, 440, 90, DARK, w=700), T('0', 730, 800, 90, DARK, w=700)),
+ 'helmet': pic(man(960, 1420, 1150, arms=((-150, 160), (150, -160)), **stand), C(960, 330, 230, '#cfe6ff', '#fff', 18, .4), R(790, 540, 340, 50, STEEL, 20)),
+ 'hatch': pic(R(0, 620, 1920, 90, STEEL, 0), R(660, 600, 600, 130, DARK, 0), P([(880, 380), (880, 560)], MAN, 44), P([(1010, 340), (1010, 520)], MAN, 44), R(840, 540, 110, 50, STEEL, 16), R(975, 500, 110, 50, STEEL, 16), case(1190, 360, 1.3, 24), G(R(-20, -300, 40, 300, STEEL, 6), x=640, y=620, r=-24)),
+ 'float': tube(G(man(0, 0, 420, arms=((-150, 150), (150, -150)), legs=((-6, -6), (10, 30)), eyes='closed', r=-82, **stand), helmet(-172, 25, 66), x=1010, y=560), case(1290, 360, .9, 32), c='#111a2c', wall='#222f49'),
+ 'bliss': tube(man(960, 1500, 1200, eyes='closed', **stand), D('M910 520 Q960 560 1010 520', DARK, 12), C(960, 440, 230, '#cfe6ff', '#fff', 14, .25), c='#111a2c', wall='#222f49'),
+ 'wall': pic(R(1180, 0, 740, 1080, '#46536e', 0), man(1010, 980, 700, arms=((60, 100), (110, 120)), legs=((20, 40), (50, 20)), lean=16, eyes='closed', **stand), case(860, 900, 1.2, -30), *[P([(1180, 330), (1180 - 230 * math.cos(a), 330 + 230 * math.sin(a))], YEL, 14) for a in (-1.1, -.6, -.1, .5)], T('BANG', 500, 330, 190, YEL, w=700)),
+ 'spin': pic(C(960, 540, 400, '#3f7fb5', '#4f8f6a', 24), R(930, 140, 60, 800, DARK, 0, PALE, 5), C(985, 360, 20, '#fff'), arrow(960, 250, 1060, 330, RED, 10), D('M470 330 A530 530 0 0 1 900 30', YEL, 14), arrow(860, 40, 920, 26, YEL, 14), D('M760 540 A200 200 0 0 1 920 345', YEL, 8, o=.6)),
+ 'axis': pic(G(C(0, 0, 400, '#3f7fb5', '#4f8f6a', 24), R(-26, -400, 52, 800, DARK, 0, PALE, 5), P([(0, -520), (0, -420)], YEL, 12), P([(0, 420), (0, 520)], YEL, 12), x=960, y=560, r=18), T('N', 1185, 70, 70, YEL), D('M700 170 A330 90 18 0 0 1200 250', YEL, 12)),
+ 'north': snow(G(R(-520, -60, 1040, 60, '#c9d6e8', 28, STEEL, 6), x=1130, y=800), P([(610, 770), (470, 690)], '#8a6a3e', 7), man(420, 810, 190, lean=26, arms=((60, 80), (50, 70)), legs=((-34, -40), (22, 6)), **stand), case(1000, 742, .6), *[P([(60 + i * 191 % 1800, 80 + i * 83 % 860), (130 + i * 191 % 1800, 70 + i * 83 % 860)], '#fff', 6) for i in range(26)], y=640),
+ 'step': snow(hole(1130, 880), man(900, 880, 560, arms=((-14, -8), (30, 150)), **stand), helmet(900, 385, 92), case(730, 885, 1.1), G(P([(0, 0), (0, -330)], '#fff', 26), P([(0, -60), (0, -110)], RED, 26), P([(0, -170), (0, -220)], RED, 26), C(0, -350, 26, YEL), x=1530, y=880)),
+ 'dive': tube(G(man(0, 0, 440, arms=((-6, -4), (6, 4)), legs=((-4, -4), (4, 4)), r=176, **stand), x=930, y=420), case(1130, 300, 1., 170), lines=230, c='#4a1f18', wall='#8a3a26'),
+ 'core': pic(*[P([(960 + 190 * math.cos(i * .524), 540 + 190 * math.sin(i * .524)), (960 + 1200 * math.cos(i * .524), 540 + 1200 * math.sin(i * .524))], '#ffd257', 60, o=.55) for i in range(12)], C(960, 540, 330, '#fff3b8', o=.6), G(man(0, 0, 330, arms=((-6, -4), (6, 4)), c=DARK, r=180), x=960, y=470), case(1100, 470, .8, 180), bg='#ffb43a'),
+ 'flip': tube(man(930, 760, 480, arms=((-30, -10), (30, 10)), **stand), case(1170, 700), arrow(700, 760, 700, 300, YEL, 18), lines=140, c='#5a2418', wall='#a3482c'),
+ 'south': snow(hole(960, 830), man(960, 850, 420, arms=((-30, -14), (60, 40)), **stand), case(1150, 660, .8, 10), half(960, 830), *[tourist(x, y, k, l) for x, y, k, l in ((430, 850, 1.2, 1), (600, 790, .9, 1), (1390, 800, 1., -1), (1590, 880, 1.3, -1))]),
+ 'top': snow(hole(960, 960, 330), man(960, 860, 560, arms=((-80, -80), (80, 80)), look=.5, **stand), helmet(960, 365, 92), case(1420, 560, 1.3, 14), arrow(560, 760, 470, 930, YEL, 12), tourist(300, 980, 1.5, 1), y=800),
+ 'grab': pic(G(case(0, 0, 4.2), x=960, y=960), P([(0, 300), (820, 420)], MAN, 80), R(800, 370, 210, 110, MAN, 44), bg='#b9cbdd'),
+ 'oh': snow(hole(960, 850, 330), man(960, 1130, 560, arms=((40, 100), (-40, -100)), look=-1, eyes='pin', **stand), case(960, 960, 1.4), half(960, 850, 330), R(630, 940, 660, 140, SNOW, 0), tourist(420, 880, 1.7, 1), arrow(1420, 560, 1420, 800, RED, 18)),
+ 'back': globe(R(932, 140, 56, 800, DARK, 0, PALE, 5), C(960, 690, 24, '#fff'), C(960, 640, 16, RED), arrow(1080, 860, 1080, 560, YEL, 12)),
+ 'back2': snow(hole(860, 850), man(860, 930, 440, arms=((-14, -8), (130, 170)), **stand), case(660, 700, .8), half(860, 850), G(f'<ellipse cx="0" cy="-130" rx="230" ry="120" fill="#fff"/>', C(-220, -210, 74, '#fff'), C(-262, -270, 22, '#fff'), C(-190, -278, 22, '#fff'), C(-286, -200, 14, DARK), C(-236, -226, 8, DARK), *[R(x, -90, 62, 100, '#fff', 20) for x in (-190, -90, 40, 130)], x=1440, y=870)),
+ 'back3': snow(hole(960, 850), man(960, 930, 440, arms=((-60, 70), (60, -70)), look=0, **stand), R(890, 620, 140, 90, '#3e6ea8', 4), half(960, 850), *[tourist(x, 890, 1.3, l) + R(x - 60, 540, 120, 100, '#fff', 8, DARK, 6) + T(n, x, 615, 74, DARK, w=700) for x, l, n in ((360, 1, '7'), (580, 1, '6'), (1420, -1, '8'), (1640, -1, '3'))]),
+ 'again': snow(hole(960, 960, 330), man(960, 880, 560, arms=((-40, -20), (40, 20)), eyes='closed', **stand), D('M905 430 Q960 560 1015 430 Q960 470 905 430Z', '#8d99ad', 4, '#8d99ad'), case(1130, 700, 1.3), tourist(300, 980, 1.5, 1), y=800),
+ 'letgo': pic(G(case(0, 0, 2.6, 8), x=1010, y=1000), hand(700, 420, 112), bg='#b9cbdd'),
+ 'out': snow(hole(1180, 860), G(man(0, 0, 420, arms=((-150, -170), (150, 170)), eyes='closed', r=-78, **stand), x=760, y=850), tourist(420, 880, 1.4, 1), y=640),
+ 'nowhere': snow(G(man(0, 0, 150, legs=((70, 0), (80, 10)), **stand), x=940, y=620), tourist(1050, 625, .38, -1), y=560),
+ 'taped': pic(ticket(960, 480, 1.35, -3, tape=True), fist(480, 700, 24), fist(1440, 680, -24), bg='#b9cbdd'),
+ 'queue': snow(plane(380, 560, 1.5), P([(500, 640), (560, 790)], STEEL, 12), *[tourist(700 + i * 125, 830, .85, -1) for i in range(4)], man(1230, 830, 300, look=-1, arms=((-20, -60), (14, 8)), **stand), ticket(1165, 690, .13), hole(1610, 830, 150), case(1610, 620, .8, 16), arrow(1760, 560, 1760, 740, RED, 12)),
+}

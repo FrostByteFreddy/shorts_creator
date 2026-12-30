@@ -1,38 +1,75 @@
 {
- "title": "The other side",
+ "title": "Rock",
  "voice": "am_michael",
  "speed": 1.05,
- "key_words": [
-  "hole",
-  "jump",
-  "china",
-  "spain",
-  "falling",
-  "wall",
-  "pole",
-  "centre",
-  "sun",
-  "forever",
-  "forty",
-  "engine",
-  "lid"
- ],
+ "key_words": [],
  "lines": [
   [
-   "First, the exit. Most people say China.",
-   0.4
+   "",
+   2.6,
+   {
+    "beat": "obstacle",
+    "shots": [
+     {
+      "name": "dig",
+      "see": "Earth flies out of a hole. The suitcase waits next to it",
+      "size": "wide",
+      "move": "drift",
+      "sound": "dig 0.1, dig 0.9, dig 1.7"
+     }
+    ]
+   }
   ],
   [
-   "Dig down from almost anywhere in the United States, and you come up in the Indian Ocean.",
-   0.5
+   "",
+   2.6,
+   {
+    "shots": [
+     {
+      "name": "clang",
+      "see": "In the hole: the shovel hits rock and breaks. He looks at the handle in his hand",
+      "size": "close",
+      "cut": "action",
+      "why": "the same swing of the shovel",
+      "music": "stop",
+      "sound": "clank 0.25 loud, snap 0.55"
+     }
+    ]
+   }
   ],
   [
-   "But dig in Spain, and you come up in New Zealand.",
-   0.4
+   "Others have tried. They drilled for about twenty years.",
+   0.3,
+   {
+    "shots": [
+     {
+      "name": "rig",
+      "see": "A drilling tower in the snow in the north of Russia. Day and night race past",
+      "size": "wide",
+      "cut": "smash",
+      "why": "one small shovel, then this",
+      "move": "rise",
+      "sound": "drill, wind soft"
+     }
+    ]
+   }
   ],
   [
-   "So our garden is in Spain. For now.",
-   0.9
+   "If the Earth is a basketball, they got through one playing card.",
+   1.3,
+   {
+    "shots": [
+     {
+      "name": "ball",
+      "see": "A basketball with a playing card flat on top. A tiny drilling tower stands on the card, its drill just comes through",
+      "size": "detail",
+      "move": "push",
+      "cut": "match",
+      "why": "the round top of the tower wheel becomes the ball",
+      "sound": "bonk 0.3 soft, swish 2"
+     }
+    ]
+   }
   ]
  ]
 }
