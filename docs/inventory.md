@@ -28,9 +28,11 @@ Last full pass: 30 December 2026. Update this when a part is added, or when a ch
 | Stop, continue from finished frames, queue, waiting for foreign renders | unit, click |
 | Approve, take back, the final waits for the draft | unit, cubes, click |
 | Outdated results and why | unit, click |
+| After a change only the frames where it shows are rendered, two are checked against the old ones (Blender only; scenes with simulations or particles render everything) | unit, cubes, click |
+| Voice and sound in the timeline, the line being read lights up | click |
 | History: save, name, go back, Step Backward and Forward | unit, click |
 | Compare two results | click |
-| Comments: mark in the picture, send, answer, reopen, delete, unsent text survives a reload | unit, click |
+| Comments: mark in the picture, send, answer, reopen, delete, for a moment or the whole step, also on sound, unsent text stays with its step | unit, click |
 | Settings per video, preferences for all, presets | unit, click |
 | Song upload, tempo, plate, optional steps | unit, click |
 | Script editor, asks what to keep when someone else changed the file | unit, click |

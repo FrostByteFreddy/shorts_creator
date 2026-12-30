@@ -12,7 +12,7 @@
 ./studio versions VIDEO       |   ./studio restore VIDEO N
 ./studio new VIDEO car|reel|explainer [--title T] [--from OTHER] [--no-voice]      car = the RS6, reel = small starter with cubes
 ./studio delete VIDEO         moves it to .studio/trash"""
-import argparse, os, sys, time
+import argparse, os, subprocess, sys, time
 from . import feedback, jobs
 from .core import ROOT, StudioError
 from .project import TEXT, Project, all_ids, create, delete, differences
@@ -28,8 +28,12 @@ def bar(done, total, width=24):
     return '█' * n + '░' * (width - n)
 
 
+def counted(j):                                                           # until rendering starts, 'frames' only holds the wished frame numbers
+    return j['frames'] if isinstance(j.get('frames'), dict) else None
+
+
 def line(j):
-    fr, ph = j.get('frames'), next((x for x in j.get('phases', []) if x['id'] == j.get('phase')), None)
+    fr, ph = counted(j), next((x for x in j.get('phases', []) if x['id'] == j.get('phase')), None)
     if j['status'] == 'waiting':
         return j.get('waiting', 'waiting')
     if ph and ph['id'] == 'frames' and fr:
@@ -49,7 +53,7 @@ def follow(id):
                 break
             if tty:
                 print(f'\r\033[K{t}', end='', flush=True)
-            elif t != old and (not j.get('frames') or j['frames']['done'] % 25 == 0 or j['phase'] != 'frames'):
+            elif t != old and (not counted(j) or j['frames']['done'] % 25 == 0 or j['phase'] != 'frames'):
                 print(t, flush=True)
             old = t
             time.sleep(.5)
@@ -74,12 +78,32 @@ def follow(id):
     return 0
 
 
+def note_picture(p, i, r):
+    """The file a note is about. From a video the marked frame is cut out, so there is a picture to look at."""
+    d = p.result_dir(r['key'])
+    if not r['files']:
+        return d
+    f = d / r['files'][0]
+    if i.get('frame') is None:
+        return f
+    if f.suffix == '.mp4':
+        pic = p.dir / '.studio/notes' / f'{i["id"]}.jpg'
+        pic.parent.mkdir(parents=True, exist_ok=True)
+        at = (i['frame'] - ((r.get('shots') or [{}])[0].get('first') or 1) + .5) / (r.get('fps') or p.set['fps'])
+        ok = pic.exists() or subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{at:.3f}', '-i', str(f), '-frames:v', '1', '-update', '1', str(pic)], stdin=subprocess.DEVNULL, env=jobs.tool_env()).returncode == 0
+        return pic if ok and pic.exists() else f
+    pic = d / f'{i["frame"]:04d}{f.suffix}'
+    return pic if pic.exists() else f
+
+
 def show_notes(p, status=('open', 'working')):
     items = [i for i in feedback.notes(p) if i['status'] in status]
     if not items:
         print('no open notes')
     for i in items:
         where = f'frame {i["frame"]}' if i.get('frame') is not None else ''
+        if where and i['step'] in ('voice', 'mix'):
+            where = f'{(i["frame"] - 1) / p.set["fps"]:.1f} s into the sound'
         if i.get('shot'):
             where += f' (shot {i["shot"]})'
         if i.get('pin'):
@@ -87,9 +111,7 @@ def show_notes(p, status=('open', 'working')):
         print(f'[{i["id"]}] {TEXT[i["step"]][0]}, version {i.get("version")}{", " + where if where else ""}\n    {i["text"]}')
         r = p.result(i['result']) if i.get('result') else None
         if r:
-            d = p.result_dir(r['key'])
-            pic = d / f'{i["frame"]:04d}.{r["files"][0].rsplit(".", 1)[-1]}' if i.get('frame') is not None and r['files'] else None
-            print('    picture:', os.path.relpath(pic if pic and pic.exists() else d / r['files'][0] if r['files'] else d, ROOT))
+            print('    picture:', os.path.relpath(note_picture(p, i, r), ROOT))
         for x in i['replies']:
             print(f'    {x["who"]}: {x["text"]}')
     return items
@@ -102,7 +124,7 @@ def status(p):
             print('  MISSING', m['path'], '-', m.get('how') or m.get('fetch', ''))
     for s in p.step_ids():
         r, all_ = p.result(p.result_key(s)), p.results(s)
-        word = 'approved' if r and r.get('approved') else 'ready to look at' if r else 'outdated' if all_ else 'not made yet'
+        word = 'approved' if r and r.get('approved') else 'ready to look at' if r else 'outdated' if all_ else 'to read' if s == 'script' else 'not made yet'
         why = differences(all_[-1]['inputs'], p.inputs(s))[:3] if all_ and not r else []
         print(f'  {TEXT[s][0]:12} {word}' + (f'  ({"; ".join(why)})' if why else ''))
 

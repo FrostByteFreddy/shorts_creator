@@ -44,7 +44,7 @@ SX, SZ = .98, 1.62; box('plate', (.36, .04, .56), (SX, 1.33, SZ), PLATE, bevel=.
 # ------------------------------------------------------------ people
 ME = Man('me', (TORSO, ARMS, LEGS), HEAD, EYE); SH1 = Man('figure', (SHADE,) * 3, SHADE, GLARE, .045); SH2 = Man('weight', (SHADE,) * 3, SHADE, GLARE, .055)
 BUB = empty('bubble', (.0, 1.02, 2.5)); o = lathe('cloud', [(1e-4, .1), (.74, .1), (.74, .14), (1e-4, .14)], CLOUD, BUB, axis='Y', seg=64); lathe('rim', [(.74 + .03 * math.cos(a), .1 + .03 * math.sin(a)) for a in [i * math.pi / 6 for i in range(12)]], RIM, BUB, axis='Y', seg=64)
-RUN = Man('runner', (DREAM,) * 3, DREAM, EYE); RUN.root.parent = BUB; RUN.root.scale = (.56,) * 3
+RUN = Man('runner', (DREAM,) * 3, DREAM, EYE); RUN.root.parent = BUB; RUN.root.scale = (.72,) * 3
 DOTS = [ball(f'dot{i}', r, RIM, loc=p, seg=20) for i, (r, p) in enumerate(((.035, (.02, .82, 1.12)), (.055, (.05, .9, 1.32)), (.08, (.04, .98, 1.55))))]
 # ------------------------------------------------------------ one hundred people, eight of them lit
 GX = 40; proto = None; lit = {7, 19, 32, 46, 51, 68, 84, 95}
@@ -67,6 +67,7 @@ for fr in range(1, N + 1):
             legL=(-1 - 38 * r, 7 * (1 - r), 0), legR=(-1 - 52 * r, -7 * (1 - r), 0), kneL=62 * r, kneR=74 * r)
     asleep = t > st(2) - .02 and t < wake; opened = ss(t, .35, .8) * (0 if asleep else 1) if t < wake else ss(t, wake, wake + .25); late = ss(t, roll + 1.2, roll + 1.9)
     dart = 0 if asleep or t > on else 30 * (ss(t, 1.2, 1.4) - 2 * ss(t, 1.9, 2.1) + ss(t, 2.7, 2.9)) + 24 * (ss(t, wake + .7, wake + .9) - 2 * ss(t, wake + 1.5, wake + 1.7) + ss(t, wake + 2.2, wake + 2.4)) - 34 * (ss(t, fig + .1, fig + .3) - ss(t, wgt, wgt + .2))
+    if t < CUT7: dart += 66 * ss(t, on + .8, on + 1.3)                     # relieved, he looks at us
     ME.look(fr, -22 * (1 - up) * (1 - r), dart, opened * (1 - late) - .85 * hump(t, on - .3, on - .1, .08))
     # muscles: on while awake or asleep and moving, off from the switch to the switch
     k = lambda d: 0 if t < st(2) - .02 else .75 * (1 - ss(t, off + d, off + d + .3)) if t < on - .3 else .75 * ss(t, on + d, on + d + .25)
@@ -76,12 +77,12 @@ for fr in range(1, N + 1):
     a, b = st(2, .06), st(3) - .14; grow = ss(t, a + .35, a + .9) * (1 - ss(t, b - .1, b + .12)); BUB.scale = [max(0, grow)] * 3; K(BUB, 'scale', fr)
     for i, q in enumerate(DOTS): scale(q, ss(t, a + .1 * i, a + .1 * i + .25) * (1 - ss(t, b - .1, b + .05)), fr)
     if st(2) - .1 < t < b + .2:
-        w = t * 9.5; c, d = math.sin(w), math.cos(w); RUN.pose(fr, (0, 0, -.12 + .07 * abs(c)), (0, 0, 90), torso=14, armL=42 * c, armR=-42 * c, elbL=-75, elbR=-75, legL=-14 - 44 * c, legR=-14 + 44 * c, kneL=38 + 34 * d, kneR=38 - 34 * d)
+        w = t * 9.5; c, d = math.sin(w), math.cos(w); RUN.pose(fr, (0, 0, -.05 + .07 * abs(c)), (0, 0, 90), torso=14, armL=42 * c, armR=-42 * c, elbL=-75, elbR=-75, legL=-14 - 44 * c, legR=-14 + 44 * c, kneL=38 + 34 * d, kneR=38 - 34 * d)
     # what leaks out of it: a figure in the corner, a weight on the chest
     v = ss(t, fig - .15, fig + .5) * (1 - ss(t, gone, gone + .8)); SH1.root.scale = (1.3 * v, 1.3 * v, 1.45 * v) if v > .01 else (0, 0, 0); K(SH1.root, 'scale', fr)
     SH1.pose(fr, (-1.62, .72, 1.218 * v), (0, 0, 38), torso=(7 + 1.5 * math.sin(t * .9), 0, 0), neck=(14, 9 * math.sin(t * .7), 0), armL=(-6, 11, 0), armR=(-6, -11, 0), elbL=-12, elbR=-12, legL=(0, 5, 0), legR=(0, -5, 0))
     v = ss(t, wgt - .15, wgt + .3) * (1 - ss(t, gone, gone + .8)); scale(SH2.root, .92 * v, fr)
-    SH2.pose(fr, (0, .04, BED + .24 + .9 * (1 - ss(t, wgt - .15, wgt + .3))), (0, 0, 180), torso=(26 + 2 * math.sin(t * 1.1), 0, 0), neck=(10, 0, 0), armL=(-38, 16, 0), armR=(-38, -16, 0), elbL=-12, elbR=-12, legL=(-125, 0, 34), legR=(-125, 0, -34), kneL=125, kneR=125)
+    SH2.pose(fr, (0, .04, BED + .24 + .9 * (1 - ss(t, wgt - .15, wgt + .3))), (0, 0, 180), torso=(26 + 2 * math.sin(t * 1.1), 0, 0), neck=(34, 0, -26), armL=(-38, 16, 0), armR=(-38, -16, 0), elbL=-12, elbR=-12, legL=(-125, 0, 34), legR=(-125, 0, -34), kneL=125, kneR=125)
     hi('eight', ss(t, st(1, .58), st(1, .66)), fr)
 # ------------------------------------------------------------ checks: nobody sinks into the bed
 flush(); bl.KEYS.clear(); dg = bpy.context.evaluated_depsgraph_get(); worst = {}; near = 9
@@ -102,7 +103,7 @@ print('CHECK order: off %.1f < awake %.1f < figure %.1f < weight %.1f < gone %.1
 # ------------------------------------------------------------ shots, light, sound
 S = [(0, (.25, -1.05, 2.15), (.12, -.55, 1.8), (0, .52, .8), (0, .6, .8), 42), (st(1), (1.9, -5.6, 3.1), (1.4, -5.2, 2.9), (-.1, .2, 1.05), (-.1, .3, 1.0), 46), (st(1, .27), (GX + .5, -11.8, 4.1), (GX - .3, -11.2, 4.), (GX, 0, 3.55), (GX, 0, 3.6), 38),
      (st(2), (.9, -5.5, 2.7), (.55, -5.0, 2.6), (.1, .5, 1.6), (.1, .6, 1.65), 36), (st(3), (1.15, -1.75, 2.35), (.8, -1.5, 2.2), (0, .25, .72), (0, .3, .72), 35), (st(4), (2.3, -4.7, 2.2), (1.9, -4.3, 2.1), (-.6, .3, 1.2), (-.65, .35, 1.2), 40),
-     (st(4, .655), (3.5, -.9, 1.45), (3.1, -.75, 1.4), (-.1, .3, 1.05), (-.1, .3, 1.05), 40), (st(5), (1.3, -4.6, 2.5), (1., -4.2, 2.4), (-.3, .3, 1.15), (-.2, .35, 1.1), 42), (st(6), (1.5, -3.9, 3.0), (1.15, -3.5, 2.75), (0, .15, .8), (0, .2, .75), 36)]
+     (st(4, .655), (3.5, -.9, 1.45), (3.1, -.75, 1.4), (-.1, .3, 1.05), (-.1, .3, 1.05), 40), (st(5), (2.75, 1.0, 1.75), (2.45, .95, 1.65), (-.2, .12, 1.0), (-.15, .15, 1.0), 27), (st(6), (1.5, -3.9, 3.0), (1.15, -3.5, 2.75), (0, .15, .8), (0, .2, .75), 36)]
 shots(S, T)
-snd = [['wind', 0, st(1), .05], ['hit', .3, .25, 60], ['psh', a + .35, .07], ['clink', off, .5], ['psh', wake, .16], ['wind', st(4), gone, .16], ['hit', fig, .5, 55], ['hit', wgt + .15, .85, 48], ['psh', gone, .12], ['clink', on, .5], ['motor', roll, roll + .9, .015, 60]]
+snd = [['wind', 0, st(1), .05], ['hit', .3, .25, 60], ['psh', a + .35, .07], ['clink', off, .5], ['psh', wake, .16], ['wind', st(4), gone, .16], ['hit', fig, .5, 55], ['hit', wgt + .15, 1.3, 130], ['psh', gone, .12], ['clink', on, .5], ['motor', roll, roll + .9, .015, 60]]
 finish(D + '/build/scene.blend', [((-1.9, -.3, 2.1), (.4, .1, .5), 1.3, 95, (.55, .7, 1)), ((2.8, -5, 4.6), (0, .4, .9), 3, 95, (.55, .8, 1)), ((3.4, .2, 3.4), (0, .2, .7), 1.6, 30, (1, .82, .66)), ((GX - 4, -9, 11), (GX, 0, 4), 5, 1500, (.8, .87, 1))], dict(shots=[round(q[0], 3) for q in S], sound=snd), D, sky=(.012, .018, .035), exposure=.25)

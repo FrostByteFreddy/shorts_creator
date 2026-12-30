@@ -294,14 +294,22 @@ class Project:
         return dict(size=[s['width'], s['height']], percent=s[f'{q[0]}_percent'], samples=q[1], engine=engine, format=fmt, fast=(s['preview_look'] if step == 'preview' else ''), fps=s['fps'])
 
     def frame_inputs(self, step):
-        spec, stage = self.frame_spec(step), self.scene_stage(step)
+        return {**self.stage_inputs(self.scene_stage(step).id), **self.look_inputs(step)}
+
+    def look_inputs(self, step):
+        """How a frame is rendered, without what is in the scene."""
+        spec = self.frame_spec(step)
         code = RENDER_CODE + (UNREAL_CODE if spec['engine'] == 'unreal' else [])
-        return {**self.stage_inputs(stage.id), 'Resolution': f'{spec["size"][0]}x{spec["size"][1]}', 'Frames per second': str(spec['fps']), 'Size': f'{spec["percent"]}%', 'Samples': str(spec['samples']),
+        return {'Resolution': f'{spec["size"][0]}x{spec["size"][1]}', 'Frames per second': str(spec['fps']), 'Size': f'{spec["percent"]}%', 'Samples': str(spec['samples']),
                 'Engine': spec['engine'], 'Frame files': spec['format'], **({'Look': spec['fast']} if spec['fast'] else {}), **{c: file_hash(ROOT / c) for c in code}}
 
     def frame_key(self, step):
         """Test frames share the folder with the final, so the final does not render them again."""
         return data_hash([self.scene_stage(step).id, self.frame_inputs(step)])
+
+    def look_key(self, step):
+        """Frames of two scene versions can only be swapped when this is the same."""
+        return data_hash([self.look_inputs(step), self.stage_inputs(self.scene_stage(step).id).get('Blender'), file_hash(ROOT / 'pipeline/prints.py')])
 
     def frame_dir(self, step):
         return self.meta / 'frames' / f'{"final" if step == "test" else step}-{self.frame_key(step)}'

@@ -13,13 +13,16 @@ a = sys.argv
 if '--version' in a: print('Blender 5.3.1'); sys.exit()
 script = a[a.index('--python') + 1]; rest = a[a.index('--') + 1:] if '--' in a else []; text = open(script).read()
 if script.endswith('info.py'): json.dump(dict(first=1, last=12, fps=30, shots=[dict(name='A', first=1, last=6), dict(name='B', first=7, last=12)]), open(rest[0], 'w')); print('CHECK shots 2')
+elif script.endswith('prints.py'):
+    import re; t = open(next(x for x in a if x.endswith('.blend'))).read(); odd = {int(x) for x in re.findall(r'ODD (\d+)', t)}; json.dump(dict(frames={str(f): f'{f}{f in odd}' for f in range(1, 13)}), open(rest[0], 'w'))
 elif script.endswith('frames.py'):
+    tint = '80' if 'LIAR' in open(next(x for x in a if x.endswith('.blend'))).read() else '40'
     out, pc, sm, fs = rest; os.makedirs(out, exist_ok=True); F = range(int(fs.split('-')[0]), int(fs.split('-')[1]) + 1) if '-' in fs else map(int, fs.split(','))
     for f in F:
         q = f'{out}/{f:04d}.' + os.environ['REEL_FORMAT']
         if os.path.exists(q): continue
         time.sleep(float(os.environ.get('FAKE_SLEEP', '.02')))
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'color=c=0x{f * 9:02x}4080:s=108x192', '-frames:v', '1', out + '/.part.' + os.environ['REEL_FORMAT']], check=True); os.replace(out + '/.part.' + os.environ['REEL_FORMAT'], q); print('SHOT', f, .02, flush=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'color=c=0x{f * 9:02x}{tint}80:s=108x192', '-frames:v', '1', out + '/.part.' + os.environ['REEL_FORMAT']], check=True); os.replace(out + '/.part.' + os.environ['REEL_FORMAT'], q); print('SHOT', f, .02, flush=True)
 else:
     if 'BOOM' in text: print('Error: BOOM'); sys.exit(1)
     import re; own = re.findall(r"filepath='(build/\w+\.blend)'", text)
@@ -100,6 +103,25 @@ class Flow(unittest.TestCase):
         j = self.run_step(p, 'final')
         self.assertEqual(j['frames']['before'], 3, 'test frames are used again')
         self.assertTrue((p.dir / 'out/final_blender.mp4').exists())
+
+    def test_only_changed_frames(self):
+        p = self.video()
+        j = self.run_step(p, 'preview')
+        self.assertEqual(j['frames']['before'], 0)
+        scene = p.dir / 'scene.py'
+        text = scene.read_text()
+        for note, before in (('# ODD 3 ODD 4', 8), ('# ODD 3 ODD 4 LIAR', 10)):      # 2 of the same ones are rendered as a check
+            scene.write_text(text + note + '\n')
+            j = self.run_step(p, 'preview')
+            p = self.fresh(p)
+            files = sorted(p.frame_dir('preview').glob('*.jpg'))
+            self.assertEqual(len(files), 12)
+            self.assertFalse((p.frame_dir('preview') / 'reused.json').exists())
+            if 'LIAR' in note:                                            # the scene looks different although the prints say no: nothing may be kept
+                self.assertEqual(max(f.stat().st_nlink for f in files), 1)
+            else:
+                self.assertEqual(j['frames']['before'], before)
+                self.assertEqual([f.stem for f in files if f.stat().st_nlink == 1][:2], ['0003', '0004'])
 
     def test_rollback(self):
         p = self.video()
@@ -470,6 +492,8 @@ class Api(unittest.TestCase):
         self.assertEqual({j['project'] for j in self.ask('GET', '/api/state')[1]['jobs']} & {a, b}, {b})
         self.assertEqual(cli('stop', a).returncode, 1)
         self.assertEqual(cli('stop', b).returncode, 0)
+        r = cli('run', a, 'stills', '--frames', '2')                        # follows the progress, also before the first frame
+        self.assertEqual((r.returncode, r.stderr), (0, ''))
         for x in (['list'], ['status', a], ['versions', a], ['notes', a], ['help']):
             self.assertEqual(cli(*x).returncode, 0, x)
         self.assertEqual(cli('status', 'nope').returncode, 1)

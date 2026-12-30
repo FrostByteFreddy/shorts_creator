@@ -104,7 +104,7 @@ def step_view(p, step, jobs_):
         state = 'ready'
     failed = last if last and last['status'] == 'failed' and (not r or r['made'] < last['created']) else None
     left = None
-    if step in ('draft', 'test', 'final', 'stills') and not r:                  # frames that are already there from a stopped run
+    if step in ('preview', 'draft', 'test', 'final', 'stills') and not r:                  # frames that are already there from a stopped run
         d = p.frame_dir(step)
         left = sum(1 for f in os.listdir(d) if re.fullmatch(r'\d{4,}\.(jpg|png)', f)) if d.is_dir() else None
     est = None

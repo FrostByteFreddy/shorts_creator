@@ -148,7 +148,42 @@ def silent():
         video(p.id, r, d, 'draft.mp4', 134, 240, 30, r['total'], colours=False)
 
 
-ALL = dict(portrait=portrait, wide=wide, square=square, silent=silent)
+def changed():
+    """After a change only the frames where it shows are rendered, and the picture is the same as if all were."""
+    from app.project import Project
+    p = reel('changed')
+    r, d, s = run('changed', 'draft')
+    f = p.dir / 'scripts/scene.py'
+    text = f.read_text()
+    hide = """
+import bpy
+c = bpy.data.objects['CUBE1']                                             # only there in the middle
+for fr, k in ((1, 0), (14, 0), (15, 1), (30, 1), (31, 0)):
+    c.scale = (k, k, k); c.keyframe_insert('scale', frame=fr)
+for l in c.animation_data.action.layers[0].strips[0].channelbags[0].fcurves:
+    for q in l.keyframe_points: q.interpolation = 'CONSTANT'
+"""
+    at = text.rindex('bpy.ops.wm.save_as_mainfile') if 'bpy.ops.wm.save_as_mainfile' in text else len(text)
+    at = text.rfind('\n', 0, at) + 1
+    for more in ('', "bpy.data.materials['cube1'].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .11\n"):
+        f.write_text(text[:at] + hide + more + text[at:])
+        r, d, s = run('changed', 'draft')
+        if not r:
+            return
+    n = r['total']
+    check('changed: only the middle was rendered again', n - 16 - 3 <= s['frames']['before'] <= n - 16, s['frames'])
+    d = Project('changed').frame_dir('draft')
+    keep = TMP / 'kept'
+    shutil.copytree(d, keep)
+    r, _, s = run('changed', 'draft', force=True, fresh=True)
+    check('changed: fresh renders all', s['frames']['before'] == 0, s['frames'])
+    from app.core import tool_env
+    t = subprocess.run(['ffmpeg', '-v', 'error', '-i', keep / '%04d.jpg', '-i', d / '%04d.jpg', '-lavfi', 'psnr=stats_file=-', '-f', 'null', '-'], capture_output=True, text=True, env=tool_env()).stdout
+    worst = min(float(x.split('psnr_avg:')[1].split()[0]) for x in t.splitlines() if 'psnr_avg' in x)
+    check('changed: kept frames look like freshly rendered ones', worst > 38, worst)
+
+
+ALL = dict(changed=changed, portrait=portrait, wide=wide, square=square, silent=silent)
 if __name__ == '__main__':
     t = time.time()
     try:

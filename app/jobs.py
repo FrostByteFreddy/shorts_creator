@@ -386,6 +386,8 @@ class Worker:
         phases = [(s.id, s.label, f'{p.id}/stage/{s.id}') for s in stages]
         self.rate_key = f'{p.id}/frame/{step if step != "test" else "final"}/{p.frame_spec(step)["engine"]}/{p.set["width"]}x{p.set["height"]}@{p.frame_spec(step)["percent"]}/{p.frame_spec(step)["samples"] or p.frame_spec(step)["fast"]}' if step not in NO_GPU else None
         if step not in NO_GPU:
+            if self.can_compare(p, step):
+                phases.append(('compare', 'Find what changed', f'{p.id}/compare'))
             phases.append(('frames', 'Render frames', self.rate_key))
         if step in ('preview', 'draft', 'final'):
             phases.append(('video', 'Make the video', f'{p.id}/video/{step}'))
@@ -497,7 +499,11 @@ class Worker:
         building.release()
         self.state['pinned'] = True
         try:
+            if self.can_compare(p, step):
+                self.reuse(p, step, pin, out, ext, frames, info, env)
             self.render(p, pin, out, spec, frames, env)
+            if not self.proven(out, ext):
+                self.render(p, pin, out, spec, frames, env)
         finally:
             pin.unlink(missing_ok=True)
         got = [f for f in frames if self.good(out / f'{f:04d}.{ext}')]
@@ -563,6 +569,64 @@ class Worker:
         except OSError:
             return False
         return end[4:8] == b'IEND' if str(f).endswith('.png') else end.endswith(b'\xff\xd9')
+
+    # ---- frames that look the same as in an earlier version are taken over
+    def can_compare(self, p, step):
+        return step in ('preview', 'draft', 'test', 'final') and p.frame_spec(step)['engine'] == 'blender' and not self.job['fresh']
+
+    def reuse(self, p, step, scene, out, ext, frames, info, env):
+        """Every frame has a fingerprint of all that is in it. Where an earlier version has the same one, its picture is linked. Two of them are rendered anyway, see proven()."""
+        need = [f for f in frames if not self.good(out / f'{f:04d}.{ext}')]
+        if not need:
+            return self.end('compare', 'kept')
+        self.begin('compare')
+        look, file = p.look_key(step), out / 'prints.json'
+        mine = read_json(file) or {}
+        if mine.get('look') != look:
+            tmp = self.dir / 'prints.json'
+            try:
+                self.run(['blender', '-b', scene, '--python-exit-code', '1', '--python', ROOT / 'pipeline/prints.py', '--', tmp, f'{info["first"]}-{info["last"]}'], env=env)
+                mine = dict(look=look, **(read_json(tmp) or {}))
+            except Failed as x:                                            # then everything is rendered, as without fingerprints
+                self.log(f'no fingerprints: {x}')
+                return self.end('compare', remember=False)
+            write_json(file, mine)
+        have = mine.get('frames') or {}
+        if have and not (out / 'reused.json').exists():
+            for d in sorted((d for d in out.parent.glob(out.name.rsplit('-', 1)[0] + '-*') if d != out), key=lambda d: d.stat().st_mtime, reverse=True):
+                old = read_json(d / 'prints.json') or {}
+                if old.get('look') != look:
+                    continue
+                same = [f for f in need if have.get(str(f)) and have[str(f)] == (old.get('frames') or {}).get(str(f)) and self.good(d / f'{f:04d}.{ext}')]
+                if len(same) < 4:
+                    continue
+                probe = [same[len(same) // 3], same[len(same) * 2 // 3]]
+                take = [f for f in same if f not in probe]
+                write_json(out / 'reused.json', dict(source=d.name, take=take, probe=probe))      # first the note, then the pictures: a stop in between is checked later
+                for f in take:
+                    link_or_copy(d / f'{f:04d}.{ext}', out / f'{f:04d}.{ext}')
+                self.log(f'{len(take)} of {len(frames)} frames look the same as in {d.name}')
+                break
+        self.end('compare')
+
+    def proven(self, out, ext):
+        """The two frames that were rendered although they should look the same really do. If not, none of the taken over ones can be trusted."""
+        note = read_json(out / 'reused.json')
+        if not note:
+            return True
+        old, worst = out.parent / note['source'], 0
+        for f in note['probe']:
+            a, b = old / f'{f:04d}.{ext}', out / f'{f:04d}.{ext}'
+            t = subprocess.run(['ffmpeg', '-v', 'info', '-nostats', '-i', str(a), '-i', str(b), '-lavfi', 'psnr', '-f', 'null', '-'], capture_output=True, text=True, stdin=subprocess.DEVNULL, env=self.env)
+            m = re.search(r'average:(inf|[\d.]+)', t.stderr)
+            worst = max(worst, 0 if m and m[1] == 'inf' else 1 / float(m[1]) if m and float(m[1]) else 1)
+        ok = worst < 1 / 38                                                # noise of the same scene is far above 38 dB
+        if not ok:
+            self.log('the check frames differ, all frames are rendered again')
+            for f in note['take']:
+                (out / f'{f:04d}.{ext}').unlink(missing_ok=True)
+        (out / 'reused.json').unlink()
+        return ok
 
     def render(self, p, scene, out, spec, frames, env):
         ext = spec['format']
