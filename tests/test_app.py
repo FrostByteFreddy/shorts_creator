@@ -28,7 +28,7 @@ else:
     import re; own = re.findall(r"filepath='(build/\w+\.blend)'", text)
     for o in own: os.makedirs('build', exist_ok=True); open(o, 'w').write(text + str(time.time()))
     if own: sys.exit()
-    d = pathlib.Path(script).parent; (d / 'build').mkdir(exist_ok=True); (d / 'build/scene.blend').write_text(text + str(time.time())); (d / 'audio').mkdir(exist_ok=True); json.dump(dict(shots=[0], sound=[]), open(d / 'audio/events.json', 'w')); print('CHECK problems 0'); print('LOST fog')
+    d = pathlib.Path(rest[0]) if script.endswith('cast_scene.py') else pathlib.Path(script).parent; (d / 'build').mkdir(exist_ok=True); (d / 'build/scene.blend').write_text(text + str(time.time())); (d / 'audio').mkdir(exist_ok=True); json.dump(dict(shots=[0], sound=[]), open(d / 'audio/events.json', 'w')); print('CHECK problems 0'); print('LOST fog')
 '''
 
 
@@ -507,3 +507,96 @@ class Api(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Film(Api):
+    """Longer videos: scenes with one text, a storyboard, and characters several videos share."""
+    for name in [n for n in dir(Api) if n.startswith('test_')]:
+        locals()[name] = None                                               # those run once, in Api
+    del name
+
+    def text(self, id):
+        s = self.view(id)['script']
+        return s['data']['parts'], s['hash']
+
+    def film(self):
+        id = self.new('film', voice=False)
+        parts, h = self.text(id)
+        parts[0]['title'] = 'One'
+        parts[0]['lines'] = [['First thing.', .4], ['Second thing.', .4]]
+        self.do('film_text', project=id, hash=h, data={'parts': parts + [{'id': None, 'title': t, 'lines': [[f'Text of {t}.', .5]]} for t in ('Two', 'Three')]})
+        return id
+
+    def test_text_and_storyboard(self):
+        id = self.film()
+        v = self.view(id)
+        self.assertEqual([(s['id'], s['title']) for s in v['scenes']], [(f'{id}--s01', 'One'), (f'{id}--s02', 'Two'), (f'{id}--s03', 'Three')])
+        self.assertEqual((v['settings']['width'], self.view(f'{id}--s02')['settings']['width']), (1920, 1920))
+        (TMP / 'videos' / id / 'board.py').write_text("CARDS = [('s01', 'first', 'a', '<svg/>'), ('s01', 'second thing', 'b', '<svg/>'), ('s02', 'nowhere', 'c', '<svg/>')]")
+        s = self.make(id, 'board')
+        r = s['result']
+        self.assertEqual([(x['scene'], x['what']) for x in r['shots']], [('s01', 'a'), ('s01', 'b'), ('s02', 'text only'), ('s03', 'text only')])
+        self.assertTrue(any('nowhere' in w for w in r['warnings']))
+        self.assertEqual((r['shots'][0]['first'], r['shots'][-1]['last'], len(r['scenes'])), (1, r['total'], 3))
+        for x, y in zip(r['shots'], r['shots'][1:]):
+            self.assertEqual(x['last'] + 1, y['first'])
+        self.assertEqual(self.ask('GET', f'/media/{id}/results/{r["key"]}/001.svg')[0], 200)
+        self.do('approve', project=id, step='board', key=s['key'], on=True)
+        parts, h = self.text(id)                                            # one sentence changes: only that scene is spoken again
+        parts[1]['lines'][0][0] = 'Another text for this one.'
+        self.do('film_text', project=id, hash=h, data={'parts': parts})
+        self.do('film_text', 409, project=id, hash=h, data={'parts': parts})
+        self.assertEqual(self.step(id, 'board')['state'], 'outdated')
+        j = wait(self.do('run', project=id, step='board')['job'])
+        self.assertEqual([p['status'] for p in j['phases']][:3], ['kept', 'done', 'kept'], j.get('error'))
+        self.assertEqual(self.do('note', project=id, step='board', text='x', result=self.step(id, 'board')['key'], frame=3)['shot'], 'One: a')
+
+    def test_scenes_come_and_go(self):
+        id = self.film()
+        parts, h = self.text(id)
+        self.do('film_text', 400, project=id, hash=h, data={'parts': [{**parts[0], 'lines': []}, *parts[1:]]})
+        self.do('film_text', 400, project=id, hash=h, data={'parts': [*parts, {'id': 's09', 'title': 'x', 'lines': [['y', 1]]}]})
+        self.do('film_text', project=id, hash=h, data={'parts': [parts[2], {**parts[0], 'lines': parts[0]['lines'] + parts[1]['lines']}]})
+        self.assertEqual([s['id'][-3:] for s in self.view(id)['scenes']], ['s03', 's01'])
+        self.assertTrue(any(p.name.startswith(f'{id}--s02') for p in (TMP / '.studio/trash').iterdir()))
+        n = self.view(id)['versions'][0]['n']
+        self.do('restore', project=id, n=n)
+        self.assertEqual([s['title'] for s in self.view(id)['scenes']], ['One', 'Two', 'Three'])
+        self.do('delete', 400, project=f'{id}--s01')
+        self.assertNotIn('script', [s['id'] for s in self.view(f'{id}--s01')['steps']])
+        self.do('script', 400, project=f'{id}--s01', hash='x', data={'lines': [['a', 1]]})
+        self.make(f'{id}--s01', 'stills')
+        self.do('delete', project=id)
+
+    def test_video_becomes_a_film(self):
+        id = self.new('explainer', voice=False)
+        self.do('to_film', project=id)
+        v = self.view(id)
+        self.assertEqual((v['kind'], len(v['scenes']), len(self.text(id)[0][0]['lines'])), ('film', 1, 1))
+        self.assertIn("/../../../../kit'", (TMP / 'videos' / id / 'scenes/s01/scene.py').read_text())
+        self.make(id, 'board')
+        self.do('to_film', 400, project=id)
+
+    def test_cast(self):
+        shutil.copytree(REPO / 'cast', TMP / 'cast', ignore=shutil.ignore_patterns('.studio', 'build', 'audio', 'out', '__pycache__'), dirs_exist_ok=True)
+        m, a, b = self.new('cast', what='object'), self.new('explainer', voice=False), self.new('explainer', voice=False)
+        for v in (a, b):
+            f = TMP / 'videos' / v / 'scene.py'
+            f.write_text(f.read_text() + f"\nfrom cast import use; X = use('{m}')\n")
+        s = self.make(a, 'stills')
+        self.make(b, 'stills')
+        self.do('approve', project=a, step='stills', key=s['key'], on=True)
+        self.assertEqual(self.view(a)['cast'][0]['n'], 1)
+        for bad in ({'size': 1}, {'color': [1, 2, 0]}, {'color': 'red'}, {'nope': 1}):
+            self.do('controls', 400, project=m, values=bad)
+        self.do('controls', project=m, values={'size': 80})
+        self.assertEqual((self.step(a, 'stills')['state'], self.step(b, 'stills')['state']), ('approved', 'outdated'), 'approved keeps the old one, the other follows')
+        self.assertEqual({u['id']: u['old'] for u in self.view(m)['member']['used']}, {a: True, b: False})
+        self.assertEqual(self.do('cast_update', member=m, videos=[a, b])['updated'], 1)
+        self.assertEqual(self.step(a, 'stills')['state'], 'outdated')
+        self.do('cast_keep', project=a, member=m)
+        self.assertEqual(self.step(a, 'stills')['state'], 'approved')
+        self.do('approve', project=a, step='stills', key=s['key'], on=False)
+        self.assertEqual(self.step(a, 'stills')['state'], 'outdated', 'nothing approved any more: follows the newest')
+        self.do('delete', 400, project=m)
+        self.make(m, 'stills')

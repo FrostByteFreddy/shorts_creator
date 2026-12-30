@@ -35,7 +35,7 @@ _TABLE = [
 ]
 SCHEMA = [dict(key=k, label=l, group=g, type=t, default=d, scope=x.pop('scope', 'video'), **x) for k, l, g, t, d, x in _TABLE]
 BY_KEY = {s['key']: s for s in SCHEMA}
-KIND = {'car': dict(preview_look='solid', draft_samples=12, final_samples=0, grain=5, final_format='png'), 'explainer': {}, 'cast': dict(width=1080, height=1080, stills_percent=60, preview_percent=40)}
+KIND = {'car': dict(preview_look='solid', draft_samples=12, final_samples=0, grain=5, final_format='png'), 'explainer': {}, 'film': dict(width=1920, height=1080), 'cast': dict(width=1080, height=1080, stills_percent=60, preview_percent=40)}
 PRESETS = [
     dict(name='Shorts, Reels, TikTok', width=1080, height=1920), dict(name='Vertical 1440p', width=1440, height=2560),
     dict(name='Vertical 4K', width=2160, height=3840), dict(name='Vertical 720p', width=720, height=1280),
@@ -120,10 +120,10 @@ def save_defaults(values):
         write_text(ROOT / 'config.env', '\n'.join(lines) + '\n')
 
 
-def merged(kind, own, engine=None):
+def merged(kind, own, engine=None, film=None):
     """-> values, and where each one comes from."""
     values, source = {s['key']: s['default'] for s in SCHEMA}, {s['key']: 'built-in' for s in SCHEMA}
-    for name, layer in (('kind', KIND.get(kind, {})), ('yours', user_defaults()), ('video', check(own or {})), ('run', {'engine': engine} if engine else {})):
+    for name, layer in (('kind', KIND.get(kind, {})), ('yours', user_defaults()), ('film', check(film or {})), ('video', check(own or {})), ('run', {'engine': engine} if engine else {})):
         for k, v in layer.items():
             if v is not None:
                 values[k], source[k] = v, name

@@ -1,0 +1,39 @@
+{
+ "title": "Tonight",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "key_words": [
+  "sleep",
+  "thalamus",
+  "prion",
+  "protein",
+  "letter",
+  "insomnia",
+  "waves",
+  "test",
+  "silvano",
+  "sonia"
+ ],
+ "lines": [
+  [
+   "Tonight you will probably lie down, close your eyes, and at some point you will simply be gone.",
+   0.5
+  ],
+  [
+   "You do not do anything for that. Something in your brain does it for you.",
+   0.6
+  ],
+  [
+   "Now imagine that this something breaks. Not for one night. For good.",
+   0.8
+  ],
+  [
+   "There is an Italian family who know exactly how that feels. It has followed them for more than two hundred years.",
+   0.6
+  ],
+  [
+   "This is the story of fatal familial insomnia, one of the rarest diseases in the world, and of the people who refused to let it stay a secret.",
+   1.4
+  ]
+ ]
+}

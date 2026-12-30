@@ -1,0 +1,71 @@
+{
+ "title": "The wrong shape",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "key_words": [
+  "sleep",
+  "thalamus",
+  "prion",
+  "protein",
+  "letter",
+  "insomnia",
+  "waves",
+  "test",
+  "silvano",
+  "sonia"
+ ],
+ "lines": [
+  [
+   "But what destroys the thalamus? There was no virus. No bacteria. No poison.",
+   0.6
+  ],
+  [
+   "The answer sounds impossible. It is a protein. One that the body makes by itself.",
+   0.7
+  ],
+  [
+   "A protein is a long chain that folds into a shape. And the shape decides what it does.",
+   0.5
+  ],
+  [
+   "All of us have this one. It is called the prion protein, and most of the time, it is harmless.",
+   0.6
+  ],
+  [
+   "But it can also fold in a second way. A wrong way.",
+   0.5
+  ],
+  [
+   "And when a wrong one touches a healthy one, the healthy one can flip as well.",
+   0.5
+  ],
+  [
+   "Now there are two. Then four. Then eight.",
+   0.5
+  ],
+  [
+   "Like dominoes, except that every piece that falls pushes several others.",
+   0.7
+  ],
+  [
+   "They clump together, and the nerve cells around them die.",
+   0.6
+  ],
+  [
+   "Mad cow disease works by the same principle. So does Creutzfeldt-Jakob disease.",
+   0.6
+  ],
+  [
+   "In this family, the reason is written in their genes. It is one single letter.",
+   0.5
+  ],
+  [
+   "One wrong letter, out of about three billion.",
+   0.8
+  ],
+  [
+   "They carry it from the day they are born. For decades, nothing happens. And then, in the middle of life, it starts.",
+   1.4
+  ]
+ ]
+}

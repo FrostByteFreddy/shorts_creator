@@ -9,6 +9,7 @@ from . import settings as st
 from .core import (CAST, ID_RE, ROOT, STATE, VIDEOS, FileLock, StudioError, big_file_sign, data_hash, file_hash, is_locked,
                    link_or_copy, now, read_json, tool_version, write_json, sync)
 
+PART = '--'                                                              # FILM--s01 is a scene inside videos/FILM/scenes/s01
 SOURCE_EXT = {'.py', '.json', '.md', '.txt', '.sh'}
 NOT_SOURCE = {'work', 'build', 'out', 'audio', 'refs', '__pycache__'}
 RENDER_CODE = ['pipeline/frames.py', 'kit/cycles_gpu.py']
@@ -45,11 +46,18 @@ TEXT = {  # step -> label, what it is for
     'script': ('Script', 'What is said, and the sources for it'), 'voice': ('Voice', 'Speech and word timing'),
     'preview': ('Motion', 'Rough moving version: judge cuts and cameras'), 'stills': ('Look', 'One real picture per shot: judge light, colour, details'),
     'mix': ('Sound', 'Voice, music and effects together'), 'draft': ('Draft', 'The whole video, small and quick'),
-    'test': ('Test frames', 'A few frames in final quality: the real render time'), 'final': ('Final', 'Full quality')}
+    'test': ('Test frames', 'A few frames in final quality: the real render time'), 'final': ('Final', 'Full quality'),
+    'board': ('Storyboard', 'The whole film with the real voice, one simple picture per idea')}
 WHAT = {'character': 'Character', 'object': 'Object', 'room': 'Room'}         # kinds of cast members
 USES = re.compile(r'''\buse\(\s*['"]([A-Za-z0-9][A-Za-z0-9_-]*)['"]''')
-ORDER = {'cast': ['stills', 'preview'], 'car': ['preview', 'stills', 'draft', 'test', 'final'], 'explainer': ['script', 'voice', 'stills', 'mix', 'preview', 'draft', 'test', 'final']}
-NO_GPU = {'script', 'voice', 'mix'}
+ORDER = {'film': ['script', 'board'], 'cast': ['stills', 'preview'], 'car': ['preview', 'stills', 'draft', 'test', 'final'], 'explainer': ['script', 'voice', 'stills', 'mix', 'preview', 'draft', 'test', 'final']}
+NO_GPU = {'script', 'voice', 'mix', 'board'}
+
+
+def home(id):
+    """The folder an id stands for."""
+    film, _, part = id.partition(PART)
+    return VIDEOS / film / 'scenes' / part if part else CAST / id if (CAST / id).is_dir() else VIDEOS / id
 
 
 class Stage:
@@ -63,6 +71,18 @@ def all_ids():
     if not VIDEOS.is_dir():
         return []
     return sorted(p.name for p in VIDEOS.iterdir() if p.is_dir() and ID_RE.fullmatch(p.name) and ((p / 'reel.json').is_file() or (p / 'script.json').is_file()))
+
+
+def every_id():
+    """All videos and the scenes of all films."""
+    out = []
+    for v in all_ids():
+        out.append(v)
+        try:
+            out += [f'{v}{PART}{s}' for s in (read_json(VIDEOS / v / 'reel.json') or {}).get('scenes') or []]
+        except StudioError:
+            pass
+    return out
 
 
 def cast_ids():
@@ -84,7 +104,7 @@ class Project:
     def __init__(self, id, engine=None):
         if not isinstance(id, str) or not ID_RE.fullmatch(id):
             raise StudioError('a video name may only contain letters, numbers, - and _')
-        self.id, self.dir = id, CAST / id if (CAST / id).is_dir() else VIDEOS / id
+        self.id, self.dir, self.film = id, home(id), id.partition(PART)[0] if PART in id else None
         self.data = read_json(self.dir / 'reel.json') or {}
         self.script = read_json(self.dir / 'script.json') or {}
         if not self.data and not self.script:
@@ -95,9 +115,10 @@ class Project:
         if self.kind not in ORDER:
             raise StudioError(f'{id}: unknown kind {self.kind!r} in reel.json')
         self.title = self.data.get('title') or self.script.get('title') or id
-        self.set, self.set_from = st.merged(self.kind, self.data.get('settings'), engine)
+        above = (read_json(VIDEOS / self.film / 'reel.json') or {}) if self.film else {}
+        self.set, self.set_from = st.merged(self.kind, self.data.get('settings'), engine, {**({'width': 1920, 'height': 1080}), **(above.get('settings') or {})} if self.film else None)
         self.meta = self.dir / '.studio'
-        self.voice_on = self.kind == 'explainer' and self.data.get('voice', True) is not False
+        self.voice_on = self.kind in ('explainer', 'film') and (above if self.film else self.data).get('voice', True) is not False
         self._stages = self._cast = None
         self.hold = {}                                                     # cast versions a running job works with
 
@@ -227,7 +248,7 @@ class Project:
             raise StudioError(f'missing: {self._name(path)}')
         used = [] if self.kind == 'cast' else cast_in(text)
         if '/kit' in text or 'from bl import' in text:
-            out.update({f'kit/{p.name}': file_hash(p) for p in sorted((ROOT / 'kit').glob('*.py')) if used or self.kind == 'cast' or p.name != 'cast.py'})
+            out.update({f'kit/{p.name}': file_hash(p) for p in sorted((ROOT / 'kit').glob('*.py')) if p.name != 'draw.py' and (used or self.kind == 'cast' or p.name != 'cast.py')})
         for i in used:
             out[f'Cast: {Project(i).title}' if i in cast_ids() else f'Cast: {i}'] = cast_sign(self.cast_dir(i))
         env = self.env()
@@ -247,7 +268,7 @@ class Project:
     # ---- stages
     def stages(self):
         if self._stages is None:
-            self._stages = {s.id: s for s in {'car': self._car, 'explainer': self._explainer, 'cast': self._member}[self.kind]()}
+            self._stages = {s.id: s for s in {'film': self._film, 'car': self._car, 'explainer': self._explainer, 'cast': self._member}[self.kind]()}
         return self._stages
 
     def _blender(self, script, on=None, *args):
@@ -298,6 +319,53 @@ class Project:
                 raise StudioError(f'{self.id}: "{k}" in reel.json must name a "chain" entry that saves a .blend')
         t = next(s for s in out if s.id == self.data['timing_from'])
         return out + [self._info(t.id, t.scene, 'work')]
+
+    # ---- a film: scenes that are small videos of their own
+    def scenes(self):
+        return [Project(f'{self.id}{PART}{s}') for s in self.data.get('scenes') or []]
+
+    def _film(self):
+        code = lambda *f: {x: file_hash(ROOT / x) for x in f}
+        ids = self.data.get('scenes') or []
+        own = {'Order of the scenes': ', '.join(ids)}
+        for s in self.scenes():
+            own.update({f'{s.title}: {k}': v for k, v in s.stage_inputs('voice').items()})
+        v = str(self.dir)
+        said = Stage('voice', 'Join the voices', [], {**own, **code('pipeline/narration.py')}, ['audio/voice.wav', 'audio/timing.json'], ['python3', 'pipeline/narration.py', v, *ids])
+        pics = {'Pictures': file_hash(self.dir / 'board.py') if (self.dir / 'board.py').is_file() else 'text only', **code('pipeline/board.py', 'kit/draw.py')}
+        return [said, Stage('board', 'Draw the pictures', ['voice'], pics, ['build/board.json'], ['python3', 'pipeline/board.py', v])]
+
+    def text_hash(self):
+        """All text of a film: who edits it must have seen the same."""
+        return data_hash([self.data.get('scenes'), self.script, [[s.title, s.script.get('lines')] for s in self.scenes()]])
+
+    def save_text(self, parts, more):
+        """The whole text of a film from the page. A part without an id is a new scene. Scenes that are gone move to the trash."""
+        ids = self.data.get('scenes') or []
+        if len({q.get('id') for q in parts if q.get('id')}) != sum(bool(q.get('id')) for q in parts) or any(q.get('id') and q['id'] not in ids for q in parts):
+            raise StudioError('These scenes do not belong to this film.')
+        with self.lock():
+            self.snapshot()
+            for i in set(ids) - {q.get('id') for q in parts}:
+                d = STATE / 'trash' / f'{self.id}{PART}{i}_{time.strftime("%Y%m%d-%H%M%S")}'
+                d.parent.mkdir(parents=True, exist_ok=True)
+                os.replace(self.dir / 'scenes' / i, d)
+            script, order = {**self.script, **more}, []
+            for q in parts:
+                i = q.get('id')
+                if not i:
+                    n = 1 + max([int(m.group(1)) for x in [*ids, *order, *(d.name for d in (self.dir / 'scenes').glob('*'))] if (m := re.fullmatch(r's(\d+)', x))] or [0])
+                    i = f's{n:02d}'
+                    (self.dir / 'scenes' / i).mkdir(parents=True)
+                    (self.dir / 'scenes' / i / 'scene.py').write_text((ROOT / 'app/starter_scene.py').read_text(encoding='utf-8').replace('/../../kit', '/../../../../kit'), encoding='utf-8')
+                order.append(i)
+                d = self.dir / 'scenes' / i
+                write_json(d / 'reel.json', {**(read_json(d / 'reel.json') or {'kind': 'explainer'}), 'title': q['title']})
+                write_json(d / 'script.json', {**(read_json(d / 'script.json') or {}), 'title': q['title'], **{k: script[k] for k in ('voice', 'speed', 'key_words') if k in script}, 'lines': q['lines']})
+            write_json(self.dir / 'script.json', {k: v for k, v in script.items() if k != 'lines'})
+            data = read_json(self.dir / 'reel.json')
+            data['scenes'] = order
+            write_json(self.dir / 'reel.json', data)
 
     def _member(self):
         """A character, object or room shows itself: pipeline/cast_scene.py puts it on a stage and lets it do every move."""
@@ -364,6 +432,8 @@ class Project:
         return [s for s in ORDER[self.kind] if self.enabled(s)]
 
     def enabled(self, step):
+        if self.film and step in ('script', 'voice'):                      # text and voice belong to the film
+            return False
         if step == 'voice':
             return self.voice_on
         return step not in (self.data.get('skip') or [])
@@ -372,6 +442,8 @@ class Project:
         """Building stages a step needs."""
         car, S = self.kind == 'car', self.stages()
         audio = [] if car else ['sound', 'captions']
+        if self.kind == 'film':
+            return ['board'] if step == 'board' else []
         ids = {'script': [], 'voice': ['voice', 'captions'], 'mix': ['sound'],
                'preview': [self.data.get('preview_from') if car else 'scene', 'info', *audio],
                'stills': [self.data.get('final_from') if car else 'scene', 'info'],
@@ -414,7 +486,8 @@ class Project:
 
     def inputs(self, step):
         if step == 'script':
-            return {n: file_hash(self.dir / n) for n in ('script.json', 'facts.md') if (self.dir / n).exists()}
+            text = {n: file_hash(self.dir / n) for n in ('script.json', 'facts.md') if (self.dir / n).exists()}
+            return {**text, 'Scenes': self.text_hash()} if self.kind == 'film' else text
         out = {}
         for i in self.step_stages(step):
             out.update(self.stage_inputs(i))
@@ -506,7 +579,7 @@ class Project:
             dirs[:] = sorted(d for d in dirs if d not in NOT_SOURCE and not d.startswith('.') and not os.path.islink(os.path.join(base, d)))
             for f in sorted(files):
                 p = os.path.join(base, f)
-                if os.path.splitext(f)[1] in SOURCE_EXT and not f.startswith('.') and not os.path.islink(p) and os.path.relpath(p, self.dir) != 'feedback.json':
+                if os.path.splitext(f)[1] in SOURCE_EXT and not f.startswith('.') and not os.path.islink(p) and f != 'feedback.json':
                     out.append(os.path.relpath(p, self.dir))
         return out
 
@@ -568,6 +641,8 @@ class Project:
         with self.lock():
             if is_locked(self.meta / 'building.lock'):
                 raise StudioError('This video is being built right now. Wait for it or stop it, then go back.')
+            if self.kind == 'film' and any(is_locked(s.meta / 'building.lock') for s in self.scenes()):
+                raise StudioError('A scene of this film is being built right now. Wait for it or stop it, then go back.')
             v = read_json(d / 'version.json')
             for f, h in v['files'].items():                           # look before anything is touched
                 if file_hash(d / 'files' / f) != h:
@@ -653,7 +728,7 @@ def cast_in(text):
 def used_in(id):
     """Videos with this cast member, and which version each one uses."""
     out = []
-    for v in all_ids():
+    for v in every_id():
         try:
             p = Project(v)
             if id in p.cast_used():
@@ -687,6 +762,8 @@ def create(id, kind, title='', source=None, voice=True, what='character'):
     """New video folder: a copy of another one, or from the built-in example. kind cast: a new cast member in cast/."""
     if not isinstance(id, str) or not ID_RE.fullmatch(id):
         raise StudioError('Use only letters, numbers, - and _ for the folder name (no spaces).')
+    if PART in id or source and PART in source:
+        raise StudioError('Use a folder name without -- in it.' if PART in id else 'A scene of a film cannot be copied into a video of its own yet.')
     if source:
         kind = Project(source).kind
     home = CAST if kind == 'cast' else VIDEOS
@@ -718,6 +795,10 @@ def create(id, kind, title='', source=None, voice=True, what='character'):
                 write_json(tmp / 'script.json', dict(title=title or id, voice='am_michael', speed=1.05, music='music/industrial_cinematic.mp3', key_words=[], lines=[['Write the first sentence here.', .4]]))
                 (tmp / 'facts.md').write_text('# Sources\n\n', encoding='utf-8')
                 shutil.copy2(ROOT / 'app/starter_scene.py', tmp / 'scene.py')
+            elif kind == 'film':
+                write_json(tmp / 'script.json', dict(title=title or id, voice='am_michael', speed=1.05, key_words=[]))
+                (tmp / 'facts.md').write_text('# Sources\n\n', encoding='utf-8')
+                data = {'kind': 'film', 'scenes': []}
             elif kind == 'cast':
                 if what not in WHAT:
                     raise StudioError(f'Choose {", ".join(WHAT)}.')
@@ -727,17 +808,41 @@ def create(id, kind, title='', source=None, voice=True, what='character'):
                 shutil.copytree(src, tmp, ignore=shutil.ignore_patterns('__pycache__', '.*', 'build', 'audio', 'out', 'feedback.json'))
                 data = read_json(tmp / 'reel.json')
             else:
-                raise StudioError('Choose car, reel, explainer or cast.')
+                raise StudioError('Choose car, reel, explainer, film or cast.')
             data['title'] = title or id
-            if not voice and data['kind'] == 'explainer':
+            if not voice and data['kind'] in ('explainer', 'film'):
                 data['voice'] = False
             if source and (tmp / 'script.json').exists():
                 write_json(tmp / 'script.json', {**read_json(tmp / 'script.json'), 'title': title or id})
             write_json(tmp / 'reel.json', data)
             os.replace(tmp, dst)
+            if kind == 'film' and not source:
+                Project(id).save_text([dict(title='Beginning', lines=[['Write the first sentence here.', .4]])], {})
         except BaseException:
             shutil.rmtree(tmp, ignore_errors=True)
             raise
+    return Project(id)
+
+
+def to_film(id):
+    """An explainer becomes a film with one scene. Where the next scenes begin is set in the text afterwards."""
+    from . import jobs
+    p = Project(id)
+    if p.kind != 'explainer' or p.film:
+        raise StudioError('Only a video with a text can become a film.')
+    if jobs.active(id):
+        raise StudioError('This video is being rendered or waits for it. Stop that first.')
+    with p.lock():
+        p.snapshot('Before it became a film')
+        d = p.dir / 'scenes/s01'
+        d.mkdir(parents=True, exist_ok=True)
+        s = read_json(p.dir / 'script.json') or {}
+        write_json(d / 'script.json', {k: v for k, v in s.items() if k != 'music'})
+        write_json(d / 'reel.json', {'kind': 'explainer', 'title': 'Beginning'})
+        (d / 'scene.py').write_text((p.dir / 'scene.py').read_text(encoding='utf-8').replace("D + '/../../kit'", "D + '/../../../../kit'"), encoding='utf-8')
+        (p.dir / 'scene.py').unlink()                                      # is in the version saved above
+        write_json(p.dir / 'script.json', {k: v for k, v in s.items() if k != 'lines'})
+        write_json(p.dir / 'reel.json', {**p.data, 'kind': 'film', 'title': p.title, 'scenes': ['s01']})
     return Project(id)
 
 
@@ -748,7 +853,9 @@ def delete(id):
     if p.kind == 'cast' and used_in(id):
         raise StudioError(f'{p.title} is used in {", ".join(u["title"] for u in used_in(id))}. Take it out there first.')
     with FileLock(STATE / 'start.lock'):                                   # no job can start in between
-        if jobs.active(id):
+        if p.film:
+            raise StudioError('Take a scene out in the text of the film: remove its heading or all its lines.')
+        if any(j['project'] == id or j['project'].startswith(id + PART) for j in jobs.active()):
             raise StudioError('This video is being rendered or waits for it. Stop that first.')
         d, n = STATE / 'trash' / f'{id}_{time.strftime("%Y%m%d-%H%M%S")}', 2
         while d.exists():

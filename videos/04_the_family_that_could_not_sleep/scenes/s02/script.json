@@ -1,0 +1,59 @@
+{
+ "title": "Venice, 1765",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "key_words": [
+  "sleep",
+  "thalamus",
+  "prion",
+  "protein",
+  "letter",
+  "insomnia",
+  "waves",
+  "test",
+  "silvano",
+  "sonia"
+ ],
+ "lines": [
+  [
+   "Venice, November seventeen sixty-five. A respected doctor dies.",
+   0.5
+  ],
+  [
+   "The church records blame his heart. But they also mention something strange.",
+   0.4
+  ],
+  [
+   "For his last two months, he could not move at all.",
+   0.6
+  ],
+  [
+   "Nobody can prove it today, but he may be the first known victim.",
+   0.7
+  ],
+  [
+   "A few years later, a boy named Giuseppe is born, perhaps his nephew. He grows up, he has children, and in his fifties he falls ill and dies.",
+   0.6
+  ],
+  [
+   "From him, the illness passes to his children. And to their children.",
+   0.6
+  ],
+  [
+   "Every time, the doctors find another name for it. Dementia. A lack of vitamins. An inflammation of the brain.",
+   0.6
+  ],
+  [
+   "The neighbours notice something else. In this family, people die strangely, and they die before they are sixty.",
+   0.6
+  ],
+  [
+   "Some relatives never marry. Some move to other countries, where nobody knows their name.",
+   0.5
+  ],
+  [
+   "The others agree on one rule. We do not talk about it.",
+   1.4
+  ]
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "title": "Would you want to know?",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "key_words": [
+  "sleep",
+  "thalamus",
+  "prion",
+  "protein",
+  "letter",
+  "insomnia",
+  "waves",
+  "test",
+  "silvano",
+  "sonia"
+ ],
+ "lines": [
+  [
+   "In nineteen ninety-three, there is a test. One blood sample can show who carries the letter.",
+   0.6
+  ],
+  [
+   "Fifty members of the family travel to Bologna and give their blood.",
+   0.6
+  ],
+  [
+   "And then the clinic makes an unusual decision. It does not tell them the result.",
+   0.6
+  ],
+  [
+   "There was nothing anyone could do. And many of them did not want to know.",
+   0.8
+  ],
+  [
+   "Would you want to know?",
+   1.6
+  ]
+ ]
+}

@@ -243,6 +243,8 @@ class Worker:
         if m:
             self.shots.append(float(m[1]))
         with self.lock:
+            if line.startswith('WARNING storyboard: '):
+                self.state['warnings'].append(line[20:420])
             if line.startswith(('LOST', 'EXPORT LOST')) and line not in self.state['warnings']:
                 self.state['warnings'].append(line[:400])
             elif line.startswith('CHECK') and not re.match(r'CHECK (\d+|frame \d+) ', line):
@@ -384,7 +386,8 @@ class Worker:
         self.state.update(version=version, result=key, engine=p.frame_spec(step)['engine'] if step not in NO_GPU else None)
         stages = p.with_deps(p.step_stages(step))
         keys = {s.id: p.stage_key(s.id) for s in stages}
-        phases = [(s.id, s.label, f'{p.id}/stage/{s.id}') for s in stages]
+        scenes = p.scenes() if p.kind == 'film' else []
+        phases = [(f'say-{c.id}', f'Voice: {c.title}', f'{c.id}/stage/voice') for c in scenes] + [(s.id, s.label, f'{p.id}/stage/{s.id}') for s in stages]
         self.rate_key = f'{p.id}/frame/{step if step != "test" else "final"}/{p.frame_spec(step)["engine"]}/{p.set["width"]}x{p.set["height"]}@{p.frame_spec(step)["percent"]}/{p.frame_spec(step)["samples"] or p.frame_spec(step)["fast"]}' if step not in NO_GPU else None
         if step not in NO_GPU:
             if self.can_compare(p, step):
@@ -398,6 +401,8 @@ class Worker:
         p.prepare_work()
         env = {**p.env(), 'REEL_VOICE': '1' if p.voice_on else '0', 'UNREAL_ROOT': p.set['unreal_root']}
         fresh = self.job['fresh']
+        for c in scenes:
+            self.say(p, c, fresh)
         for s in stages:
             if not fresh and p.built(s) or not fresh and p.from_cache(s, keys[s.id]):
                 self.end(s.id, 'kept')
@@ -420,6 +425,8 @@ class Worker:
                 self.take(p, tmp, r, 'audio/voice.wav', 'voice.wav')
                 self.take(p, tmp, r, 'audio/subs.ass', 'captions.ass')
                 r['timing'] = read_json(p.dir / 'audio/timing.json')
+            elif step == 'board':
+                r.update(self.board(p, tmp, r))
             elif step == 'mix':
                 self.take(p, tmp, r, 'audio/mix.wav', 'mix.wav')
             else:
@@ -437,6 +444,32 @@ class Worker:
             shutil.rmtree(tmp, ignore_errors=True)
         with p.lock():
             p.prune_cache()
+
+    def say(self, p, c, fresh):
+        """The voice of one scene of a film. Only spoken again when its own text changed."""
+        s, id = c.stages()['voice'], f'say-{c.id}'
+        key = c.stage_key('voice')
+        with FileLock(c.meta / 'building.lock'):
+            if not fresh and (c.built(s) or c.from_cache(s, key)):
+                return self.end(id, 'kept')
+            self.begin(id)
+            c.prepare_work()
+            self.build_stage(c, s, c.env())
+            if Project(c.id).stage_key('voice') != key:
+                raise Failed(f'The text of "{c.title}" was changed while it was being spoken. Start again to use the new one.')
+            c.mark_built(s, key)
+            self.end(id)
+
+    def board(self, p, tmp, r):
+        """The storyboard is not a video: the page shows the pictures while it plays the voice."""
+        t, cards, fps = read_json(p.dir / 'audio/timing.json'), read_json(p.dir / 'build/board.json'), p.set['fps']
+        self.take(p, tmp, r, 'audio/voice.wav', 'voice.wav')
+        for c in cards:
+            self.take(p, tmp, r, f'build/board/{c["file"]}', c['file'])
+        at = lambda s: round(s * fps) + 1
+        names = {c.id.split('--')[1]: c.title for c in p.scenes()}
+        return dict(timing=t, fps=fps, total=round(t['total'] * fps), size=[p.set['width'], p.set['height']], scenes=[dict(id=s['id'], title=names[s['id']], first=at(s['start']), last=at(s['end']) - 1) for s in t['scenes']],
+                    shots=[dict(name=f'{names[c["scene"]]}: {c["what"]}', first=at(c['start']), last=at(c['end']) - 1, file=c['file'], scene=c['scene'], what=c['what']) for c in cards])
 
     def take(self, p, tmp, r, src, name):
         if (p.dir / src).exists():

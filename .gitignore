@@ -32,3 +32,8 @@ cast/*/out/
 cast/*/audio/
 cast/*/.studio/
 cast/*/feedback.json
+videos/*/scenes/*/build/
+videos/*/scenes/*/out/
+videos/*/scenes/*/audio/
+videos/*/scenes/*/.studio/
+videos/*/scenes/*/feedback.json

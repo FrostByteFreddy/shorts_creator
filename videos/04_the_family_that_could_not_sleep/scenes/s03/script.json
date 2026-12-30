@@ -1,0 +1,51 @@
+{
+ "title": "Father and daughter",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "key_words": [
+  "sleep",
+  "thalamus",
+  "prion",
+  "protein",
+  "letter",
+  "insomnia",
+  "waves",
+  "test",
+  "silvano",
+  "sonia"
+ ],
+ "lines": [
+  [
+   "Nineteen forty-four. A man named Pietro lies in a hospital in Venice. Bombs are falling on the city.",
+   0.5
+  ],
+  [
+   "He is exhausted, but he does not really sleep. His legs jerk. His hands rub together, as if he were busy with something.",
+   0.6
+  ],
+  [
+   "He dies before he turns fifty. The doctors write down: inflammation of the brain.",
+   0.6
+  ],
+  [
+   "Almost thirty years later, his daughter Assunta steps off a bus and feels a shock run through her whole body.",
+   0.5
+  ],
+  [
+   "Within weeks she is sweating, she holds her head stiffly, and she cannot rest any more.",
+   0.5
+  ],
+  [
+   "One doctor says it is her inner ear. Another one insists that she must be an alcoholic. She does not drink.",
+   0.6
+  ],
+  [
+   "One afternoon she lies down in the room where her father died. Her legs kick. Her hands rub the sheets together.",
+   0.5
+  ],
+  [
+   "Her older sister looks at her and says: that is exactly what Papa did.",
+   1
+  ]
+ ]
+}

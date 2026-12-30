@@ -1,0 +1,51 @@
+{
+ "title": "The niece investigates",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "key_words": [
+  "sleep",
+  "thalamus",
+  "prion",
+  "protein",
+  "letter",
+  "insomnia",
+  "waves",
+  "test",
+  "silvano",
+  "sonia"
+ ],
+ "lines": [
+  [
+   "And somebody in that room is listening. Her niece, Lisi. She is a nurse.",
+   0.6
+  ],
+  [
+   "Lisi has seen her grandfather's old hospital file. The fluid from his spine was perfectly clear.",
+   0.5
+  ],
+  [
+   "With an inflammation of the brain, it is almost always cloudy. So the diagnosis was wrong.",
+   0.6
+  ],
+  [
+   "Lisi and her husband Ignazio, a young doctor, start to investigate.",
+   0.5
+  ],
+  [
+   "Ignazio plays the organ. He visits churches all over the area and asks to see the instrument.",
+   0.4
+  ],
+  [
+   "Then he slips into the archive with a camera, and searches the old books for the family name.",
+   0.6
+  ],
+  [
+   "Death by death, they build a family tree. And the pattern is terrible.",
+   0.6
+  ],
+  [
+   "If one of your parents has it, your own chance is one in two. A coin toss.",
+   1.4
+  ]
+ ]
+}

@@ -7,11 +7,11 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from . import feedback, jobs
 from . import settings as st
 from .core import ROOT, STATE, FileLock, StudioError, disk_use, file_hash, now, read_json, sync, tool_version, write_json, write_text
-from .project import ORDER, TEXT, Project, all_ids, cast_ids, check_values, control_values, create, delete, differences, used_in
+from .project import ORDER, TEXT, Project, all_ids, cast_ids, check_values, control_values, create, delete, differences, to_film, used_in
 
 WEB = Path(__file__).parent / 'web'
 AUDIO = {'.wav', '.mp3', '.flac', '.m4a', '.ogg', '.aac'}
-MEDIA = {'.jpg', '.png', '.mp4', '.wav'} | AUDIO
+MEDIA = {'.jpg', '.png', '.svg', '.mp4', '.wav'} | AUDIO
 
 
 def load_key():
@@ -134,6 +134,12 @@ def project_view(id):
         out['member'] = dict(what=p.data['what'], about=p.data.get('about') or '', controls=p.data.get('controls') or [], values=control_values(p.data), own=sorted(p.data.get('values') or {}), used=used_in(id))
     else:
         out['cast'] = [p.cast_state(i) for i in p.cast_used()]
+    if p.kind == 'film':
+        kids = p.scenes()
+        out['scenes'] = [card(c.id) for c in kids]
+        out['script'] = dict(data={**p.script, 'parts': [dict(id=c.id.split('--')[1], title=c.title, lines=c.script.get('lines') or []) for c in kids]}, hash=p.text_hash(), facts=(p.dir / 'facts.md').read_text(encoding='utf-8', errors='replace') if (p.dir / 'facts.md').exists() else '')
+    if p.film:
+        out['film'] = dict(id=p.film, title=Project(p.film).title)
     if p.kind == 'explainer':
         out['script'] = dict(data=p.script, hash=file_hash(p.dir / 'script.json'), facts=(p.dir / 'facts.md').read_text(encoding='utf-8', errors='replace') if (p.dir / 'facts.md').exists() else '')
     return out
@@ -145,10 +151,10 @@ def card(id):
         p = Project(id)
         rs, best = [(s, p.result(p.result_key(s)), bool(p.results(s))) for s in p.step_ids()], None
         for r in sorted(p.results(), key=lambda r: (ORDER[p.kind].index(r['step']) if r['step'] in ORDER[p.kind] else 0, r['made'])):
-            pic = 'poster.jpg' if r['step'] in ('preview', 'draft', 'final') else next((f for f in r['files'] if f.endswith(('.jpg', '.png'))), None)
+            pic = 'poster.jpg' if r['step'] in ('preview', 'draft', 'final') else next((f for f in r['files'] if f.endswith(('.jpg', '.png', '.svg'))), None)
             if pic:
                 best = f'{r["key"]}/{pic}'
-        return dict(id=id, title=p.title, kind=p.kind, what=p.data.get('what'), dots=['approved' if r and r.get('approved') else 'ready' if r else 'outdated' if any_ else 'todo' for _, r, any_ in rs], poster=best, notes=sum(i['status'] == 'answered' for i in feedback.notes(p)), missing=sum(not m['ok'] for m in p.missing()))
+        return dict(id=id, title=p.title, kind=p.kind, what=p.data.get('what'), scenes=[dict(id=c.id, title=c.title) for c in p.scenes()] if p.kind == 'film' else [], dots=['approved' if r and r.get('approved') else 'ready' if r else 'outdated' if any_ else 'todo' for _, r, any_ in rs], poster=best, notes=sum(i['status'] == 'answered' for i in feedback.notes(p)), missing=sum(not m['ok'] for m in p.missing()))
     except StudioError as e:
         return dict(id=id, title=id, kind='broken', error=str(e), dots=[], notes=0, missing=0)
 
@@ -337,11 +343,32 @@ class Actions:
         p, s = Project(b['project']), b['data']
         if not isinstance(s, dict) or not lines_ok(s.get('lines')):
             raise StudioError('Every line needs text and a pause (0 to 600 seconds).')
+        if p.film:
+            raise StudioError('The text of a scene is changed in the film it belongs to.')
         with p.lock():
             if file_hash(p.dir / 'script.json') != b['hash']:
                 raise Conflict('The text was changed by someone else (probably Claude) while you were writing.')
             write_json(p.dir / 'script.json', {**read_json(p.dir / 'script.json'), **{k: s[k] for k in ('lines', 'voice', 'speed', 'key_words', 'title') if k in s}})
         return dict(hash=file_hash(p.dir / 'script.json'))
+
+    def film_text(self, b):
+        """The whole text of a film: parts with a title and lines."""
+        p, s = Project(b['project']), b['data']
+        parts = s.get('parts') if isinstance(s, dict) else None
+        if p.kind != 'film':
+            raise StudioError('This is not a film.')
+        if not isinstance(parts, list) or not parts or len(parts) > 60 or not all(isinstance(q, dict) and isinstance(q.get('title'), str) and 0 < len(q['title'].strip()) <= 80 and lines_ok(q.get('lines')) for q in parts):
+            raise StudioError('Every scene needs a title and at least one line, and every line needs text and a pause.')
+        with FileLock(STATE / 'start.lock'):                               # no job can start in between
+            if any(j['project'] == p.id or j['project'].startswith(p.id + '--') for j in jobs.active()):
+                raise StudioError('This film is being made right now. Wait for it or stop it, then save the text. It stays in the page until then.')
+            if p.text_hash() != b['hash']:
+                raise Conflict('The text was changed by someone else (probably Claude) while you were writing.')
+            p.save_text([dict(id=q.get('id') or None, title=q['title'].strip(), lines=q['lines']) for q in parts], {k: s[k] for k in ('voice', 'speed', 'key_words') if k in s})
+        return dict(hash=Project(p.id).text_hash())
+
+    def to_film(self, b):
+        to_film(b['project'])
 
     def create(self, b):
         return dict(id=create(b['id'], b.get('kind'), str(b.get('title') or '').strip()[:200], b.get('source') or None, bool(b.get('voice', True)), str(b.get('what') or 'character')).id)

@@ -1,0 +1,51 @@
+{
+ "title": "Sonia",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "key_words": [
+  "sleep",
+  "thalamus",
+  "prion",
+  "protein",
+  "letter",
+  "insomnia",
+  "waves",
+  "test",
+  "silvano",
+  "sonia"
+ ],
+ "lines": [
+  [
+   "In twenty eleven, on the other side of the Atlantic, a young woman says yes.",
+   0.5
+  ],
+  [
+   "Her name is Sonia Vallabh. She has just finished law school. A year earlier, her mother died of a disease that no one could explain at first.",
+   0.6
+  ],
+  [
+   "Sonia takes the test. She has the letter.",
+   1
+  ],
+  [
+   "She and her husband Eric are not scientists. She is a lawyer. He plans cities.",
+   0.5
+  ],
+  [
+   "So they start again from zero. Evening classes. Jobs in a laboratory. And in twenty nineteen, both of them are doctors of biology.",
+   0.6
+  ],
+  [
+   "Today they lead their own research, on the disease that is waiting for her.",
+   0.7
+  ],
+  [
+   "Their idea is surprisingly simple. If the wrong protein needs healthy protein to grow, then take the healthy protein away.",
+   0.6
+  ],
+  [
+   "No dominoes, no chain reaction.",
+   0.7
+  ]
+ ]
+}

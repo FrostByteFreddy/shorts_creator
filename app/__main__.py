@@ -10,7 +10,7 @@
 ./studio reply VIDEO NOTE "what you changed"
 ./studio save VIDEO ["name"]  save the current files as a version
 ./studio versions VIDEO       |   ./studio restore VIDEO N
-./studio new VIDEO car|reel|explainer [--title T] [--from OTHER] [--no-voice]      car = the RS6, reel = small starter with cubes
+./studio new VIDEO car|reel|explainer|film [--title T] [--from OTHER] [--no-voice]      car = the RS6, reel = small starter with cubes
 ./studio delete VIDEO         moves it to .studio/trash"""
 import argparse, os, subprocess, sys, time
 from . import feedback, jobs
@@ -92,6 +92,9 @@ def note_picture(p, i, r):
         at = (i['frame'] - ((r.get('shots') or [{}])[0].get('first') or 1) + .5) / (r.get('fps') or p.set['fps'])
         ok = pic.exists() or subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{at:.3f}', '-i', str(f), '-frames:v', '1', '-update', '1', str(pic)], stdin=subprocess.DEVNULL, env=jobs.tool_env()).returncode == 0
         return pic if ok and pic.exists() else f
+    card = next((s['file'] for s in r.get('shots') or [] if s.get('file') and s['first'] <= i['frame'] <= s['last']), None)
+    if card:
+        return d / card
     pic = d / f'{i["frame"]:04d}{f.suffix}'
     return pic if pic.exists() else f
 
@@ -102,7 +105,7 @@ def show_notes(p, status=('open', 'working')):
         print('no open notes')
     for i in items:
         where = f'frame {i["frame"]}' if i.get('frame') is not None else ''
-        if where and i['step'] in ('voice', 'mix'):
+        if where and i['step'] in ('voice', 'mix', 'board'):
             where = f'{(i["frame"] - 1) / p.set["fps"]:.1f} s into the sound'
         if i.get('shot'):
             where += f' (shot {i["shot"]})'
