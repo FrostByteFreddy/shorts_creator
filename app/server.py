@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from . import feedback, jobs
 from . import settings as st
 from .core import ROOT, STATE, FileLock, StudioError, disk_use, file_hash, now, read_json, sync, tool_version, write_json, write_text
-from .project import ORDER, TEXT, Project, all_ids, create, delete, differences
+from .project import ORDER, TEXT, Project, all_ids, cast_ids, check_values, control_values, create, delete, differences, used_in
 
 WEB = Path(__file__).parent / 'web'
 AUDIO = {'.wav', '.mp3', '.flac', '.m4a', '.ogg', '.aac'}
@@ -130,6 +130,10 @@ def project_view(id):
     info = read_json(p.work / 'build/scene.json')
     out = dict(id=id, title=p.title, kind=p.kind, voice=p.voice_on, music=p.music(), plate=p.data.get('plate'), settings=p.set, settings_from=p.set_from, own_settings=p.data.get('settings') or {}, needs=p.missing(),
                steps=[step_view(p, s, js) for s in p.step_ids()], skipped=[s for s in ORDER[p.kind] if s not in p.step_ids()], versions=versions, head=head, unsaved=not cur or cur['hash'] != h, jobs=js[:12], notes=feedback.notes(p), listening=feedback.listening(p), info=info)
+    if p.kind == 'cast':
+        out['member'] = dict(what=p.data['what'], about=p.data.get('about') or '', controls=p.data.get('controls') or [], values=control_values(p.data), own=sorted(p.data.get('values') or {}), used=used_in(id))
+    else:
+        out['cast'] = [p.cast_state(i) for i in p.cast_used()]
     if p.kind == 'explainer':
         out['script'] = dict(data=p.script, hash=file_hash(p.dir / 'script.json'), facts=(p.dir / 'facts.md').read_text(encoding='utf-8', errors='replace') if (p.dir / 'facts.md').exists() else '')
     return out
@@ -144,13 +148,13 @@ def card(id):
             pic = 'poster.jpg' if r['step'] in ('preview', 'draft', 'final') else next((f for f in r['files'] if f.endswith(('.jpg', '.png'))), None)
             if pic:
                 best = f'{r["key"]}/{pic}'
-        return dict(id=id, title=p.title, kind=p.kind, dots=['approved' if r and r.get('approved') else 'ready' if r else 'outdated' if any_ else 'todo' for _, r, any_ in rs], poster=best, notes=sum(i['status'] == 'answered' for i in feedback.notes(p)), missing=sum(not m['ok'] for m in p.missing()))
+        return dict(id=id, title=p.title, kind=p.kind, what=p.data.get('what'), dots=['approved' if r and r.get('approved') else 'ready' if r else 'outdated' if any_ else 'todo' for _, r, any_ in rs], poster=best, notes=sum(i['status'] == 'answered' for i in feedback.notes(p)), missing=sum(not m['ok'] for m in p.missing()))
     except StudioError as e:
         return dict(id=id, title=id, kind='broken', error=str(e), dots=[], notes=0, missing=0)
 
 
 def snapshot(project, monitor):
-    out = dict(projects=[card(i) for i in all_ids()], jobs=[job_view(j) for j in jobs.active()], system=monitor.get(), defaults=st.merged(None, None)[0], defaults_own=st.user_defaults(), now=now())
+    out = dict(projects=[card(i) for i in all_ids()], cast=[card(i) for i in cast_ids()], jobs=[job_view(j) for j in jobs.active()], system=monitor.get(), defaults=st.merged(None, None)[0], defaults_own=st.user_defaults(), now=now())
     if project:
         try:
             out['project'] = project_view(project)
@@ -299,6 +303,36 @@ class Actions:
             with p.lock():
                 write_json(p.dir / 'script.json', {**read_json(p.dir / 'script.json'), 'music': b['song']})
 
+    def controls(self, b):
+        """Colours and sliders of a cast member."""
+        p = Project(b['project'])
+        if p.kind != 'cast':
+            raise StudioError('Only characters, objects and rooms have controls.')
+        values = check_values(p, b['values'])
+
+        def go(d):
+            v = {**(d.get('values') or {}), **values}
+            d['values'] = {k: x for k, x in v.items() if x is not None}
+        save_reel(p, go)
+
+    def cast_update(self, b):
+        """Scenes let go of the version they were approved with and use the newest again."""
+        n = 0
+        for v in b['videos']:
+            p = Project(v)
+            if p.cast_state(b['member'])['n']:
+                p.cast_pin(b['member'], None)
+                n += 1
+        return dict(updated=n)
+
+    def cast_keep(self, b):
+        """Back to the version from before the update."""
+        p = Project(b['project'])
+        was = p.cast_state(b['member'])['was']
+        if not was:
+            raise StudioError('There is no version to go back to.')
+        p.cast_pin(b['member'], was)
+
     def script(self, b):
         p, s = Project(b['project']), b['data']
         if not isinstance(s, dict) or not lines_ok(s.get('lines')):
@@ -310,7 +344,7 @@ class Actions:
         return dict(hash=file_hash(p.dir / 'script.json'))
 
     def create(self, b):
-        return dict(id=create(b['id'], b.get('kind'), str(b.get('title') or '').strip()[:200], b.get('source') or None, bool(b.get('voice', True))).id)
+        return dict(id=create(b['id'], b.get('kind'), str(b.get('title') or '').strip()[:200], b.get('source') or None, bool(b.get('voice', True)), str(b.get('what') or 'character')).id)
 
     def delete(self, b):
         return dict(where=str(delete(b['project']).relative_to(ROOT)))

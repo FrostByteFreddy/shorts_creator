@@ -4,6 +4,7 @@ from pathlib import Path
 
 ROOT = Path(os.environ.get('STUDIO_ROOT') or Path(__file__).resolve().parent.parent)
 VIDEOS = ROOT / 'videos'
+CAST = ROOT / 'cast'                                                      # characters, objects and rooms that several videos share
 STATE = ROOT / '.studio'
 ID_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$')
 

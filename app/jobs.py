@@ -379,6 +379,7 @@ class Worker:
     def build(self, p, step, building):
         with p.lock():
             version = p.snapshot()
+        cast = p.cast_hold()
         inputs, key = p.inputs(step), p.result_key(step)
         self.state.update(version=version, result=key, engine=p.frame_spec(step)['engine'] if step not in NO_GPU else None)
         stages = p.with_deps(p.step_stages(step))
@@ -404,6 +405,7 @@ class Worker:
             self.begin(s.id)
             self.build_stage(p, s, env)
             q = Project(p.id, self.job['engine'])
+            q.hold = p.hold                                                # a change to a character only counts for the next job
             if q.stage_key(s.id) != keys[s.id]:
                 raise Failed(f'The files of "{s.label}" were changed while it was being built. Start again to use the new ones.')
             p.mark_built(s, keys[s.id])
@@ -412,7 +414,7 @@ class Worker:
         tmp = result.with_name(f'.new_{key}')
         shutil.rmtree(tmp, ignore_errors=True)
         tmp.mkdir(parents=True)
-        r = dict(key=key, step=step, version=version, job=self.id, inputs=inputs, stages=keys, files=[], checks=[], warnings=[])
+        r = dict(key=key, step=step, version=version, job=self.id, inputs=inputs, stages=keys, cast={i: n for i, n in cast.items() if any(k.startswith("Cast: ") for k in inputs)}, files=[], checks=[], warnings=[])
         try:
             if step == 'voice':
                 self.take(p, tmp, r, 'audio/voice.wav', 'voice.wav')

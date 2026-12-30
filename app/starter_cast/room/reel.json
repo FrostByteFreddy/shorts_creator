@@ -1,0 +1,29 @@
+{
+ "kind": "cast",
+ "what": "room",
+ "title": "",
+ "about": "",
+ "controls": [
+  {
+   "id": "wall",
+   "label": "Walls",
+   "type": "color",
+   "default": [
+    0.3,
+    0.34,
+    0.4
+   ]
+  },
+  {
+   "id": "floor",
+   "label": "Floor",
+   "type": "color",
+   "default": [
+    0.1,
+    0.09,
+    0.08
+   ]
+  }
+ ],
+ "values": {}
+}

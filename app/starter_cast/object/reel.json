@@ -1,0 +1,29 @@
+{
+ "kind": "cast",
+ "what": "object",
+ "title": "",
+ "about": "",
+ "controls": [
+  {
+   "id": "color",
+   "label": "Colour",
+   "type": "color",
+   "default": [
+    0.75,
+    0.3,
+    0.05
+   ]
+  },
+  {
+   "id": "size",
+   "label": "Size",
+   "type": "number",
+   "default": 50,
+   "min": 5,
+   "max": 300,
+   "step": 5,
+   "unit": "cm"
+  }
+ ],
+ "values": {}
+}

@@ -27,3 +27,8 @@ unreal/src/
 videos/*/.studio/
 videos/*/work/
 videos/*/feedback.json
+cast/*/build/
+cast/*/out/
+cast/*/audio/
+cast/*/.studio/
+cast/*/feedback.json

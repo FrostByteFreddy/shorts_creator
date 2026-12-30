@@ -3,10 +3,10 @@
 A result belongs to the exact inputs it was made from (scripts, settings, songs, Blender version). Its key is the
 hash of those inputs. So "outdated" is never guessed from file times, and going back to an old version makes the
 old results current again without rendering anything."""
-import os, re, shutil, time
+import json, os, re, shutil, time
 from pathlib import Path
 from . import settings as st
-from .core import (ID_RE, ROOT, STATE, VIDEOS, FileLock, StudioError, big_file_sign, data_hash, file_hash, is_locked,
+from .core import (CAST, ID_RE, ROOT, STATE, VIDEOS, FileLock, StudioError, big_file_sign, data_hash, file_hash, is_locked,
                    link_or_copy, now, read_json, tool_version, write_json, sync)
 
 SOURCE_EXT = {'.py', '.json', '.md', '.txt', '.sh'}
@@ -46,7 +46,9 @@ TEXT = {  # step -> label, what it is for
     'preview': ('Motion', 'Rough moving version: judge cuts and cameras'), 'stills': ('Look', 'One real picture per shot: judge light, colour, details'),
     'mix': ('Sound', 'Voice, music and effects together'), 'draft': ('Draft', 'The whole video, small and quick'),
     'test': ('Test frames', 'A few frames in final quality: the real render time'), 'final': ('Final', 'Full quality')}
-ORDER = {'car': ['preview', 'stills', 'draft', 'test', 'final'], 'explainer': ['script', 'voice', 'stills', 'mix', 'preview', 'draft', 'test', 'final']}
+WHAT = {'character': 'Character', 'object': 'Object', 'room': 'Room'}         # kinds of cast members
+USES = re.compile(r'''\buse\(\s*['"]([A-Za-z0-9][A-Za-z0-9_-]*)['"]''')
+ORDER = {'cast': ['stills', 'preview'], 'car': ['preview', 'stills', 'draft', 'test', 'final'], 'explainer': ['script', 'voice', 'stills', 'mix', 'preview', 'draft', 'test', 'final']}
 NO_GPU = {'script', 'voice', 'mix'}
 
 
@@ -63,11 +65,26 @@ def all_ids():
     return sorted(p.name for p in VIDEOS.iterdir() if p.is_dir() and ID_RE.fullmatch(p.name) and ((p / 'reel.json').is_file() or (p / 'script.json').is_file()))
 
 
+def cast_ids():
+    return sorted(p.name for p in CAST.iterdir() if p.is_dir() and ID_RE.fullmatch(p.name) and (p / 'reel.json').is_file()) if CAST.is_dir() else []
+
+
+def control_values(data):
+    """What the sliders and colours of a cast member stand on, with the defaults for the rest."""
+    own = data.get('values') or {}
+    return {c['id']: own.get(c['id'], c['default']) for c in data.get('controls') or []}
+
+
+def cast_sign(folder):
+    """What a cast member looks like: its code and the values of its controls. Title and comments do not count."""
+    return data_hash([file_hash(folder / 'build.py'), control_values(read_json(folder / 'reel.json') or {})])
+
+
 class Project:
     def __init__(self, id, engine=None):
         if not isinstance(id, str) or not ID_RE.fullmatch(id):
             raise StudioError('a video name may only contain letters, numbers, - and _')
-        self.id, self.dir = id, VIDEOS / id
+        self.id, self.dir = id, CAST / id if (CAST / id).is_dir() else VIDEOS / id
         self.data = read_json(self.dir / 'reel.json') or {}
         self.script = read_json(self.dir / 'script.json') or {}
         if not self.data and not self.script:
@@ -81,7 +98,8 @@ class Project:
         self.set, self.set_from = st.merged(self.kind, self.data.get('settings'), engine)
         self.meta = self.dir / '.studio'
         self.voice_on = self.kind == 'explainer' and self.data.get('voice', True) is not False
-        self._stages = None
+        self._stages = self._cast = None
+        self.hold = {}                                                     # cast versions a running job works with
 
     # ---- places
     @property
@@ -125,7 +143,72 @@ class Project:
             e['REEL_SONG'] = str(self.path(m['file']))
             if m.get('bpm'):
                 e['REEL_BPM'] = f'{float(m["bpm"]):g}'
+        ids = [self.id] if self.kind == 'cast' else self.cast_used()
+        if ids:
+            e['REEL_CAST'] = json.dumps({i: str(self.dir if i == self.id else self.cast_dir(i)) for i in ids})
         return e
+
+    # ---- characters, objects and rooms from cast/
+    def cast_used(self):
+        """Ids of the cast members the scripts of this video ask for with use('...')."""
+        if self._cast is None:
+            files = [] if self.kind == 'cast' else [self.dir / 'scene.py'] if self.kind == 'explainer' else sorted((self.dir / 'scripts').glob('*.py'))
+            self._cast = sorted({i for f in files if f.is_file() for i in cast_in(f.read_text(encoding='utf-8', errors='replace'))})
+        return self._cast
+
+    def pins(self):
+        """Versions this video keeps because something was approved with them: {id: {'n': 3}}. 'was' = the one before the last update."""
+        return read_json(self.meta / 'cast.json') or {}
+
+    def cast_version(self, id):
+        """The kept version, or None = always the newest."""
+        return self.hold.get(id) or (self.pins().get(id) or {}).get('n')
+
+    def cast_dir(self, id):
+        if id not in cast_ids():
+            raise StudioError(f'{self.id} uses "{id}", but there is no cast/{id}')
+        n = self.cast_version(id)
+        return Project(id).version_dir(n) / 'files' if n else CAST / id
+
+    def cast_state(self, id):
+        """Which version this video uses, and whether the newest one looks different."""
+        m, pin = Project(id), self.pins().get(id) or {}
+        old = bool(pin.get('n')) and cast_sign(self.cast_dir(id)) != cast_sign(m.dir)
+        return dict(id=id, title=m.title, what=m.data.get('what'), n=pin.get('n'), newest=m.head(), old=old, was=pin.get('was'))
+
+    def cast_pin(self, id, n):
+        """n = keep this version, None = follow the newest one again."""
+        if id not in self.cast_used():
+            raise StudioError(f'{self.title} does not use {id}')
+        if n is not None:
+            Project(id).version_dir(n)
+        with self.lock():
+            pins = self.pins()
+            was = (pins.get(id) or {}).get('n')
+            pins[id] = {k: v for k, v in dict(n=n, was=None if n else was).items() if v}
+            write_json(self.meta / 'cast.json', pins)
+
+    def _pin_approved(self, r):
+        """Call with the lock held, after an approval was given or taken back."""
+        pins = self.pins()
+        if r.get('approved'):
+            pins.update({i: {'n': n} for i, n in (r.get('cast') or {}).items()})
+        else:
+            left = [x for x in self.results() if x.get('approved') and x['key'] == self.result_key(x['step'])]
+            for i in r.get('cast') or {}:
+                if not any(i in (x.get('cast') or {}) for x in left):
+                    pins.pop(i, None)
+        write_json(self.meta / 'cast.json', pins)
+
+    def cast_hold(self):
+        """Save the cast members this video uses as versions, so a job builds from copies nobody changes meanwhile."""
+        for i in self.cast_used():
+            if not self.cast_version(i):
+                m = Project(i)
+                with m.lock():
+                    self.hold[i] = m.snapshot()
+        self._stages = None
+        return {i: self.cast_version(i) for i in self.cast_used()}
 
     def music(self):
         m = self.data.get('music')
@@ -142,13 +225,16 @@ class Project:
             text = Path(name).read_text(encoding='utf-8')
         except OSError:
             raise StudioError(f'missing: {self._name(path)}')
+        used = [] if self.kind == 'cast' else cast_in(text)
         if '/kit' in text or 'from bl import' in text:
-            out.update({f'kit/{p.name}': file_hash(p) for p in sorted((ROOT / 'kit').glob('*.py'))})
+            out.update({f'kit/{p.name}': file_hash(p) for p in sorted((ROOT / 'kit').glob('*.py')) if used or self.kind == 'cast' or p.name != 'cast.py'})
+        for i in used:
+            out[f'Cast: {Project(i).title}' if i in cast_ids() else f'Cast: {i}'] = cast_sign(self.cast_dir(i))
         env = self.env()
         for k in sorted(set(re.findall(r'REEL_[A-Z]+', text + ''.join(p.read_text(encoding='utf-8') for p in (ROOT / 'kit').glob('*.py') if f'kit/{p.name}' in out)))):
             if k == 'REEL_SONG' and k in env:
                 out[_env_name(k)] = f'{self.music()["file"]} {big_file_sign(env[k])}'
-            elif k in env:
+            elif k in env and k != 'REEL_CAST':                            # only says where the files are
                 out[_env_name(k)] = env[k]
         return out
 
@@ -161,7 +247,7 @@ class Project:
     # ---- stages
     def stages(self):
         if self._stages is None:
-            self._stages = {s.id: s for s in (self._car() if self.kind == 'car' else self._explainer())}
+            self._stages = {s.id: s for s in {'car': self._car, 'explainer': self._explainer, 'cast': self._member}[self.kind]()}
         return self._stages
 
     def _blender(self, script, on=None, *args):
@@ -212,6 +298,18 @@ class Project:
                 raise StudioError(f'{self.id}: "{k}" in reel.json must name a "chain" entry that saves a .blend')
         t = next(s for s in out if s.id == self.data['timing_from'])
         return out + [self._info(t.id, t.scene, 'work')]
+
+    def _member(self):
+        """A character, object or room shows itself: pipeline/cast_scene.py puts it on a stage and lets it do every move."""
+        if self.data.get('what') not in WHAT:
+            raise StudioError(f'{self.id}: "what" in reel.json must be {", ".join(WHAT)}')
+        own = {**self._script_inputs(ROOT / 'pipeline/cast_scene.py'), **self._script_inputs(self.dir / 'build.py'), 'Kind': self.data['what'], 'Blender': tool_version('blender') or '-'}
+        for c in self.data.get('controls') or []:
+            own[c['label']] = json.dumps(control_values(self.data)[c['id']])
+        scene = Stage('scene', 'Scene', [], own, ['build/scene.blend'], self._blender('pipeline/cast_scene.py', None, str(self.dir), self.data['what']), gpu=True, scene='build/scene.blend')
+        info = self._info('scene', str(self.dir / 'build/scene.blend'), None)
+        info.cmd[-1] = str(self.dir / 'build/scene.json')
+        return [scene, info]
 
     def _explainer(self):
         v, S, py, out = str(self.dir), self.script, str(ROOT / 'tools/voice/bin/python'), []
@@ -381,6 +479,8 @@ class Project:
                 raise StudioError('This result no longer exists.')
             r['approved'] = now() if on else None
             write_json(self.result_dir(key) / 'result.json', r)
+            if r.get('cast') and (not on or key == self.result_key(step)):
+                self._pin_approved(r)
 
     def gate(self, step):
         """Reason why a step may not start yet, or None."""
@@ -483,6 +583,12 @@ class Project:
                 if f not in v['files']:
                     (self.dir / f).unlink()                            # is in the version saved above
             self._head(v['n'])
+            pins = self.pins()                                             # what was approved with this version used these cast versions
+            for r in self.results():
+                if r.get('approved') and r.get('version') == v['n']:
+                    pins.update({i: {'n': k} for i, k in (r.get('cast') or {}).items()})
+            if pins:
+                write_json(self.meta / 'cast.json', pins)
             return saved
 
     def name_version(self, n, note):
@@ -540,15 +646,56 @@ def differences(old, new):
     return out
 
 
-def create(id, kind, title='', source=None, voice=True):
-    """New video folder: a copy of another one, or from the built-in example."""
+def cast_in(text):
+    return sorted(set(USES.findall(text))) if re.search(r'\bcast\b', text) else []
+
+
+def used_in(id):
+    """Videos with this cast member, and which version each one uses."""
+    out = []
+    for v in all_ids():
+        try:
+            p = Project(v)
+            if id in p.cast_used():
+                s = p.cast_state(id)
+                out.append(dict(id=v, title=p.title, n=s['n'], old=s['old'], was=s['was']))
+        except StudioError:
+            pass                                                           # the video itself shows what is wrong with it
+    return out
+
+
+def check_values(p, values):
+    """Values of the controls from the page. None = back to the default."""
+    by, out = {c['id']: c for c in p.data.get('controls') or []}, {}
+    number = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool) and x == x
+    for k, v in values.items():
+        c = by.get(k)
+        if not c:
+            raise StudioError(f'{p.title} has no control called {k}')
+        if v is not None:
+            if c['type'] == 'color' and not (isinstance(v, list) and len(v) == 3 and all(number(x) and 0 <= x <= 1 for x in v)):
+                raise StudioError(f'{c["label"]} must be a colour')
+            if c['type'] == 'number' and not (number(v) and c['min'] <= v <= c['max']):
+                raise StudioError(f'{c["label"]} must be between {c["min"]} and {c["max"]}')
+            if c['type'] == 'choice' and v not in c['choices']:
+                raise StudioError(f'{c["label"]} must be one of {", ".join(c["choices"])}')
+        out[k] = v
+    return out
+
+
+def create(id, kind, title='', source=None, voice=True, what='character'):
+    """New video folder: a copy of another one, or from the built-in example. kind cast: a new cast member in cast/."""
     if not isinstance(id, str) or not ID_RE.fullmatch(id):
         raise StudioError('Use only letters, numbers, - and _ for the folder name (no spaces).')
-    dst = VIDEOS / id
+    if source:
+        kind = Project(source).kind
+    home = CAST if kind == 'cast' else VIDEOS
+    dst = home / id
     with FileLock(STATE / 'create.lock'):
-        if dst.exists():
-            raise StudioError(f'videos/{id} already exists')
-        tmp = VIDEOS / f'.new_{id}'
+        for d in (VIDEOS / id, CAST / id):                                 # the page and all commands know them by this name only
+            if d.exists():
+                raise StudioError(f'{d.relative_to(ROOT)} already exists')
+        tmp = home / f'.new_{id}'
         shutil.rmtree(tmp, ignore_errors=True)
         try:
             if source:
@@ -571,8 +718,16 @@ def create(id, kind, title='', source=None, voice=True):
                 write_json(tmp / 'script.json', dict(title=title or id, voice='am_michael', speed=1.05, music='music/industrial_cinematic.mp3', key_words=[], lines=[['Write the first sentence here.', .4]]))
                 (tmp / 'facts.md').write_text('# Sources\n\n', encoding='utf-8')
                 shutil.copy2(ROOT / 'app/starter_scene.py', tmp / 'scene.py')
+            elif kind == 'cast':
+                if what not in WHAT:
+                    raise StudioError(f'Choose {", ".join(WHAT)}.')
+                src = CAST / 'stickman' if what == 'character' else ROOT / 'app/starter_cast' / what
+                if not src.is_dir():
+                    raise StudioError('New characters start from the stickman, but cast/stickman is gone.')
+                shutil.copytree(src, tmp, ignore=shutil.ignore_patterns('__pycache__', '.*', 'build', 'audio', 'out', 'feedback.json'))
+                data = read_json(tmp / 'reel.json')
             else:
-                raise StudioError('Choose car, reel or explainer.')
+                raise StudioError('Choose car, reel, explainer or cast.')
             data['title'] = title or id
             if not voice and data['kind'] == 'explainer':
                 data['voice'] = False
@@ -590,6 +745,8 @@ def delete(id):
     """Move a video to .studio/trash, so a wrong click costs nothing. Returns where it is."""
     from . import jobs
     p = Project(id)
+    if p.kind == 'cast' and used_in(id):
+        raise StudioError(f'{p.title} is used in {", ".join(u["title"] for u in used_in(id))}. Take it out there first.')
     with FileLock(STATE / 'start.lock'):                                   # no job can start in between
         if jobs.active(id):
             raise StudioError('This video is being rendered or waits for it. Stop that first.')

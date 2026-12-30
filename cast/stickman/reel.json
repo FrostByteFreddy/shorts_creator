@@ -1,0 +1,59 @@
+{
+ "kind": "cast",
+ "what": "character",
+ "title": "Stickman",
+ "about": "Round head, two eyes, thin arms and legs. Every part can glow.",
+ "controls": [
+  {
+   "id": "body",
+   "label": "Colour",
+   "type": "color",
+   "default": [
+    0.62,
+    0.66,
+    0.74
+   ]
+  },
+  {
+   "id": "eyes",
+   "label": "Eyes",
+   "type": "color",
+   "default": [
+    0.004,
+    0.004,
+    0.006
+   ]
+  },
+  {
+   "id": "height",
+   "label": "Height",
+   "type": "number",
+   "default": 176,
+   "min": 140,
+   "max": 200,
+   "step": 1,
+   "unit": "cm"
+  },
+  {
+   "id": "build",
+   "label": "Build",
+   "type": "number",
+   "default": 100,
+   "min": 60,
+   "max": 180,
+   "step": 5,
+   "unit": "%"
+  },
+  {
+   "id": "head",
+   "label": "Head size",
+   "type": "number",
+   "default": 100,
+   "min": 70,
+   "max": 130,
+   "step": 5,
+   "unit": "%"
+  }
+ ],
+ "values": {}
+}

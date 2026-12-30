@@ -1,0 +1,60 @@
+{
+ "kind": "cast",
+ "what": "room",
+ "title": "Bedroom",
+ "about": "Bed at the back wall, window with the moon on the left, light switch on the right.",
+ "controls": [
+  {
+   "id": "time",
+   "label": "Time of day",
+   "type": "choice",
+   "default": "night",
+   "choices": [
+    "night",
+    "dawn",
+    "day"
+   ]
+  },
+  {
+   "id": "wall",
+   "label": "Walls",
+   "type": "color",
+   "default": [
+    0.13,
+    0.17,
+    0.27
+   ]
+  },
+  {
+   "id": "sheet",
+   "label": "Bedding",
+   "type": "color",
+   "default": [
+    0.42,
+    0.47,
+    0.6
+   ]
+  },
+  {
+   "id": "pillow",
+   "label": "Pillow",
+   "type": "color",
+   "default": [
+    0.7,
+    0.74,
+    0.82
+   ]
+  },
+  {
+   "id": "wood",
+   "label": "Wood",
+   "type": "color",
+   "default": [
+    0.16,
+    0.085,
+    0.05
+   ]
+  }
+ ],
+ "values": {}
+}
