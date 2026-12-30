@@ -485,6 +485,9 @@ class Worker:
         """All pictures of one scene of a film. Sound and captions belong to the film, so changing them never costs a frame."""
         self.part, self.shots, self.rate_key = c.id, [], self.rate_name(c, step)
         spec, out, env = c.frame_spec(step), c.frame_dir(step), {**c.env(), 'REEL_VOICE': '1' if c.voice_on else '0', 'UNREAL_ROOT': c.set['unreal_root']}
+        want = next(x['frames'] for x in read_json(p.dir / 'audio/timing.json')['scenes'] if c.id.endswith('--' + x['id']))
+        if self.state.get('frames'):
+            self.state['frames'] = {**self.state['frames'], 'done': 0, 'total': want, 'before': 0}       # the counter of the scene before is over
         with FileLock(c.meta / 'building.lock'):
             c.prepare_work()
             for s in c.with_deps(['scene', 'info']):
@@ -499,7 +502,6 @@ class Worker:
                     raise Failed(f'The files of "{c.title}" were changed while it was being built. Start again to use the new ones.')
                 c.mark_built(s, key)
             info = read_json(c.dir / 'build/scene.json')
-            want = next(x['frames'] for x in read_json(p.dir / 'audio/timing.json')['scenes'] if c.id.endswith('--' + x['id']))
             if (info['first'], info['last'], info['fps']) != (1, want, p.set['fps']):
                 raise Failed(f'"{c.title}" has frames {info["first"]} to {info["last"]} at {info["fps"]:g} per second, but the film needs exactly {want} at {p.set["fps"]}. The length comes from the voice, do not set it in the scene.')
             scene = c.stage_file(c.scene_stage(step), c.scene_stage(step).outputs[0])

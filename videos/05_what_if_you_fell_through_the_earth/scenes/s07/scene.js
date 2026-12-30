@@ -1,0 +1,28 @@
+/* The way out: upwards and slower, South Pole with penguins, grab the edge, forever */
+import { use, light, look, ss, hump, mix, V3, group, mat, ball, box, text, counter, show, size, turn, at, rnd, lamp } from 'kit'
+import { garden, shaft, HOLE } from 'film/parts.js'
+import { earth, line, stars, snowfall, penguin, swing, SPACE, YEL } from 'film/earth.js'
+import { wall, streaks, drift, flap } from 'film/tunnel.js'
+const MAN = await use('stickman')
+export default ({ T, lines }) => {
+  const [l0, l1, l2, l3] = lines.map(l => l.start - .15), L = light({ from: [-6, -8, 11], reach: 8, sky: '#e4efff', ground: '#8296a8', fill: 1.35, power: 2.3 }), me = new MAN.Man('me', { color: '#f4f6fa' })
+  const fall = group('fall'), W = wall(fall, { from: 45 }), S = streaks(fall), high = lamp('high', '#cfe8ff', 9, fall, [0, 0, 6]), speed = counter('speed', 3.2, .42, '#ffffff', fall, [2.1, .5, .72], { front: true, align: 'left' }); lamp('near', '#fff0dc', 6, fall, [-1, -1.2, .8])
+  const south = group('south'); garden({ grass: '#eef5fb', green: false, home: null, p: south }); shaft(40, ['#bfe0f2', '#a9d3ee', '#cfe8f6', '#97c6e4', '#b6daf0'], south); const white = mat('snow', '#ffffff', { rough: 1 }), ice = mat('ice', '#bfe2f5', { rough: .3 }); for (let i = 0; i < 12; i++) ball('drift', 1, white, south, [(rnd(i) - .5) * 44, 11 + rnd(i + 20) * 24, -.3], [3 + 4 * rnd(i + 50), 2, .6 + 1.4 * rnd(i + 70)]).castShadow = false; for (let i = 0; i < 7; i++) { const b = box('block', [1 + rnd(i), 1, .9 + 1.6 * rnd(i + 5)], ice, south, [-10 + i * 3.4, 10 + 3 * rnd(i + 8), .5], .12); turn(b, 0, 6 * rnd(i) - 3, 60 * rnd(i + 3)) }
+  const snowing = snowfall(south, 240, 18, 8), birds = [[-2.7, 1.5, 62, 1.15], [-3.6, .6, 78, 1], [2.7, 1.7, -58, 1.1], [3.6, .9, -74, .95], [1.7, 2.8, -28, .75]].map(([x, y, a, k]) => { const g = penguin(south, [x, y, 0], a, k); g.home = [x, y, a]; return g }), clock = counter('clock', 3, .75, '#1d3a5a', south, [-3.1, 1.5, 3.2], { weight: 800 }), UP = l1 + 2.3
+  const space = group('space'); stars(space); const E = earth(3, space), way = line('way', [0, -.05, 3.05], [0, -.05, -3.05], .07, '#3a1c12', space), dot = ball('dot', .17, mat('dot', '#ffffff', { flat: true }), space), tail = Array.from({ length: 9 }, (_, i) => ball('tail', .15 - i * .012, mat('tail' + i, YEL, { flat: true, alpha: .5 - i * .05 }), space, null, null, 16)), P = 2.5
+  return {
+    shots: [[0, [-.6, -2.1, -.9], [.6, -2.1, -.6], [.35, .3, .7], [.3, .3, .5], 20, 'up'], [l1, [.4, -9.4, 1.7], [.2, -7.7, 1.9], [0, 0, 1.35], [0, 0, 1.6], 32, 'penguins'], [l2, [2.1, -2.3, 2], [1.75, -2, 1.75], [-.6, .15, .32], [-.65, .15, .2], 25, 'edge'], [l3, [-1.4, -12.4, 3], [1.2, -14, 3.4], [0, 0, 0], [0, 0, 0], 33, 'forever']],
+    sound: [['wind', 0, l1 - .4, .14], ['wind', l1, l3, .1], ['psh', UP + .1, .25], ['hit', l2 + .72, .25, 140], ['psh', l2 + 1.95, .2], ...[0, 1, 2, 3].map(i => ['clink', l3 + P / 2 * (i + .5), .1])],
+    draw(t, { shot }) {
+      show(fall, shot === 0); show(south, shot === 1 || shot === 2); show(space, shot === 3); show(me.root, shot < 3); look.background = ['#10151f', '#a9cde8', '#a9cde8', SPACE][shot]; look.bloom = [.25, .08, .08, .25][shot]; L.sun.intensity = shot === 0 ? .8 : 2.2; show(clock, shot === 1 && t > l1 + .6)
+      if (shot === 0) { const k = t / l1, z = -(34 * t - 2.6 * t * t); W.run(z); k < .5 ? W.tint('#ff9a30', '#9a5638', k * 2, .4 * (1 - k * 2)) : W.tint('#9a5638', '#a9d3ee', k * 2 - 1); S.draw(z * 1.4, mix(2.6, .4, k), .55 * (1 - k)); me.pose([-.5, 0, .35], [180 + 6 * Math.sin(t * 1.3), 7 * Math.sin(t), 180 + 14 * Math.sin(t * .7)], drift(t, 2)); me.look(0, 0, MAN.blink(t)); speed.write(`${(Math.round(mix(355, 60, k ** 1.3)) * 100).toLocaleString('en')} km/h`) }
+      if (shot === 1 || shot === 2) {
+        snowing.draw(t); clock.write(`${Math.round(mix(30, 38, ss(t, l1 + .6, l1 + 2)))} min`); const out = ss(t, UP + .1, UP + .5)
+        birds.forEach((g, i) => { const [x, y, a] = g.home, w = hump(t, UP + .15 + i * .08, UP + 1.1 + i * .08, .15), hop = .16 * Math.abs(Math.sin(t * 9 + i)) * w; at(g, x, y, hop); turn(g, 0, 5 * Math.sin(t * 2.2 + i * 2) * (1 - w), a); turn(g.head, shot === 1 ? -30 * out : 24, 0, 8 * Math.sin(t * 1.4 + i)); g.wings.forEach((o, j) => turn(o, 0, (j ? -1 : 1) * (8 + 60 * w * Math.abs(Math.sin(t * 16))), 0)) })
+        if (shot === 1) { const q = t - UP, k = Math.min(1, Math.max(0, q / 1.75)), z = mix(-3.2, 1.95, 1 - (1 - k) ** 2.2) + .03 * Math.sin(Math.max(0, q - 1.7) * 2), r = 180 * (1 - ss(q, .35, 1.7)); me.pose([0, 0, z], [r, 0, 0], q < 1.6 ? flap(t, 9) : { ...drift(t, 1.5), neck: [4, 0, 40 * ss(q, 2.1, 2.5) - 80 * ss(q, 3, 3.5)] }); me.look(0, 0, q > 1.6 ? MAN.blink(t) * 1.15 : 1.1) }
+        else { const q = t - l2, GR = .72, SL = 1.9, x = -HOLE + .2, hold = -MAN.H * .855 - .46, z = q < GR ? mix(1.25, hold, (q / GR) ** 1.8) : q < SL ? hold - .05 * Math.exp(-(q - GR) * 6) * Math.cos((q - GR) * 18) - .1 * ss(q, 1.2, SL) : hold - .1 - 6 * (q - SL) ** 2 - .4 * (q - SL), s = q > GR && q < SL ? Math.sin(t * 9) : 0, up = ss(q, .3, GR); me.pose([mix(-.2, x, ss(q, 0, GR)), .1, z], [0, 0, 90 + 180], { torso: [2, 0, 0], neck: [-18, 0, 0], armL: [-60 - 106 * up, 8, 0], armR: [-60 - 106 * up, -8 - 40 * ss(q, 1.35, 1.6) * Math.abs(Math.sin(t * 14)), 0], elbL: -10, elbR: -10, legL: [-12 + 22 * s, 6, 0], legR: [-12 - 22 * s, -6, 0], kneL: 24, kneR: 30 }); me.look(16, 0, 1.2) }
+      }
+      if (shot === 3) { const q = t - l3; turn(E.ball, 0, 0, 20 + 8 * q); E.slice([0, -1, 0], 1); at(dot, 0, -.25, -3.05 * swing(q, P)); tail.forEach((o, i) => at(o, 0, -.2, -3.05 * swing(q - .035 * (i + 1), P))) }
+    },
+  }
+}

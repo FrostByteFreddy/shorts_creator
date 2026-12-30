@@ -75,13 +75,15 @@ def eta(j):
     """Seconds left, only from times measured on this PC. None = not known."""
     left, sure = 0, True
     fr = j.get('frames')
+    drawn = [x['ended'] - x['started'] for x in j.get('phases', []) if x['id'].startswith('frames-') and x['status'] == 'done' and x.get('started') and x.get('ended')]
     for ph in j.get('phases', []):
         if ph['status'] in ('done', 'kept'):
             continue
         if ph['id'].startswith('frames-') and ph['status'] != 'running':   # a scene of a film that is still to come: as long as last time
-            if ph.get('expect') is None:
+            t = ph.get('expect') or (sum(drawn) / len(drawn) if drawn else None)                    # never drawn before: like the other scenes in this run
+            if t is None:
                 return None
-            left += ph['expect']
+            left += t
         elif ph['id'].startswith('frames'):
             rate, n = (fr or {}).get('rate') or ph.get('expect'), (fr or {}).get('total')
             if not rate or not n:

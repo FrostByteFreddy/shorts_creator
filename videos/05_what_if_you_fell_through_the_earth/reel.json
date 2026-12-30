@@ -10,5 +10,8 @@
   "s07",
   "s08"
  ],
- "title": "What if you fell through the Earth"
+ "title": "What if you fell through the Earth",
+ "settings": {
+  "engine": "three"
+ }
 }

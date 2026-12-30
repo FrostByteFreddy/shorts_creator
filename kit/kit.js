@@ -39,6 +39,12 @@ export function text(n, s, size, c, p, loc, o = {}) {                      // a 
 }
 export const at = (o, x, y, z) => o.position.set(x, y, z), turn = (o, x, y, z) => o.rotation.set(rad(x), rad(y), rad(z), 'ZYX'), size = (o, k) => { o.visible = k > .001; o.scale.setScalar(max(k, 1e-4)) }
 export const show = (o, on) => { o.visible = !!on }, glow = (m, v) => { m.emissiveIntensity = v }, fade = (m, a) => { m.transparent = true; m.opacity = a; m.visible = a > .004 }
+/** a sign whose words change: c = counter('n', 9, 1, '#fff', parent, [0, 0, 2]), then c.write('12 km') in draw(). wide = room for the words, in the unit of size */
+export function counter(n, wide, size, c, p, loc, o = {}) {
+  const k = 160, x = document.createElement('canvas').getContext('2d'); x.canvas.width = Math.ceil(k * wide / size); x.canvas.height = k; const t = new THREE.CanvasTexture(x.canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
+  const q = add(new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: !o.front, toneMapped: false })), n, p, loc); q.scale.set(wide, size, 1); let old
+  q.write = s => { if (s === old) return; old = s; x.clearRect(0, 0, x.canvas.width, k); x.font = `${o.weight || 700} ${k * .7}px sans-serif`; x.textAlign = o.align || 'center'; x.textBaseline = 'middle'; x.fillStyle = c; x.fillText(s, o.align === 'left' ? 4 : x.canvas.width / 2, k / 2); t.needsUpdate = true }; return q
+}
 /** sun with soft shadows round `centre`, plus light from the sky. Everything can be moved in draw() */
 export function light({ sun = '#fff1dc', power = 3, from = [6, -8, 12], centre = [0, 0, 0], reach = 12, sky = '#bcd3ff', ground = '#4a4038', fill = 1.1, soft = 5 } = {}) {
   const h = add(new THREE.HemisphereLight(color(sky), color(ground), fill), 'sky'); h.position.set(0, 0, 1); const s = add(new THREE.DirectionalLight(color(sun), power), 'sun', null, from); s.target.position.set(...centre); scene.add(s.target); s.castShadow = true
@@ -52,7 +58,7 @@ export async function use(id) { const c = B.cast[id]; if (!c) throw Error(`cast:
 // ---- what the studio calls
 export async function open(canvas, W, H, scale = 1) {
   THREE.Object3D.DEFAULT_UP.set(0, 0, 1); const r = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }), w = W * scale, h = H * scale
-  r.setPixelRatio(1); r.setSize(w, h, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.VSMShadowMap; r.toneMapping = THREE.NeutralToneMapping
+  r.setPixelRatio(1); r.setSize(w, h, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.VSMShadowMap; r.toneMapping = THREE.NeutralToneMapping; r.localClippingEnabled = true
   const made = await (await import('/files/scene.js')).default({ TM: B.timing, T: B.timing.total, lines: B.timing.lines }), total = round(B.timing.total * FPS), S = made.shots, cam = new THREE.PerspectiveCamera(40, W / H, .05, 4000); cam.up.set(0, 0, 1)
   const first = S.map(s => round(s[0] * FPS) + 1), comp = new EffectComposer(r, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 })), glowing = new UnrealBloomPass(new THREE.Vector2(w, h), .3, .6, .85); comp.addPass(new RenderPass(scene, cam)); comp.addPass(glowing); comp.addPass(new OutputPass())
   function frame(f) {

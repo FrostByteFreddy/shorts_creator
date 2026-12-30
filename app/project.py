@@ -50,6 +50,7 @@ TEXT = {  # step -> label, what it is for
     'test': ('Test frames', 'A few frames in final quality: the real render time'), 'final': ('Final', 'Full quality'),
     'board': ('Storyboard', 'The whole film with the real voice, one simple picture per idea')}
 WHAT = {'character': 'Character', 'object': 'Object', 'room': 'Room'}         # kinds of cast members
+ASKS = re.compile(r'''\bcast\b|import\s*\{[^}]*\buse\b[^}]*\}\s*from\s*['"]kit['"]''')      # Python takes use() from kit/cast.py, three.js scenes from the kit
 USES = re.compile(r'''\buse\(\s*['"]([A-Za-z0-9][A-Za-z0-9_-]*)['"]''')
 ORDER = {'film': ['script', 'board', 'draft', 'final'], 'cast': ['stills', 'preview'], 'car': ['preview', 'stills', 'draft', 'test', 'final'], 'explainer': ['script', 'voice', 'stills', 'mix', 'preview', 'draft', 'test', 'final']}
 NO_GPU = {'script', 'voice', 'mix', 'board'}
@@ -753,7 +754,7 @@ def differences(old, new):
 
 
 def cast_in(text):
-    return sorted(set(USES.findall(text))) if re.search(r'\bcast\b', text) else []
+    return sorted(set(USES.findall(text))) if ASKS.search(text) else []
 
 
 def used_in(id):

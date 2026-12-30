@@ -598,6 +598,18 @@ class Film(Api):
         self.do('save_version', project=f'{id}--s04')
         self.assertIn('scene.js', os.listdir(TMP / 'videos' / id / 'scenes/s04/.studio/versions/v0001/files'))
 
+    def test_time_left_of_a_film(self):
+        from app.server import eta
+        ph = lambda i, st, **k: {'id': f'frames-x--s0{i}', 'status': st, 'expect': None, **k}
+        j = {'frames': {'done': 50, 'total': 100, 'rate': .1}, 'phases': [ph(1, 'done', started=100, ended=112), ph(2, 'running', started=112), ph(3, 'todo'), ph(4, 'todo')]}
+        self.assertEqual(eta(j), 29, '50 frames here, two more scenes like the first')
+        self.assertIsNone(eta({**j, 'phases': j['phases'][1:]}), 'nothing to go by yet')
+
+    def test_characters_in_scene_js(self):
+        from app.project import cast_in
+        self.assertEqual(cast_in("import { use, light } from 'kit'\nconst MAN = await use('stickman')"), ['stickman'], 'the import from the kit is enough, no other word is needed')
+        self.assertEqual(cast_in("import { light } from 'kit'\nuse('stickman')"), [])
+
     def test_scenes_come_and_go(self):
         id = self.film()
         parts, h = self.text(id)
