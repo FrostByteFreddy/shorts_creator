@@ -339,6 +339,9 @@ class Api(unittest.TestCase):
         self.assertTrue((TMP / where / 'reel.json').exists())
         self.assertNotIn(b, [p['id'] for p in self.ask('GET', '/api/state')[1]['projects']])
         self.do('delete', 400, project=b)
+        for _ in range(3):                                                  # same name again and again within a second
+            self.do('create', id=b, kind='reel')
+            self.do('delete', project=b)
 
     def test_settings(self):
         a = self.new()
@@ -450,6 +453,7 @@ class Api(unittest.TestCase):
         st = self.ask('GET', f'/api/storage?project={a}')[1]
         old = [f['name'] for f in st['frames'] if not f['current']]
         self.assertEqual(len(old), 1)
+        self.do('clean', 400, project=a, names=[f['name'] for f in st['frames'] if f['current']][:1])
         self.assertGreater(self.do('clean', project=a, names=old)['freed'], 0)
         self.do('clean', 400, project=a, names=['../../scripts'])
         self.assertIn('SHOT 12', self.ask('GET', f'/api/log?job={j}&from=0')[1]['text'])

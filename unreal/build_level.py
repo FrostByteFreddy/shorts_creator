@@ -42,6 +42,8 @@ def main():
             if n in O: s.set_material(i, O[n]); ch = True
             elif not D['mats'].get(n, {}).get('picture'): log('no material for slot', n)
         if ch: eal.save_loaded_asset(s)
+    for k, names in (('env', {s['mesh'] for s in D['still']}), ('car', {g['mesh'] for g in D['groups']})):      # a file with a single mesh: Unreal names it like the file
+        if len(names) == 1 and k in meshes: meshes.setdefault(names.pop(), meshes[k])
     log('meshes', len(meshes), 'materials', len(O)); LS = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem); EA = unreal.get_editor_subsystem(unreal.EditorActorSubsystem); LS.new_level(V + '/L_Reel'); MOV = unreal.ComponentMobility.MOVABLE; miss = 0
     def put(s, x, label, folder, mov=False):
         a = EA.spawn_actor_from_class(unreal.StaticMeshActor, loc(x), robj(x)); a.set_actor_label(label); a.set_folder_path(folder); c = a.static_mesh_component; mov and c.set_mobility(MOV); c.set_static_mesh(s); a.set_actor_scale3d(unreal.Vector(*x[7:10])); return a
@@ -52,7 +54,9 @@ def main():
     for g in D['groups']:
         k = meshes.get(g['mesh']); miss += k is None
         if k: MO.append((put(k, g['keys'][0], g['src'], 'Moving', True), g['keys']))
-    log('missing meshes', miss); LI = []
+    log('missing meshes', miss)
+    if miss: log('LOST', miss, 'objects did not arrive in Unreal')
+    LI = []
     for l in D['lights']:
         x = l['keys'][0]; t = l['type']; a = EA.spawn_actor_from_class(dict(AREA=unreal.RectLight, SPOT=unreal.SpotLight, SUN=unreal.DirectionalLight).get(t, unreal.PointLight), loc(x), raim(x)); a.set_actor_label(l['name']); a.set_folder_path('Lights'); c = a.light_component; c.set_mobility(MOV); c.set_light_color(col(l['color'])); mul = 1 if t == 'SUN' else 1 / math.pi if t == 'AREA' else 1 / 4 / math.pi
         if t != 'SUN': c.set_editor_property('intensity_units', unreal.LightUnits.CANDELAS); c.set_attenuation_radius(30000)

@@ -15,5 +15,5 @@ for i, c in enumerate(((.8, .02, .02), (.02, .55, .02), (.02, .06, .9))):       
     bpy.ops.mesh.primitive_cube_add(location=(i * 20, 0, 1)); o = bpy.context.object; o.name = f'CUBE{i}'; o.data.materials.append(mat(f'cube{i}', c))
     b = o.modifiers.new('B', 'BEVEL'); b.width = .08; b.segments = 3
 bpy.ops.object.light_add(type='SUN', rotation=(.7, .2, .5)); bpy.context.object.data.energy = 3.5; bpy.context.object.data.angle = .1
-s.world = bpy.data.worlds.new('World'); s.world.color = (.05, .06, .08)
+s.world = bpy.data.worlds.new('World'); s.world.use_nodes = True; s.world.node_tree.nodes['Background'].inputs[0].default_value = (.05, .06, .08, 1)
 os.makedirs('build', exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath='build/scene.blend'); print('CHECK subjects 3')

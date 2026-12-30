@@ -57,11 +57,11 @@ function news(old, now) {                                                  // te
 }
 function open(id, stepId) {
   if (ui.dirty && !confirmLeave()) return
-  const n = $('#note'); if (n) n.value = drafts[id] || ''
+  const n = $('#note'); if (n) n.value = draftOf(id)
   Object.assign(ui, { project: id, step: stepId || null, result: null, compare: null, pic: null, pin: null, dirty: false }); storage = null; peaks = { key: null }; if (location.hash.slice(1) !== id) history.pushState(null, '', id ? '#' + id : '/'); if (id && !ui.open.includes(id)) ui.open.push(id); connect(); draw()
 }
 let leaveAsked = 0
-const drafts = (() => { const o = Object.create(null); try { return Object.assign(o, JSON.parse(localStorage.drafts || '{}')) } catch { return o } })(), keepDraft = text => { if (text) drafts[ui.project] = text; else delete drafts[ui.project]; try { localStorage.drafts = JSON.stringify(drafts) } catch { } }   // comments not added yet, one per video, a reload does not lose them
+const draftOf = id => { try { return localStorage['draft:' + id] || '' } catch { return '' } }, keepDraft = text => { try { if (text) localStorage['draft:' + ui.project] = text; else delete localStorage['draft:' + ui.project] } catch { } }   // comments not added yet, one per video, a reload does not lose them
 function confirmLeave() { if (Date.now() - leaveAsked < 5000) return true; leaveAsked = Date.now(); toast('You have unsaved text. Click again to leave without saving.', true); return false }
 
 // ---- drawing
@@ -232,7 +232,7 @@ function panel() {
   ;({ notes: notesTab, details, log })[ui.tab](p)
 }
 function notesTab(p) {
-  const old = $('#note'), text = drafts[p.id] || ''
+  const old = $('#note'), text = draftOf(p.id)
   const draft = p.notes.filter(i => i.status === 'draft').length, list = [...p.notes].sort((a, b) => (a.status === 'closed') - (b.status === 'closed') || b.made - a.made)
   const h = `<div id="write"><textarea id="note" rows="3" aria-label="New note" placeholder="What should change?"></textarea><div class="row" style="margin-top:7px"><button data-do="note">Add comment</button>${ui.pin ? '<span class="dim">with your mark in the picture</span>' : ''}<span class="grow"></span>${draft ? `<button class="main" data-do="send">Send ${draft} to Claude</button>` : ''}</div></div>
   ${p.notes.some(i => i.status === 'open') ? `<div class="dim">Not picked up yet? Type in the terminal: <button class="text" data-do="copy" data-id="Work on my feedback for ${esc(p.id)}" title="Copy">Work on my feedback for ${esc(p.id)}</button></div>` : ''}
@@ -377,7 +377,7 @@ async function saveScript() {
   const data = { lines }; if (f.elements.voice) Object.assign(data, { key_words: f.elements.key_words.value.split(',').map(w => w.trim().toLowerCase()).filter(Boolean), voice: f.elements.voice.value, speed: +f.elements.speed.value })
   const save = async hash => { try { return await api('script', { project: p.id, data, hash }) } catch (e) { if (e.code !== 409) return void toast(e.message, true)
     if (!await ask('Keep your text?', `${e.message} If you keep yours, the other one is saved in History first.`, 'Keep my text', 'Back')) return
-    return await act('save_version', { note: 'Text before yours replaced it' }) && save(P().script.hash) } }
+    return await act('save_version', { note: 'Text before yours replaced it' }) && save((await get(`/api/state?project=${p.id}`)).project.script.hash) } }
   if (await save(shown.get('#script-hash') || p.script.hash)) { ui.dirty = false; shown.delete('#viewer'); shown.delete('#script-hash'); toast('Saved'); return true }
 }
 document.addEventListener('keydown', e => {

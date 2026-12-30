@@ -17,7 +17,7 @@ Last full pass: 30 December 2026. Update this when a part is added, or when a ch
 | Explainer without a voice | cubes |
 | Explainer with voice and captions | by hand with `02_tower_crane` |
 | Beat check | cubes (cuts on a kick at 480 BPM) |
-| Unreal through the studio | **not checked yet** |
+| Unreal through the studio (cube reel: look and draft) | by hand, 30 December 2026 |
 | The complete RS6 reel through the studio | **not checked yet**: every building step ran, the renders did not |
 | Mac | **not checked yet** |
 
@@ -31,9 +31,9 @@ Last full pass: 30 December 2026. Update this when a part is added, or when a ch
 | History: save, name, go back, Step Backward and Forward | unit, click |
 | Compare two results | click |
 | Comments: mark in the picture, send, answer, reopen, delete, unsent text survives a reload | unit, click |
-| Settings per video, preferences for all, presets | unit, click (presets: unit only) |
-| Song upload, tempo, plate, optional steps | unit; file dialog in the browser: **not checked yet** |
-| Script editor, someone else changed the file meanwhile | unit, click |
+| Settings per video, preferences for all, presets | unit, click |
+| Song upload, tempo, plate, optional steps | unit, click |
+| Script editor, asks what to keep when someone else changed the file | unit, click |
 | Cleaning up old frames, log | unit, click |
 | Zoom, hand, timeline, keyboard, menus, panels, tabs | click |
 | Terminal commands | unit |

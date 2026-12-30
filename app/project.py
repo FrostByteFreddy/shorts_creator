@@ -7,7 +7,7 @@ import os, re, shutil, time
 from pathlib import Path
 from . import settings as st
 from .core import (ID_RE, ROOT, STATE, VIDEOS, FileLock, StudioError, big_file_sign, data_hash, file_hash, is_locked,
-                   link_or_copy, now, read_json, tool_version, write_json)
+                   link_or_copy, now, read_json, tool_version, write_json, sync)
 
 SOURCE_EXT = {'.py', '.json', '.md', '.txt', '.sh'}
 NOT_SOURCE = {'work', 'build', 'out', 'audio', 'refs', '__pycache__'}
@@ -426,12 +426,14 @@ class Project:
             dst = tmp / 'files' / f
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(self.dir / f, dst)                            # real copies: editors may write into the original
+            sync(dst)
             files[f] = file_hash(dst)
         if data_hash(files) != h:
             shutil.rmtree(tmp)
             raise StudioError('Files changed while the version was being saved. Try again.')
         write_json(tmp / 'version.json', dict(n=n, hash=h, parent=head, made=now(), note=note, files=files, settings=self.set, changed=self._changed(files, head)))
         os.replace(tmp, d)
+        sync(d.parent)
         self._head(n)
         return n
 
@@ -579,7 +581,9 @@ def delete(id):
     with FileLock(STATE / 'start.lock'):                                   # no job can start in between
         if jobs.active(id):
             raise StudioError('This video is being rendered or waits for it. Stop that first.')
-        d = STATE / 'trash' / f'{id}_{time.strftime("%Y%m%d-%H%M%S")}'
+        d, n = STATE / 'trash' / f'{id}_{time.strftime("%Y%m%d-%H%M%S")}', 2
+        while d.exists():
+            d, n = d.with_name(f'{d.name}_{n}'), n + 1
         d.parent.mkdir(parents=True, exist_ok=True)
         os.replace(p.dir, d)
     return d

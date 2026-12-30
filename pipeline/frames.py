@@ -12,8 +12,10 @@ def plain(sock, deep=0):
     if n.type == 'RGB': return tuple(n.outputs[0].default_value)[:3]
     if n.type == 'VALTORGB': return avg([tuple(e.color)[:3] for e in n.color_ramp.elements])
     if n.type == 'TEX_IMAGE' and n.image:
-        try: n.image.preview_ensure(); p = list(n.image.preview.image_pixels_float); k = [p[i:i + 3] for i in range(0, len(p), 4 * 37) if p[i + 3] > .5]; return tuple(x ** 2.2 for x in avg(k)) if k else None
+        try: q = n.image.copy(); q.scale(8, 8); p = list(q.pixels); g = 1 if q.is_float or q.colorspace_settings.is_data else 2.2; bpy.data.images.remove(q); k = [p[i:i + 3] for i in range(0, len(p), 4) if p[i + 3] > .5]; return tuple(x ** g for x in avg(k)) if k else None
         except Exception: return None
+    if n.type == 'GROUP' and n.node_tree:
+        o = next((x for x in n.node_tree.nodes if x.type == 'GROUP_OUTPUT' and x.is_active_output), None); i = o and o.inputs.get(sock.links[0].from_socket.name); return plain(i, deep + 1) if i else None
     return avg([c for c in (plain(s, deep + 1) for s in n.inputs if s.type == 'RGBA' and s.enabled) if c])
 if E.get('REEL_FAST') == 'solid':
     r.engine = 'BLENDER_WORKBENCH'; r.use_motion_blur = False; d = sc.display; d.render_aa = '5'; d.shading.light = 'STUDIO'; d.shading.color_type = 'MATERIAL'; d.shading.show_cavity = True; d.shading.show_shadows = False; sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = 0

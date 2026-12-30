@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 from . import feedback, jobs
 from . import settings as st
-from .core import ROOT, STATE, FileLock, StudioError, disk_use, file_hash, now, read_json, tool_version, write_json, write_text
+from .core import ROOT, STATE, FileLock, StudioError, disk_use, file_hash, now, read_json, sync, tool_version, write_json, write_text
 from .project import ORDER, TEXT, Project, all_ids, create, delete, differences
 
 WEB = Path(__file__).parent / 'web'
@@ -325,6 +325,8 @@ class Actions:
                 f = known.get(n)
                 if not f:
                     raise StudioError('These frames are already gone.')
+                if f['current'] or f['busy']:
+                    raise StudioError('Some of these frames are needed again since you opened this. Look again.')
                 shutil.rmtree(p.meta / 'frames' / n)
                 freed += f['bytes']
         return dict(freed=freed)
@@ -573,6 +575,7 @@ class Handler(BaseHTTPRequestHandler):
                         raise StudioError('The upload was cut off.')
                     f.write(b)
                     left -= len(b)
+            sync(tmp)
             os.link(tmp, dst)                                              # fails if someone else was faster, instead of replacing it
         finally:
             tmp.unlink(missing_ok=True)

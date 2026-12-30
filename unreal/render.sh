@@ -13,7 +13,7 @@ SUM=$(python3 "$U/helper.py" sum "$B" "$U/export_scene.py" "$U/build_level.py" "
 if [ "$(cat "$U/Saved/scene.sum" 2>/dev/null)" != "$SUM" ]; then
   export REEL_SRC="$U/src"; rm -f "$U/Saved/scene.sum"; t=$SECONDS
   blender -b "$B" --python-exit-code 1 --python "$U/export_scene.py" -- "$REEL_SRC" </dev/null 2>&1 | grep -E '^EXPORT|^LOST|Error|line ' ; [ "${PIPESTATUS[0]}" = 0 ] || exit 1
-  py build_level.py build.txt; echo "$SUM" >"$U/Saved/scene.sum"; echo "scene built in Unreal, $((SECONDS-t)) s"
+  py build_level.py build.txt; grep -o "LOST .*" "$U/Saved/build.txt"; echo "$SUM" >"$U/Saved/scene.sum"; echo "scene built in Unreal, $((SECONDS-t)) s"
 fi
 # ---- frames that are still missing, grouped into stretches
 read -r N REEL_RUNS REEL_SIZE < <(python3 "$U/helper.py" missing "$U/src/scene.json" "$O" "$3" "$5"); export REEL_RUNS REEL_SIZE REEL_SAMPLES=$4; [ -n "$N" ] || exit 1
