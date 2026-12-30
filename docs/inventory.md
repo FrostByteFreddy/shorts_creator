@@ -48,7 +48,7 @@ Last full pass: 30 December 2026. Update this when a part is added, or when a ch
 | Characters shared between videos, approved scenes keep their version | unit; the page has no Cast panel yet |
 | Draft and final of the whole film: scenes joined at exact lengths, one voice, one music, unchanged scenes keep their frames | unit, cubes (one Blender and one three.js scene) |
 | The same with a real film: draft of 8 scenes, 4534 frames, 2 min 31 s, played in the page | click (`05_what_if_you_fell_through_the_earth`) |
-| Final of a real film | **not checked yet** |
+| Final of a real film: 3377 frames in full HD, 4 min 50 s beside another render, colours, length, loudness and picture checked, played in the page | click (`05_what_if_you_fell_through_the_earth`) |
 
 ## Working with it
 

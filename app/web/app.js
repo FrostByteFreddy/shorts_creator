@@ -391,7 +391,7 @@ const DO = {
   sheet: () => { ui.pic = ui.pin = null; draw() }, pic: b => { ui.pic = b.dataset.id; ui.pin = null; draw(); $('.film .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }) }, turn: b => { const f = viewed().files, n = f[f.indexOf(ui.pic) + +b.dataset.id]; if (n) DO.pic({ dataset: { id: n } }) },
   comment: () => { ui.hide.g1 = false; ui.tab = 'notes'; draw(); $('#note').focus() }, runstep: b => { DO.step(b); if (ui.step === b.dataset.id) DO.run() },
   download: () => { const r = viewed(), a = document.createElement('a'); a.href = media(r, video(r), '&download=1'); a.click() },
-  run: async () => { const s = step(); if (s.result && !await ask('Make it again?', `Nothing changed since the last time, so the result will look the same.`, 'Make it again')) return; if (window.Notification?.permission === 'default') Notification.requestPermission(); if (s.id === 'final' && !s.result && !await ask('Render the final?', s.estimate ? `From your test frames this takes about ${span(s.estimate)}. You can stop and continue at any time.` : 'There is no measured time yet. Test frames would tell you how long it takes. You can stop and continue at any time.', 'Start')) return; if (await act('run', { step: s.id, fresh: !!s.result })) ui.result = null },
+  run: async () => { const s = step(); if (s.result && !await ask('Make it again?', `Nothing changed since the last time, so the result will look the same.`, 'Make it again')) return; if (window.Notification?.permission === 'default') Notification.requestPermission(); if (s.id === 'final' && !s.result && !await ask('Render the final?', s.estimate ? `From your test frames this takes about ${span(s.estimate)}. You can stop and continue at any time.` : `${P().steps.some(x => x.id === 'test') ? 'There is no measured time yet. Test frames would tell you how long it takes.' : 'There is no measured time yet. The time left shows up after the first pictures.'} You can stop and continue at any time.`, 'Start')) return; if (await act('run', { step: s.id, fresh: !!s.result })) ui.result = null },
   stop: async b => { if (await act('stop', { job: b.dataset.id })) toast('Stopping. Finished frames are kept.') },
   go: b => act('go', { job: b.dataset.id }),
   approve: async b => { const s = step(); if (ui.dirty) return toast('Save your text first.', true); await act('approve', { step: s.id, key: s.key, on: !!b.dataset.on }) },
@@ -432,6 +432,7 @@ function changed() { if (!ui.dirty) ui.hashAt = P()[ui.step].hash; if ($('#words
 document.addEventListener('click', e => {
   const m = e.target.closest('[data-menu]'); if (m) { ui.menu = ui.menu === m.dataset.menu ? null : m.dataset.menu; return menu() }
   const b = e.target.closest('[data-do]'); if (ui.menu && !(b && b.disabled)) { ui.menu = null; menu() }
+  if (b && e.detail > 1 && ['run', 'approve', 'go'].includes(b.dataset.do)) return      // the second half of a double click must not hit the button that just appeared there
   if (b && !b.disabled) { if (e.detail && b.closest('#work')) b.blur(); DO[b.dataset.do]?.(b, e) }      // after a mouse click Space plays again, it does not press the same button twice
 })
 document.addEventListener('mouseover', e => { const m = e.target.closest?.('[data-menu]'); if (m && ui.menu && ui.menu !== m.dataset.menu) { ui.menu = m.dataset.menu; menu() } })

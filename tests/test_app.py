@@ -635,6 +635,15 @@ class Film(Api):
         self.assertIn("/../../../../kit'", (TMP / 'videos' / id / 'scenes/s01/scene.py').read_text())
         self.make(id, 'board')
         self.do('to_film', 400, project=id)
+        self.do('defaults', values={'engine': 'three'})
+        try:
+            id = self.new('explainer', voice=False)
+            self.assertEqual([(TMP / 'videos' / id / f).is_file() for f in ('scene.js', 'scene.py')], [True, False])
+            self.assertEqual(self.view(id)['settings']['engine'], 'three')
+            self.do('to_film', project=id)
+            self.assertTrue((TMP / 'videos' / id / 'scenes/s01/scene.js').is_file())
+        finally:
+            self.do('defaults', values={'engine': 'blender'})
 
     def test_cast(self):
         shutil.copytree(REPO / 'cast', TMP / 'cast', ignore=shutil.ignore_patterns('.studio', 'build', 'audio', 'out', '__pycache__'), dirs_exist_ok=True)

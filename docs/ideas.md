@@ -9,6 +9,9 @@ Notes from making `05_what_if_you_fell_through_the_earth` from story to final, o
 - "Take approval back" appeared exactly where "Approve" was, a double click undid it. Now the next step is there: "Next: Storyboard".
 - "... is new and 207 more" said nothing. Now: "The studio was updated, 7 scenes changed".
 - Seconds in warnings can be clicked and play from there.
+- "Next: Final" and "Render final" sit in the same place. The second half of a double click no longer starts a render.
+- The question before a final spoke of test frames, which films do not have.
+- A new explainer with three.js as engine starts with `scene.js` now, before it always got a Blender scene. Turning a video that only has a `scene.js` into a film would have crashed.
 - Pictures of results that are out of date are dimmed in the step list.
 
 ## Worth doing, best first
@@ -16,10 +19,9 @@ Notes from making `05_what_if_you_fell_through_the_earth` from story to final, o
 2. **Play a scene live.** Scenes in three.js could move in the page without rendering. Then a wrong hand costs seconds, not a draft.
 3. **Hear sounds.** The list of 43 sounds has no play button, and a warning "hardly to be heard" has no "louder" next to it.
 4. **One shot again.** On the draft: click a shot, "Render only this one" with the comment on it.
-5. **A new explainer with three.js starts with `scene.py` only.** It should get `scene.js`.
-6. **"Script: To read" blocks nothing.** Either it counts, or it needs no approval and no dot.
-7. **Room on the right.** At small window heights Properties, History and Steps each show three lines. History could fold.
-8. **Backup.** Approvals, versions, comments and finished videos exist only on this PC.
-9. Properties show the old result while a new one is being made.
-10. The hint "says what one sees anyway" also counts words on signs.
-11. A change of the description of a shot makes the scene anew, although the picture is the same.
+5. **"Script: To read" blocks nothing.** Either it counts, or it needs no approval and no dot.
+6. **Room on the right.** At small window heights Properties, History and Steps each show three lines. History could fold.
+7. **Backup.** Approvals, versions, comments and finished videos exist only on this PC.
+8. Properties show the old result while a new one is being made.
+9. The hint "says what one sees anyway" also counts words on signs.
+10. A change of the description of a shot makes the scene anew, although the picture is the same.

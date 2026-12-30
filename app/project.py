@@ -861,7 +861,8 @@ def create(id, kind, title='', source=None, voice=True, what='character', plan=N
                 data = {'kind': 'explainer'}
                 write_json(tmp / 'script.json', dict(title=title or id, voice='am_michael', speed=1.05, music='music/industrial_cinematic.mp3', key_words=[], lines=[['Write the first sentence here.', .4]]))
                 (tmp / 'facts.md').write_text('# Sources\n\n', encoding='utf-8')
-                shutil.copy2(ROOT / 'app/starter_scene.py', tmp / 'scene.py')
+                name = 'scene.js' if st.user_defaults().get('engine') == 'three' else 'scene.py'      # the other engine can be added later, a video may have both
+                shutil.copy2(ROOT / 'app' / f'starter_{name}', tmp / name)
             elif kind == 'film':
                 write_json(tmp / 'script.json', dict(title=title or id, voice='am_michael', speed=1.05, key_words=[]))
                 (tmp / 'facts.md').write_text('# Sources\n\n', encoding='utf-8')
@@ -908,8 +909,10 @@ def to_film(id):
         s = read_json(p.dir / 'script.json') or {}
         write_json(d / 'script.json', {k: v for k, v in s.items() if k != 'music'})
         write_json(d / 'reel.json', {'kind': 'explainer', 'title': 'Beginning'})
-        (d / 'scene.py').write_text((p.dir / 'scene.py').read_text(encoding='utf-8').replace("D + '/../../kit'", "D + '/../../../../kit'"), encoding='utf-8')
-        (p.dir / 'scene.py').unlink()                                      # is in the version saved above
+        for f in ('scene.py', 'scene.js'):
+            if (p.dir / f).is_file():
+                (d / f).write_text((p.dir / f).read_text(encoding='utf-8').replace("D + '/../../kit'", "D + '/../../../../kit'"), encoding='utf-8')
+                (p.dir / f).unlink()                                       # is in the version saved above
         write_json(p.dir / 'script.json', {k: v for k, v in s.items() if k != 'lines'})
         write_json(p.dir / 'reel.json', {**p.data, 'kind': 'film', 'title': p.title, 'scenes': ['s01']})
     return Project(id)
