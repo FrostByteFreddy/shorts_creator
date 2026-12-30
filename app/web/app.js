@@ -31,6 +31,7 @@ const step = (id = ui.step) => P()?.steps.find(s => s.id === id)
 const viewed = () => { const s = step(); return s && (ui.result && [s.result, ...s.older].find(r => r?.key === ui.result) || s.result || s.older[0]) }
 const media = (r, f, extra = '') => `/media/${P().id}/results/${r.key}/${f}?v=${r.made}${extra}`
 const jobOf = id => P()?.jobs.find(j => j.step === id && ['starting', 'waiting', 'running', 'stopping'].includes(j.status))
+const sound = r => r?.files.find(f => f.endsWith('.wav'))
 const video = r => r?.files.find(f => f.endsWith('.mp4'))
 
 function toast(text, bad) { const t = document.createElement('div'); t.className = 'toast' + (bad ? ' err' : ''); t.textContent = text; $('#toasts').append(t); setTimeout(() => t.remove(), bad ? 12000 : 4500) }
@@ -140,13 +141,13 @@ function live(j) {
 }
 // The line that is being read. It stays lit through the pause after it, so nothing blinks.
 function reading() {
-  const a = $('#sound'), list = document.querySelectorAll('.said button'); if (!a || !list.length) return
+  const a = $('#v1'), list = document.querySelectorAll('.said button'); if (!a || !list.length) return
   let on = null; if (a.currentTime > 0 && !a.ended) list.forEach(b => { if (a.currentTime >= +b.dataset.id - .05) on = b })
   list.forEach(b => { b.classList.toggle('now', b === on); b === on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current') })
   if (on) on.style.setProperty('--read', Math.min(1, Math.max(0, (a.currentTime - on.dataset.id) / (on.dataset.end - on.dataset.id))))
   if (!a.paused && !a.ended) requestAnimationFrame(reading)
 }
-for (const e of ['play', 'pause', 'seeked', 'ended']) document.addEventListener(e, x => { if (x.target.id === 'sound') reading() }, true)
+for (const e of ['play', 'pause', 'seeked', 'ended']) document.addEventListener(e, x => { if (x.target.id === 'v1') reading() }, true)
 function tick() { document.querySelectorAll('.since').forEach(e => { e.textContent = span(time() - e.dataset.t) }) }
 
 const begun = s => s.id === 'final' && s.frames_there <= P().settings.test_frames ? 0 : s.id === 'test' || P().info && s.id !== 'stills' && s.frames_there > P().info.last - P().info.first ? 0 : s.frames_there   // the final shares its folder with the test frames, those alone are no start
@@ -181,9 +182,10 @@ function viewer() {
     h = `<div class="canvas"><figure class="art" data-w="${r.size[0]}" data-h="${r.size[1]}"><img src="${media(r, ui.pic)}" alt="Frame ${n}">${pins(n)}</figure></div>`
     t = `<div class="row">${icon('back', 'turn', 'Previous shot (←)', `data-id="-1" ${at ? '' : 'disabled'}`)}${icon('next', 'turn', 'Next shot (→)', `data-id="1" ${at < r.files.length - 1 ? '' : 'disabled'}`)}<span class="code num">${code(n, r)}</span><span class="dim num">${esc(shotName(sh?.name))}, frame ${n}</span></div><div class="film">${r.files.map(f => `<button data-do="pic" data-id="${f}" class="${f === ui.pic ? 'on' : ''}" aria-label="Frame ${parseInt(f)}"><img src="${media(r, f)}" alt=""></button>`).join('')}</div>`
   } else if (pics) h = `<div class="sheet" data-n="${r.files.length}" data-a="${r.size[0] / r.size[1]}">${r.files.map(f => { const n = parseInt(f), sh = r.shots?.find(x => x.first <= n && n <= x.last), k = p.notes.filter(i => i.result === r.key && i.frame === n && i.status !== 'closed').length; return `<button data-do="pic" data-id="${f}"><img loading="lazy" src="${media(r, f)}" alt="Frame ${n}"><span><span class="${k ? 'has' : ''}">${esc(shotName(sh?.name))}${k ? ` (${k})` : ''}</span><span class="num">${code(n, r)}</span></span></button>` }).join('')}</div>`
-  else h = `<div class="page"><audio controls style="width:100%" id="sound" src="${media(r, r.files[0])}"></audio>${r.timing ? `<ol class="said">${r.timing.lines.map(l => `<li><button data-do="hear" data-id="${l.start}" data-end="${l.end}"><span class="dim num">${l.start.toFixed(1)}</span><span>${esc(l.text)}</span></button></li>`).join('')}</ol>` : ''}</div>`
+  else h = `<audio id="v1" src="${media(r, sound(r))}" preload="auto"></audio>${r.timing ? `<div class="page">` : `<div class="none"><p>${esc(s.about)}. Press Space to listen.</p>`}${r.timing ? `<ol class="said">${r.timing.lines.map(l => `<li><button data-do="hear" data-id="${l.start}" data-end="${l.end}"><span class="dim num">${l.start.toFixed(1)}</span><span>${esc(l.text)}</span></button></li>`).join('')}</ol>` : ''}</div>`
+  if (h.startsWith('<audio')) t = `<div class="row">${icon('first', 'start', 'Go to the beginning')}${icon('back', 'line', r.timing ? 'Line before (←)' : '5 seconds back (←)', 'data-id="-1"')}<button class="icon" data-do="play" id="play" title="Play (Space)" aria-label="Play">${I.play}</button>${icon('next', 'line', r.timing ? 'Next line (→)' : '5 seconds forward (→)', 'data-id="1"')}<button class="icon" data-do="sound" id="mute" title="Sound" aria-label="Sound">${I.sound}</button><span class="code num" id="at">00:00:00</span><span class="dim num" id="atshot"></span></div><canvas class="time" id="time" aria-label="Timeline with the sound, click to jump"></canvas>`
   const kind = watch ? 'live' : s.id === 'script' ? `script/${p.script.hash}` : `${s.id}/${r?.key}/${ui.compare}/${!!ui.pic}`, fresh = kind !== ui.kind; ui.kind = kind
-  const redo = put('#viewer', h, fresh); put('#transport', t, fresh); $('#timeline').hidden = !t || !!ui.hide.timeline; zoom(); sheet(); if (redo && fresh && v && !watch) player(r); if (v && !watch) ui.pins = [f => pins(f), f => c ? pins(f, c) : ''], drawPins(); tick()
+  const redo = put('#viewer', h, fresh); put('#transport', t, fresh); $('#timeline').hidden = !t || !!ui.hide.timeline; zoom(); sheet(); if (redo && fresh && !watch && (v || h.startsWith('<audio'))) player(v ? r : track(r)); if (v && !watch) ui.pins = [f => pins(f), f => c ? pins(f, c) : ''], drawPins(); tick()
   put('#docbar', `<label title="Zoom, 0 = fit"><input id="zoom" value="${Math.round(zoomNow() * 100)}%" aria-label="Zoom"></label><span>${p.settings.width} × ${p.settings.height} px, ${p.settings.fps} fps</span><span class="dim">${r?.size && !watch ? `shown: ${r.size[0]} × ${r.size[1]}, ` : ''}${p.settings.engine === 'unreal' ? 'Unreal' : 'Blender'}${p.info ? `, ${((p.info.last - p.info.first + 1) / p.info.fps).toFixed(1)} s` : ''}${p.music ? `, ${esc(p.music.file.split('/').pop())}${p.music.bpm ? ` at ${p.music.bpm} BPM` : ''}` : ''}</span>`)
 }
 function drawPins() { document.querySelectorAll('#viewer .pins').forEach((e, i) => { const h = ui.pins?.[i]?.(frameNow()) || ''; if (e.dataset.h !== h) { e.dataset.h = h; e.innerHTML = h } }) }
@@ -203,19 +205,25 @@ function zoom(to, x, y) {
 }
 const STOPS = [.05, .1, .25, .33, .5, .67, 1, 1.5, 2, 3, 4, 6, 8, 12, 16], zin = (x, y) => zoom(STOPS.find(s => s > zoomNow() * 1.01) || 16, x, y), zout = (x, y) => zoom(STOPS.findLast(s => s < zoomNow() * .99) || .05, x, y)
 // ---- video and timeline
+// A sound has no shots, its spoken lines take their place in the timeline
+function track(r) {
+  const fps = P().settings.fps, L = r.timing?.lines || [], at = t => Math.round(t * fps) + 1
+  return { ...r, fps, total: r.timing ? Math.round(r.timing.total * fps) : 0, lines: L.length, shots: L.map((l, i) => ({ name: l.text, first: i ? at(l.start) : 1, last: i + 1 < L.length ? at(L[i + 1].start) - 1 : at(r.timing.total) })) }
+}
 async function player(r) {
   const a = $('#v1'), b = $('#v2'), c = $('#time'), first = r.shots?.[0]?.first || 1, fps = r.fps || 30, key = r.key + r.made
   if (b) { a.onplay = () => { b.currentTime = a.currentTime; b.play().catch(() => { }) }; a.onpause = () => { b.pause(); b.currentTime = a.currentTime }; a.onseeked = () => { b.currentTime = a.currentTime } }
   const paint = () => {
     if (!c.isConnected) return
+    if (!r.total && a.duration) r.total = Math.round(a.duration * fps)
     const W = c.width = c.clientWidth * devicePixelRatio, H = c.height = c.clientHeight * devicePixelRatio, x = c.getContext('2d'), T = a.duration || r.total / fps, k = devicePixelRatio; x.font = `${11 * k}px ${getComputedStyle(document.body).fontFamily}`
     x.fillStyle = '#282828'; x.fillRect(0, 0, W, H); const px = f => (f - first) / fps / T * W, shots = r.shots || []
     if (peaks.key === key && peaks.peaks?.length) { x.fillStyle = '#6f6f6f'; const n = peaks.peaks.length, mid = H * .7, h = H * .27; peaks.peaks.forEach((v, i) => { const t = i / n * peaks.seconds; if (t <= T) x.fillRect(t / T * W, mid - v * h, Math.max(1, peaks.seconds / n / T * W - k * .5), v * h * 2 + 1) }) }
     x.fillStyle = '#2f2f2f'; x.fillRect(0, 0, W, 18 * k); const every = [.1, .25, .5, 1, 2, 5, 10, 15, 30, 60, 120, 300].find(s => s / T * W > 62 * k) || 600
     for (let t = 0, i = 0; t < T; t = ++i * every / 5) { const l = t / T * W, big = i % 5 === 0; x.fillStyle = big ? '#8a8a8a' : '#5a5a5a'; x.fillRect(l, (big ? 8 : 14) * k, k, (big ? 10 : 4) * k); if (big) { x.fillStyle = '#a8a8a8'; x.fillText(every < 1 ? t.toFixed(2).replace(/0$/, '') : `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`, l + 4 * k, 12 * k) } }
     shots.forEach((s, i) => { const l = px(s.first), w = px(s.last + 1) - l; x.fillStyle = i % 2 ? '#3a4a5f' : '#43566e'; x.fillRect(l, 20 * k, w - k, 19 * k); if (w > 26 * k) { x.save(); x.beginPath(); x.rect(l, 20 * k, w - 4 * k, 19 * k); x.clip(); x.fillStyle = '#e2e2e2'; x.fillText(shotName(s.name), l + 6 * k, 33.5 * k); x.restore() } })
-    P()?.notes.filter(i => i.step === ui.step && i.frame != null && i.status !== 'closed').forEach(i => { x.fillStyle = '#7fb0e8'; x.beginPath(); const q = px(i.frame); x.moveTo(q - 5 * k, H); x.lineTo(q + 5 * k, H); x.lineTo(q, H - 9 * k); x.fill() })
-    const at = a.currentTime / T * W; x.fillStyle = '#4b9cf5'; x.fillRect(at - k * .75, 0, 1.5 * k, H); x.beginPath(); x.moveTo(at - 6 * k, 0); x.lineTo(at + 6 * k, 0); x.lineTo(at + 6 * k, 8 * k); x.lineTo(at, 15 * k); x.lineTo(at - 6 * k, 8 * k); x.fill(); const f = Math.min(r.total, Math.floor(a.currentTime * fps + .01) + 1) - 1 + first; $('#at').textContent = code(f, r); $('#atshot').textContent = `${shotName(shots.find(s => s.first <= f && f <= s.last)?.name)}, frame ${f}`; const set = (e, i) => { if (e.dataset.i !== i) { e.dataset.i = i; e.innerHTML = I[i] } }; set($('#play'), a.paused ? 'play' : 'pause'); set($('#mute'), a.muted ? 'mute' : 'sound'); if (ui.pin && f !== ui.pinFrame) ui.pin = null; drawPins()
+    P()?.notes.filter(i => !('lines' in r) && i.step === ui.step && i.frame != null && i.status !== 'closed').forEach(i => { x.fillStyle = '#7fb0e8'; x.beginPath(); const q = px(i.frame); x.moveTo(q - 5 * k, H); x.lineTo(q + 5 * k, H); x.lineTo(q, H - 9 * k); x.fill() })
+    const at = a.currentTime / T * W; x.fillStyle = '#4b9cf5'; x.fillRect(at - k * .75, 0, 1.5 * k, H); x.beginPath(); x.moveTo(at - 6 * k, 0); x.lineTo(at + 6 * k, 0); x.lineTo(at + 6 * k, 8 * k); x.lineTo(at, 15 * k); x.lineTo(at - 6 * k, 8 * k); x.fill(); const f = Math.min(r.total, Math.floor(a.currentTime * fps + .01) + 1) - 1 + first; $('#at').textContent = code(f, r); $('#atshot').textContent = 'lines' in r ? (r.lines ? `Line ${shots.findIndex(s => s.first <= f && f <= s.last) + 1} of ${r.lines}` : '') : `${shotName(shots.find(s => s.first <= f && f <= s.last)?.name)}, frame ${f}`; const set = (e, i) => { if (e.dataset.i !== i) { e.dataset.i = i; e.innerHTML = I[i] } }; set($('#play'), a.paused ? 'play' : 'pause'); set($('#mute'), a.muted ? 'mute' : 'sound'); if (ui.pin && f !== ui.pinFrame) ui.pin = null; drawPins()
   }
   a.addEventListener('loadeddata', () => { if (a.paused && !a.currentTime) a.currentTime = .001 })          // some graphics drivers show nothing until the first jump
   a.muted = !!ui.muted; a.addEventListener('play', paint); a.addEventListener('pause', paint); a.addEventListener('volumechange', paint)
@@ -332,7 +340,11 @@ const DO = {
   stop: async b => { if (await act('stop', { job: b.dataset.id })) toast('Stopping. Finished frames are kept.') },
   go: b => act('go', { job: b.dataset.id }),
   approve: async b => { const s = step(); if (ui.dirty) return toast('Save your text first.', true); await act('approve', { step: s.id, key: s.key, on: !!b.dataset.on }) },
-  hear: b => { const a = $('#sound'); a.currentTime = +b.dataset.id; a.play() },
+  hear: b => { const a = $('#v1'); a.currentTime = +b.dataset.id; a.play() },
+  line: b => {                                                             // back first goes to the start of this line, like in a music player
+    const a = $('#v1'), d = +b.dataset.id, S = [...document.querySelectorAll('.said button')].map(x => +x.dataset.id), t = a.currentTime
+    a.currentTime = !S.length ? Math.max(0, Math.min(a.duration || 0, t + 5 * d)) : d > 0 ? S.find(x => x > t + .05) ?? t : S.findLast(x => x < t - .7) ?? 0
+  },
   frame: b => { const a = $('#v1'), r = viewed(); a.pause(); ui.pin = null; a.currentTime = Math.max(0, (Math.floor(a.currentTime * r.fps + .01) + +b.dataset.id + .5) / r.fps) },
   mark: () => { $('#v1').pause(); DO.comment(); toast(`Your comment goes to ${code(frameNow(), viewed())}`); ui.atFrame = frameNow() },
   note: async () => { const t = $('#note').value; const r = jobOf(ui.step) && !ui.result ? null : viewed(), f = !r ? null : ui.pic && ['stills', 'test'].includes(ui.step) ? parseInt(ui.pic) : video(r) && $('#v1')?.paused && ($('#v1').currentTime > 0 || ui.pin || ui.atFrame) ? frameNow() : null; if (await act('note', { step: ui.step, text: t, result: r?.key || null, ...(f != null ? { frame: f, x: ui.pin?.[0], y: ui.pin?.[1] } : {}) })) { keepDraft(''); ui.pin = ui.atFrame = null; $('#note').value = ''; draw() } },
@@ -356,7 +368,7 @@ function changed() { $('#words').textContent = said([...document.querySelectorAl
 document.addEventListener('click', e => {
   const m = e.target.closest('[data-menu]'); if (m) { ui.menu = ui.menu === m.dataset.menu ? null : m.dataset.menu; return menu() }
   const b = e.target.closest('[data-do]'); if (ui.menu && !(b && b.disabled)) { ui.menu = null; menu() }
-  if (b && !b.disabled) DO[b.dataset.do]?.(b, e)
+  if (b && !b.disabled) { if (e.detail && b.closest('#work')) b.blur(); DO[b.dataset.do]?.(b, e) }      // after a mouse click Space plays again, it does not press the same button twice
 })
 document.addEventListener('mouseover', e => { const m = e.target.closest?.('[data-menu]'); if (m && ui.menu && ui.menu !== m.dataset.menu) { ui.menu = m.dataset.menu; menu() } })
 // ---- width of the panels on the right
@@ -401,7 +413,7 @@ document.addEventListener('keydown', e => {
   if (c && (k === '+' || k === '=')) return go('zoomin'); if (c && k === '-') return go('zoomout'); if (c && k === '0') return go('fit'); if (c && k === '1') return go('full')
   if (typing) return; const back = p.versions.find(v => v.n === p.head)?.parent; if (c && k === 'z' && e.shiftKey) { if (ahead()) go('forward', { id: ahead() }); return } if (c && k === 'z' && back) return go('restore', { id: back })
   if (c || e.altKey) return; const t = { v: 'select', n: 'note', h: 'hand', z: 'zoom' }[k]; if (t) return go('tool', { id: t })
-  const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (ui.pic) { if (d) go('turn', { id: d }); else if (e.key === 'Escape') go('sheet') } else if ($('#v1')) { if (d) go('frame', { id: d }); else if (e.key === ' ' && !e.target.closest('button')) go('play'); else if (e.key === 'Home') go('start') }
+  const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (ui.pic) { if (d) go('turn', { id: d }); else if (e.key === 'Escape') go('sheet') } else if ($('#v1')) { if (d) go($('#v1').tagName === 'AUDIO' ? 'line' : 'frame', { id: d }); else if (e.key === ' ' && !e.target.closest('button')) go('play'); else if (e.key === 'Home') go('start') }
 })
 document.addEventListener('keyup', e => { if (e.key === 'Alt') view.classList.remove('out') }); document.addEventListener('keydown', e => { if (e.key === 'Alt' && ui.tool === 'zoom') view.classList.add('out') })
 addEventListener('beforeunload', e => { if (ui.dirty) e.preventDefault() })

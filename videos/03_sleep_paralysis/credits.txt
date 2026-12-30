@@ -1,0 +1,3 @@
+Music: music/industrial_cinematic.mp3, see LICENSES.md
+Voice: Kokoro (am_michael), see LICENSES.md
+Everything in the picture is built by scene.py

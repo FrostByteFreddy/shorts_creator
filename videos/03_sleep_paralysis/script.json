@@ -1,0 +1,53 @@
+{
+ "title": "Sleep paralysis",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "music": "music/industrial_cinematic.mp3",
+ "key_words": [
+  "eyes",
+  "nothing",
+  "paralysis",
+  "eight",
+  "dream",
+  "muscles",
+  "off",
+  "mind",
+  "body",
+  "figure",
+  "weight",
+  "harmless",
+  "minutes",
+  "regular",
+  "back"
+ ],
+ "lines": [
+  [
+   "You wake up. Your eyes can move. Nothing else can.",
+   0.5
+  ],
+  [
+   "This is sleep paralysis. In a review of thirty-five studies, about eight in a hundred people had it at least once.",
+   0.6
+  ],
+  [
+   "When you dream, your brain switches your muscles off, so you don't act the dream out.",
+   0.6
+  ],
+  [
+   "But sometimes your mind wakes up, while your body is still switched off.",
+   0.6
+  ],
+  [
+   "And the dream leaks into your room. A figure in the corner. A weight on your chest.",
+   0.9
+  ],
+  [
+   "It feels terrifying. But it's harmless, and it usually passes within minutes.",
+   0.7
+  ],
+  [
+   "What helps? Regular sleep. And not lying on your back.",
+   1.8
+  ]
+ ]
+}

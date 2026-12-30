@@ -111,7 +111,8 @@ def step_view(p, step, jobs_):
     if step == 'final':
         t = p.result(p.result_key('test')) if 'test' in p.step_ids() else None
         est = t.get('estimate') if t else None
-    slim = lambda x: {k: v for k, v in x.items() if k not in ('inputs', 'stages')}
+    said = {(v.get('stages') or {}).get('voice'): v['timing'] for v in p.results('voice') if v.get('timing')} if step == 'mix' else {}      # which line the mix is at, from the voice inside it
+    slim = lambda x: {k: v for k, v in x.items() if k not in ('inputs', 'stages')} | ({'timing': t} if (t := said.get((x.get('stages') or {}).get('voice'))) else {})
     return dict(id=step, label=TEXT[step][0], about=TEXT[step][1], state=state, key=key, result=slim(r) if r else None, older=[slim(x) for x in reversed(all_) if x['key'] != key][:30],
                 why=differences(all_[-1]['inputs'], p.inputs(step)) if all_ and not r else [], gate=p.gate(step), failed=dict(id=failed['id'], error=failed.get('error')) if failed else None, frames_there=left, estimate=est)
 
@@ -424,7 +425,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/peaks':
             p = Project(q.get('project'))                                 # the sound of the video itself, an older one may have another song
             r = p.result(q.get('result', ''))
-            v = next((f for f in (r or {}).get('files', []) if f.endswith('.mp4')), None)
+            v = next((f for f in (r or {}).get('files', []) if f.endswith(('.mp4', '.wav'))), None)
             f = p.result_dir(r['key']) / v if v else None
             return self.reply(peaks(f) if f and f.is_file() else dict(seconds=0, peaks=[]))
         m = re.fullmatch(r'/media/([\w-]+)/(results|frames)/([\w-]+)/([\w-]+\.\w+)', path)
