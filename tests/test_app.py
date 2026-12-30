@@ -1,6 +1,7 @@
 """python3 -m unittest discover tests      no Blender needed: a stand-in writes the files. Takes a few seconds"""
-import http.client, json, os, shutil, stat, sys, tempfile, threading, time, unittest
+import http.client, json, os, shutil, stat, subprocess, sys, tempfile, threading, time, unittest
 from pathlib import Path
+from urllib.parse import quote
 
 REPO = Path(__file__).resolve().parent.parent
 TMP = Path(tempfile.mkdtemp(prefix='studio_test_'))
@@ -21,6 +22,9 @@ elif script.endswith('frames.py'):
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'color=c=0x{f * 9:02x}4080:s=108x192', '-frames:v', '1', out + '/.part.' + os.environ['REEL_FORMAT']], check=True); os.replace(out + '/.part.' + os.environ['REEL_FORMAT'], q); print('SHOT', f, .02, flush=True)
 else:
     if 'BOOM' in text: print('Error: BOOM'); sys.exit(1)
+    import re; own = re.findall(r"filepath='(build/\w+\.blend)'", text)
+    for o in own: os.makedirs('build', exist_ok=True); open(o, 'w').write(text + str(time.time()))
+    if own: sys.exit()
     d = pathlib.Path(script).parent; (d / 'build').mkdir(exist_ok=True); (d / 'build/scene.blend').write_text(text + str(time.time())); (d / 'audio').mkdir(exist_ok=True); json.dump(dict(shots=[0], sound=[]), open(d / 'audio/events.json', 'w')); print('CHECK problems 0'); print('LOST fog')
 '''
 
@@ -269,6 +273,200 @@ class Flow(unittest.TestCase):
         s.closing = True
         s.shutdown()
         s.server_close()
+
+
+class Api(unittest.TestCase):
+    """Every button of the page, asked the way the page asks."""
+
+    @classmethod
+    def setUpClass(cls):
+        from app.server import make_server
+        cls.s = make_server(0)
+        threading.Thread(target=cls.s.serve_forever, daemon=True).start()
+        cls.port = cls.s.server_address[1]
+        (TMP / 'music').mkdir(exist_ok=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'sine=440:d=3', str(TMP / 'music/industrial_cinematic.mp3')], check=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.s.closing = True
+        cls.s.shutdown()
+        cls.s.server_close()
+
+    def ask(self, method, path, body=None, raw=None):
+        c = http.client.HTTPConnection('127.0.0.1', self.port, timeout=20)
+        u = f'http://127.0.0.1:{self.port}'
+        c.request(method, path, raw if raw is not None else json.dumps(body) if body is not None else None, {'Cookie': f'{self.s.cookie}={self.s.key}', 'Origin': u, 'Content-Type': 'application/json'})
+        r = c.getresponse()
+        d = r.read()
+        c.close()
+        return r.status, json.loads(d) if r.getheader('Content-Type', '').startswith('application/json') else d
+
+    def do(self, name, want=200, **b):
+        code, d = self.ask('POST', '/api/' + name, b)
+        self.assertEqual(code, want, (name, b, d))
+        return d
+
+    def new(self, kind='reel', **b):
+        id = f'v{time.time_ns() % 10 ** 9}'
+        self.do('create', id=id, kind=kind, title='Ü "Test" <b>', **b)
+        return id
+
+    def view(self, id):
+        return self.ask('GET', f'/api/state?project={id}')[1]['project']
+
+    def step(self, id, step):
+        return next(s for s in self.view(id)['steps'] if s['id'] == step)
+
+    def make(self, id, step, **b):
+        j = wait(self.do('run', project=id, step=step, **b)['job'])
+        self.assertEqual(j['status'], 'done', j.get('error'))
+        return self.step(id, step)
+
+    def test_create_copy_delete(self):
+        a = self.new()
+        self.assertEqual(self.view(a)['title'], 'Ü "Test" <b>')
+        for bad in ('', 'a b', '../x', 'x\n', 'ü', a, '-x', 'a' * 65):
+            self.do('create', 400, id=bad, kind='reel')
+        self.do('create', 400, id='zz', kind='nonsense')
+        self.do('settings', project=a, values={'fps': 60})
+        self.do('note', project=a, step='draft', text='only in the original')
+        b = 'copy_of_it'
+        self.do('create', id=b, kind='copy', source=a, title='Copy')
+        v = self.view(b)
+        self.assertEqual((v['title'], v['settings']['fps'], v['notes'], v['kind']), ('Copy', 60, [], 'car'))
+        where = self.do('delete', project=b)['where']
+        self.assertTrue((TMP / where / 'reel.json').exists())
+        self.assertNotIn(b, [p['id'] for p in self.ask('GET', '/api/state')[1]['projects']])
+        self.do('delete', 400, project=b)
+
+    def test_settings(self):
+        a = self.new()
+        for bad in ({'fps': 31}, {'width': 1081}, {'width': 10}, {'grain': 'x'}, {'fps': True}, {'nice': 3}, {'what': 1}, {'draft_samples': 1.5}):
+            self.do('settings', 400, project=a, values=bad)
+        self.assertEqual(self.ask('POST', '/api/settings', raw='{"project": "%s", "values": {"width": 1e999}}' % a)[0], 400)
+        self.do('settings', project=a, values={'width': 1920, 'height': 1080})
+        self.assertEqual(self.view(a)['own_settings'], {'width': 1920, 'height': 1080})
+        self.do('settings', project=a, values={'width': None, 'height': None})
+        self.assertEqual(self.view(a)['own_settings'], {})
+        old = self.ask('GET', '/api/state')[1]['defaults']
+        self.do('defaults', values={'grain': 7})
+        self.assertEqual(self.view(a)['settings']['grain'], 7)
+        self.do('defaults', values={'grain': None})
+        self.assertEqual(self.ask('GET', '/api/state')[1]['defaults'], old)
+
+    def test_video_details(self):
+        a = self.new()
+        self.do('video', project=a, title='New', bpm=128.5, skip=['stills', 'test'])
+        v = self.view(a)
+        self.assertEqual((v['title'], v['music']['bpm'], [s['id'] for s in v['steps']]), ('New', 128.5, ['preview', 'draft', 'final']))
+        for bad in (dict(title=' '), dict(bpm=20), dict(bpm='x'), dict(song='../../etc/passwd'), dict(skip=['final']), dict(plate=['zz', '1'])):
+            self.do('video', 400, project=a, **bad)
+        self.do('video', project=a, bpm=None, skip=[])
+        self.assertIsNone(self.view(a)['music']['bpm'])
+
+    def test_song_upload(self):
+        a, song = self.new(), (TMP / 'music/industrial_cinematic.mp3').read_bytes()
+        up = lambda name, data=song: self.ask('POST', f'/api/upload?project={a}&name=' + quote(name), raw=data)
+        code, d = up('Für [Dich] #1 – Remix!.mp3')
+        self.assertEqual((code, d['path']), (200, 'assets/music/Für _Dich_ _1 _ Remix_.mp3'))
+        self.do('video', project=a, song=d['path'])
+        self.assertGreater(len(self.ask('GET', f'/api/peaks?project={a}')[1]['peaks']), 10)
+        for n, data in (('Für [Dich] #1 – Remix!.mp3', song), ('x.exe', song), ('empty.mp3', b''), ('../../up.sh', song)):
+            self.assertEqual(up(n, data)[0], 400, n)
+        self.assertEqual(up('../../up.mp3')[1]['path'], 'assets/music/up.mp3')
+
+    def test_steps_and_gate(self):
+        a = self.new()
+        self.do('run', 400, project=a, step='final')
+        self.do('run', 400, project=a, step='voice')
+        self.do('run', 400, project=a, step='stills', frames=[0])
+        self.assertEqual(len(self.make(a, 'stills')['result']['files']), 2)
+        self.assertEqual(self.make(a, 'preview')['state'], 'ready')
+        k = self.make(a, 'draft')['key']
+        self.do('approve', 400, project=a, step='draft', key='draft-0000000000000000', on=True)
+        self.do('approve', project=a, step='draft', key=k, on=True)
+        self.assertEqual((self.step(a, 'draft')['state'], self.step(a, 'final')['gate']), ('approved', None))
+        self.make(a, 'test')
+        f = self.make(a, 'final')
+        self.assertEqual(f['result']['total'], 12)
+        self.do('approve', project=a, step='draft', key=k, on=False)
+        self.assertTrue(self.step(a, 'final')['gate'])
+        self.do('settings', project=a, values={'draft_percent': 30})
+        d = self.step(a, 'draft')
+        self.assertEqual((d['state'], d['why'] != []), ('outdated', True))
+
+    def test_versions(self):
+        a = self.new()
+        n = self.do('save_version', project=a, note='one')['n']
+        cut = TMP / 'videos' / a / 'scripts/cut.py'
+        first = cut.read_text()
+        cut.write_text(first + '# two\n')
+        self.assertTrue(self.view(a)['unsaved'])
+        saved = self.do('restore', project=a, n=n)['saved']
+        self.assertEqual((cut.read_text(), self.view(a)['head'], saved != n), (first, n, True))
+        self.do('restore', project=a, n=saved)                              # step forward
+        self.assertTrue(cut.read_text().endswith('# two\n'))
+        self.do('name_version', project=a, n=saved, note='zwei')
+        self.assertEqual({v['n']: v['note'] for v in self.view(a)['versions']}, {n: 'one', saved: 'zwei'})
+        self.do('restore', 400, project=a, n=99)
+
+    def test_comments(self):
+        a = self.new()
+        k = self.make(a, 'draft')['key']
+        n = self.do('note', project=a, step='draft', text='darker', result=k, frame=8, x=.5, y=2)
+        self.assertEqual((n['pin'], n['shot'], n['status']), ([.5, 1.0], 'B', 'draft'))
+        for bad in (dict(text=' '), dict(text='x', step='nope'), dict(text='x', result='draft-0'), dict(text='x', frame=-1)):
+            self.do('note', 400, **{**dict(project=a, step='draft'), **bad})
+        self.assertEqual(self.do('notes_send', project=a)['sent'], 1)
+        self.do('notes_send', 400, project=a)
+        self.do('note_status', project=a, id=n['id'], status='answered')
+        self.do('note_reply', project=a, id=n['id'], text='not yet')
+        self.assertEqual(self.view(a)['notes'][0]['status'], 'draft')
+        self.do('note_status', 400, project=a, id=n['id'], status='?')
+        self.do('note_delete', project=a, id=n['id'])
+        self.assertEqual(self.view(a)['notes'], [])
+
+    def test_script(self):
+        a = self.new('explainer', voice=False)
+        h = self.view(a)['script']['hash']
+        for bad in ([], [['', 1]], [['x', -1]], [['x', '1']], 'x'):
+            self.do('script', 400, project=a, hash=h, data={'lines': bad})
+        h2 = self.do('script', project=a, hash=h, data={'lines': [['Grüezi <b>', .3]]})['hash']
+        self.do('script', 400, project=a, hash=h, data={'lines': [['older page', .3]]})
+        self.assertEqual((self.view(a)['script']['hash'], self.view(a)['script']['data']['lines'][0][0]), (h2, 'Grüezi <b>'))
+
+    def test_clean_and_log(self):
+        a = self.new()
+        j = self.do('run', project=a, step='draft')['job']
+        self.do('run', 400, project=a, step='draft')
+        self.do('delete', 400, project=a)
+        wait(j)
+        self.do('settings', project=a, values={'draft_percent': 20})
+        self.make(a, 'draft')
+        st = self.ask('GET', f'/api/storage?project={a}')[1]
+        old = [f['name'] for f in st['frames'] if not f['current']]
+        self.assertEqual(len(old), 1)
+        self.assertGreater(self.do('clean', project=a, names=old)['freed'], 0)
+        self.do('clean', 400, project=a, names=['../../scripts'])
+        self.assertIn('SHOT 12', self.ask('GET', f'/api/log?job={j}&from=0')[1]['text'])
+        self.assertEqual(self.ask('GET', '/api/log?job=../x&from=0')[0], 400)
+        self.do('stop', 400, job=j)
+
+    def test_terminal(self):
+        a, b = self.new(), self.new()
+        cli = lambda *x: subprocess.run([sys.executable, '-m', 'app', *x], cwd=REPO, env={**os.environ, 'STUDIO_ROOT': str(TMP), 'FAKE_SLEEP': '1'}, capture_output=True, text=True, timeout=40)
+        for v in (a, b):
+            self.assertEqual(cli('run', v, 'draft', '--no-wait').returncode, 0)
+        r = cli('stop', a)
+        self.assertEqual((r.returncode, 'stopped' in r.stdout), (0, True), r.stderr)
+        self.assertEqual({j['project'] for j in self.ask('GET', '/api/state')[1]['jobs']} & {a, b}, {b})
+        self.assertEqual(cli('stop', a).returncode, 1)
+        self.assertEqual(cli('stop', b).returncode, 0)
+        for x in (['list'], ['status', a], ['versions', a], ['notes', a], ['help']):
+            self.assertEqual(cli(*x).returncode, 0, x)
+        self.assertEqual(cli('status', 'nope').returncode, 1)
+        self.assertEqual(cli('delete', b).returncode, 0)
 
 
 if __name__ == '__main__':

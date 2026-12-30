@@ -13,6 +13,7 @@ _TABLE = [
     ('grain', 'Film grain', 'Picture', 'int', 0, dict(min=0, max=30, help='0 = none. 5 looks like a clean camera.')),
     ('captions', 'Captions', 'Picture', 'bool', True, dict(help='Word by word, only for videos with a voice.')),
     ('preview_percent', 'Motion preview size', 'Preview', 'int', 25, dict(min=10, max=100, unit='%')),
+    ('preview_look', 'Motion preview look', 'Preview', 'choice', 'lit', dict(choices=['solid', 'lit'], help='solid = plain colours without light, quick even for heavy scenes. lit = with lights and shadows, slow with many lights.')),
     ('stills_percent', 'Stills size', 'Preview', 'int', 40, dict(min=10, max=100, unit='%')),
     ('stills_samples', 'Stills samples', 'Preview', 'int', 16, dict(min=1, max=4096)),
     ('draft_percent', 'Draft size', 'Draft', 'int', 50, dict(min=10, max=100, unit='%')),
@@ -34,7 +35,7 @@ _TABLE = [
 ]
 SCHEMA = [dict(key=k, label=l, group=g, type=t, default=d, scope=x.pop('scope', 'video'), **x) for k, l, g, t, d, x in _TABLE]
 BY_KEY = {s['key']: s for s in SCHEMA}
-KIND = {'car': dict(draft_samples=12, final_samples=0, grain=5, final_format='png'), 'explainer': {}}
+KIND = {'car': dict(preview_look='solid', draft_samples=12, final_samples=0, grain=5, final_format='png'), 'explainer': {}}
 PRESETS = [
     dict(name='Shorts, Reels, TikTok', width=1080, height=1920), dict(name='Vertical 1440p', width=1440, height=2560),
     dict(name='Vertical 4K', width=2160, height=3840), dict(name='Vertical 720p', width=720, height=1280),
@@ -59,7 +60,7 @@ def check(values, scope='video'):
             out[k] = None
             continue
         if s['type'] == 'int':
-            if isinstance(v, bool) or not isinstance(v, (int, float)) or v != int(v):
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or abs(v) > 1e9 or v != int(v):
                 raise StudioError(f'{s["label"]} must be a whole number')
             v = int(v)
             if not s['min'] <= v <= s['max']:

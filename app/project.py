@@ -3,7 +3,7 @@
 A result belongs to the exact inputs it was made from (scripts, settings, songs, Blender version). Its key is the
 hash of those inputs. So "outdated" is never guessed from file times, and going back to an old version makes the
 old results current again without rendering anything."""
-import os, re, shutil
+import os, re, shutil, time
 from pathlib import Path
 from . import settings as st
 from .core import (ID_RE, ROOT, STATE, VIDEOS, FileLock, StudioError, big_file_sign, data_hash, file_hash, is_locked,
@@ -34,6 +34,13 @@ CAR_TEMPLATE = {
         {'id': 'look', 'label': 'Light and colour', 'script': 'scripts/rs6_look.py', 'on': 'build/rs6_snow.blend', 'out': 'build/rs6_final.blend'}],
     'timing_from': 'anim', 'preview_from': 'play', 'final_from': 'look',
 }
+REEL_TEMPLATE = {                                                          # a small one of the same kind: cubes, no assets to get
+    'kind': 'car', 'music': {'file': 'music/industrial_cinematic.mp3', 'bpm': None},
+    'chain': [
+        {'id': 'scene', 'label': 'Scene', 'script': 'scripts/scene.py', 'out': 'build/scene.blend'},
+        {'id': 'cut', 'label': 'Cameras and cuts', 'script': 'scripts/cut.py', 'on': 'build/scene.blend', 'out': 'build/cut.blend'}],
+    'timing_from': 'cut', 'preview_from': 'cut', 'final_from': 'cut',
+}
 TEXT = {  # step -> label, what it is for
     'script': ('Script', 'What is said, and the sources for it'), 'voice': ('Voice', 'Speech and word timing'),
     'preview': ('Motion', 'Rough moving version: judge cuts and cameras'), 'stills': ('Look', 'One real picture per shot: judge light, colour, details'),
@@ -53,12 +60,12 @@ class Stage:
 def all_ids():
     if not VIDEOS.is_dir():
         return []
-    return sorted(p.name for p in VIDEOS.iterdir() if p.is_dir() and ID_RE.match(p.name) and ((p / 'reel.json').is_file() or (p / 'script.json').is_file()))
+    return sorted(p.name for p in VIDEOS.iterdir() if p.is_dir() and ID_RE.fullmatch(p.name) and ((p / 'reel.json').is_file() or (p / 'script.json').is_file()))
 
 
 class Project:
     def __init__(self, id, engine=None):
-        if not isinstance(id, str) or not ID_RE.match(id):
+        if not isinstance(id, str) or not ID_RE.fullmatch(id):
             raise StudioError('a video name may only contain letters, numbers, - and _')
         self.id, self.dir = id, VIDEOS / id
         self.data = read_json(self.dir / 'reel.json') or {}
@@ -167,7 +174,7 @@ class Project:
     def _car(self):
         out, prev, needed = [], None, {n['path']: big_file_sign(self.path(n['path'])) for n in self.needs() if not n.get('song')}
         for c in self.data.get('chain') or []:
-            if not isinstance(c, dict) or not ID_RE.match(str(c.get('id'))) or not str(c.get('script', '')).startswith('scripts/') or '..' in c['script'] or c['id'] == 'info':
+            if not isinstance(c, dict) or not ID_RE.fullmatch(str(c.get('id'))) or not str(c.get('script', '')).startswith('scripts/') or '..' in c['script'] or c['id'] == 'info':
                 raise StudioError(f'{self.id}: every "chain" entry in reel.json needs an "id" and a "script" in scripts/')
             outs = _list(c.get('out'))
             if not outs or any(os.path.isabs(o) or '..' in o.split('/') or o.split('/')[0] not in ('build', 'assets') for o in outs):
@@ -284,13 +291,13 @@ class Project:
         q = {'preview': ('preview', 0), 'stills': ('stills', s['stills_samples']), 'draft': ('draft', s['draft_samples'])}.get(step, ('final', s['final_samples']))
         engine = 'blender' if step == 'preview' else s['engine']
         fmt = s['final_format'] if q[0] == 'final' and engine == 'blender' else 'jpg'
-        return dict(size=[s['width'], s['height']], percent=s[f'{q[0]}_percent'], samples=q[1], engine=engine, format=fmt, fast=step == 'preview', fps=s['fps'])
+        return dict(size=[s['width'], s['height']], percent=s[f'{q[0]}_percent'], samples=q[1], engine=engine, format=fmt, fast=(s['preview_look'] if step == 'preview' else ''), fps=s['fps'])
 
     def frame_inputs(self, step):
         spec, stage = self.frame_spec(step), self.scene_stage(step)
         code = RENDER_CODE + (UNREAL_CODE if spec['engine'] == 'unreal' else [])
         return {**self.stage_inputs(stage.id), 'Resolution': f'{spec["size"][0]}x{spec["size"][1]}', 'Frames per second': str(spec['fps']), 'Size': f'{spec["percent"]}%', 'Samples': str(spec['samples']),
-                'Engine': spec['engine'], 'Frame files': spec['format'], **{c: file_hash(ROOT / c) for c in code}}
+                'Engine': spec['engine'], 'Frame files': spec['format'], **({'Look': spec['fast']} if spec['fast'] else {}), **{c: file_hash(ROOT / c) for c in code}}
 
     def frame_key(self, step):
         """Test frames share the folder with the final, so the final does not render them again."""
@@ -521,7 +528,7 @@ def differences(old, new):
 
 def create(id, kind, title='', source=None, voice=True):
     """New video folder: a copy of another one, or from the built-in example."""
-    if not isinstance(id, str) or not ID_RE.match(id):
+    if not isinstance(id, str) or not ID_RE.fullmatch(id):
         raise StudioError('Use only letters, numbers, - and _ for the folder name (no spaces).')
     dst = VIDEOS / id
     with FileLock(STATE / 'create.lock'):
@@ -541,6 +548,9 @@ def create(id, kind, title='', source=None, voice=True):
                 for p in [*sorted((ROOT / 'scripts').glob('rs6_*.py')), ROOT / 'scripts/swiss_arms.py', ROOT / 'scripts/swiss_plate.py']:
                     shutil.copy2(p, tmp / 'scripts' / p.name)
                 data = dict(CAR_TEMPLATE)
+            elif kind == 'reel':
+                shutil.copytree(ROOT / 'app/starter_reel', tmp / 'scripts', ignore=shutil.ignore_patterns('__pycache__'))
+                data = dict(REEL_TEMPLATE)
             elif kind == 'explainer':
                 tmp.mkdir(parents=True)
                 data = {'kind': 'explainer'}
@@ -548,7 +558,7 @@ def create(id, kind, title='', source=None, voice=True):
                 (tmp / 'facts.md').write_text('# Sources\n\n', encoding='utf-8')
                 shutil.copy2(ROOT / 'app/starter_scene.py', tmp / 'scene.py')
             else:
-                raise StudioError('Choose a car reel or an explainer.')
+                raise StudioError('Choose car, reel or explainer.')
             data['title'] = title or id
             if not voice and data['kind'] == 'explainer':
                 data['voice'] = False
@@ -560,6 +570,19 @@ def create(id, kind, title='', source=None, voice=True):
             shutil.rmtree(tmp, ignore_errors=True)
             raise
     return Project(id)
+
+
+def delete(id):
+    """Move a video to .studio/trash, so a wrong click costs nothing. Returns where it is."""
+    from . import jobs
+    p = Project(id)
+    with FileLock(STATE / 'start.lock'):                                   # no job can start in between
+        if jobs.active(id):
+            raise StudioError('This video is being rendered or waits for it. Stop that first.')
+        d = STATE / 'trash' / f'{id}_{time.strftime("%Y%m%d-%H%M%S")}'
+        d.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(p.dir, d)
+    return d
 
 
 def _list(v):

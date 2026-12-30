@@ -152,6 +152,10 @@ scripts/get_assets.sh rs6      # downloads trees, snow and sky (about 730 MB), t
 ./studio new 03_my_rs6 car     # your own copy of the scene in videos/03_my_rs6, or File > New Video on the page
 ./studio run 03_my_rs6 preview # cameras and cuts with the song
 ```
+No car yet, or just trying things out? `./studio new 04_try reel` makes a small music reel with three cubes. It needs no downloads and renders in seconds.
+
+The motion preview of a reel shows plain colours without light, so it is quick even for heavy scenes. Image > Image Size and Quality > Motion preview look switches to `lit`.
+
 Every reel has its own scripts, scene files and versions, so several never get in each other's way. The old way without the studio still works: `scripts/rs6_from_zero.sh`, then `scripts/rs6_draft.sh`.
 
 For the model you need a free Sketchfab account. It is **not for commercial use**, see [LICENSES.md](LICENSES.md).
@@ -167,7 +171,7 @@ For the model you need a free Sketchfab account. It is **not for commercial use*
 | `videos/` | one folder per video |
 | `kit/`, `pipeline/` | shared parts: 3D building blocks, voice, captions, sound, frames |
 | `scripts/` | the RS6 car reel, the template for new car reels |
-| `tests/` | `python3 -m unittest discover tests` |
+| `tests/` | `python3 -m unittest discover tests` (no Blender), `python3 tests/real_cubes.py` (real Blender, tiny cubes). What is checked how: `docs/inventory.md` |
 | `unreal/` | takes a Blender scene over into Unreal and renders it |
 
 ## If something goes wrong

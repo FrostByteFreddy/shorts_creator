@@ -1,5 +1,5 @@
 """The web server. Only reachable from this PC, and only with the key that ./studio puts into the link."""
-import hmac, json, mimetypes, os, re, secrets, shutil, subprocess, sys, threading, time, webbrowser
+import hmac, json, mimetypes, os, re, secrets, shutil, subprocess, sys, threading, time, unicodedata, webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from . import feedback, jobs
 from . import settings as st
 from .core import ROOT, STATE, FileLock, StudioError, disk_use, file_hash, now, read_json, tool_version, write_json, write_text
-from .project import ORDER, TEXT, Project, all_ids, create, differences
+from .project import ORDER, TEXT, Project, all_ids, create, delete, differences
 
 WEB = Path(__file__).parent / 'web'
 AUDIO = {'.wav', '.mp3', '.flac', '.m4a', '.ogg', '.aac'}
@@ -149,7 +149,7 @@ def card(id):
 
 
 def snapshot(project, monitor):
-    out = dict(projects=[card(i) for i in all_ids()], jobs=[job_view(j) for j in jobs.active()], system=monitor.get(), defaults=st.merged(None, None)[0], now=now())
+    out = dict(projects=[card(i) for i in all_ids()], jobs=[job_view(j) for j in jobs.active()], system=monitor.get(), defaults=st.merged(None, None)[0], defaults_own=st.user_defaults(), now=now())
     if project:
         try:
             out['project'] = project_view(project)
@@ -170,12 +170,12 @@ def songs():
 _peaks = {}
 
 
-def peaks(path, n=900):
-    """Loudness outline of a song for the timeline."""
-    key = (str(path), file_hash(path))
+def peaks(path, seconds=None, n=900):
+    """Loudness outline of a song for the timeline, only the part the video uses."""
+    key = (str(path), file_hash(path), seconds)
     if key not in _peaks:
         import array
-        r = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(path), '-ac', '1', '-ar', '4000', '-f', 's16le', '-'], capture_output=True, stdin=subprocess.DEVNULL, env=jobs.tool_env(), timeout=60).stdout
+        r = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(path), *(['-t', str(seconds)] if seconds else []), '-ac', '1', '-ar', '4000', '-f', 's16le', '-'], capture_output=True, stdin=subprocess.DEVNULL, env=jobs.tool_env(), timeout=60).stdout
         a = array.array('h', r[:len(r) // 2 * 2])
         step = max(1, len(a) // n)
         _peaks[key] = dict(seconds=len(a) / 4000, peaks=[round(max(map(abs, a[i:i + step])) / 32768, 3) for i in range(0, len(a) - step + 1, step)])
@@ -307,6 +307,9 @@ class Actions:
     def create(self, b):
         return dict(id=create(b['id'], b.get('kind'), str(b.get('title') or '').strip()[:200], b.get('source') or None, bool(b.get('voice', True))).id)
 
+    def delete(self, b):
+        return dict(where=str(delete(b['project']).relative_to(ROOT)))
+
     def clean(self, b):
         """Delete frame folders by name. Finished videos stay."""
         p, freed = Project(b['project']), 0
@@ -415,7 +418,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/peaks':
             m = Project(q.get('project')).music()
             f = Project(q.get('project')).path(m['file']) if m else None
-            return self.reply(peaks(f) if f and f.is_file() else dict(seconds=0, peaks=[]))
+            return self.reply(peaks(f, int(q['seconds']) if re.fullmatch(r'[1-9]\d{0,4}', q.get('seconds', '')) else None) if f and f.is_file() else dict(seconds=0, peaks=[]))
         m = re.fullmatch(r'/media/([\w-]+)/(results|frames)/([\w-]+)/([\w-]+\.\w+)', path)
         if m:
             p = Project(m[1])
@@ -545,8 +548,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.fail(f'A {Path(q["path"]).suffix} file is needed here.')
             dst = p.path(n['path'])
         else:
-            if Path(name).suffix.lower() not in AUDIO or not re.fullmatch(r'[\w][\w .()&+,\'-]*', name):
-                return self.fail('Songs can be ' + ', '.join(sorted(AUDIO)) + '. Rename the file if it has unusual characters.')
+            if Path(name).suffix.lower() not in AUDIO:
+                return self.fail('Songs can be ' + ', '.join(sorted(AUDIO)) + '.')
+            name = re.sub(r"[^\w .()&+,'-]+", '_', unicodedata.normalize('NFC', name)).lstrip(' .-')[-150:]
             dst = ROOT / 'assets/music' / name
         if dst.exists():
             return self.fail(f'{dst.relative_to(ROOT)} is already there. Rename your file, or delete the old one yourself.')

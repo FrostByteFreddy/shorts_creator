@@ -3,18 +3,19 @@
 ./studio list                 all videos and what is next
 ./studio status VIDEO         steps, results, open notes
 ./studio run VIDEO STEP [--frames f,f] [--force] [--fresh] [--no-wait]
-./studio stop [JOB]           stop the running job, finished frames are kept
+./studio stop [VIDEO | JOB]   stop what is running or waiting, finished frames are kept
 ./studio notes VIDEO          open feedback of the user, with the picture it belongs to
 ./studio wait VIDEO           waits until the user sends feedback, then prints it
 ./studio working VIDEO NOTE   tell the page you are on it
 ./studio reply VIDEO NOTE "what you changed"
 ./studio save VIDEO ["name"]  save the current files as a version
 ./studio versions VIDEO       |   ./studio restore VIDEO N
-./studio new VIDEO car|explainer [--title T] [--from OTHER] [--no-voice]"""
+./studio new VIDEO car|reel|explainer [--title T] [--from OTHER] [--no-voice]      car = the RS6, reel = small starter with cubes
+./studio delete VIDEO         moves it to .studio/trash"""
 import argparse, os, sys, time
 from . import feedback, jobs
 from .core import ROOT, StudioError
-from .project import TEXT, Project, all_ids, create, differences
+from .project import TEXT, Project, all_ids, create, delete, differences
 
 
 def span(s):
@@ -128,10 +129,21 @@ def main(argv):
         a.add_argument('job', nargs='?')
         o = a.parse_args(rest)
         run = jobs.active()
-        if not o.job and len(run) != 1:
-            raise StudioError('Nothing is running.' if not run else 'Several jobs, say which one: ' + ', '.join(f'{j["id"]} ({j["title"]}: {j["label"]})' for j in run))
-        jobs.stop(o.job or run[0]['id'])
-        print('stopping, finished frames are kept')
+        pick = [j for j in run if o.job in (None, j['id'], j['project'])]
+        if not pick:
+            raise StudioError('Nothing is running.' if not run else f'{o.job} is not running. Running or waiting: ' + ', '.join(f'{j["project"]} {j["label"]} ({j["id"]})' for j in run))
+        if not o.job and len(run) > 1:
+            raise StudioError('Several jobs, say which video: ' + ', '.join(f'{j["project"]} {j["label"]} ({j["id"]})' for j in run))
+        for j in pick:
+            jobs.stop(j['id'])
+        end = time.time() + 25                                             # only say "stopped" once it is true
+        while time.time() < end and any(jobs.load(j['id'])['status'] in jobs.ACTIVE for j in pick):
+            time.sleep(.2)
+        left = [j for j in pick if jobs.load(j['id'])['status'] in jobs.ACTIVE]
+        for j in pick:
+            print(f'{j["project"]} {j["label"]}: ' + ('still stopping' if j in left else 'stopped, finished frames are kept'))
+        if left:
+            return 1
         return 0
     a.add_argument('video')
     if cmd == 'run':
@@ -167,12 +179,14 @@ def main(argv):
         a.add_argument('name', nargs='?')
     if cmd == 'restore':
         a.add_argument('n', type=int)
-    if cmd not in ('status', 'notes', 'wait', 'working', 'reply', 'save', 'versions', 'restore'):
+    if cmd not in ('status', 'notes', 'wait', 'working', 'reply', 'save', 'versions', 'restore', 'delete'):
         print(__doc__)
         return 1
     o = a.parse_args(rest)
     p = Project(o.video)
-    if cmd == 'status':
+    if cmd == 'delete':
+        print('moved to', delete(o.video))
+    elif cmd == 'status':
         status(p)
         show_notes(p)
     elif cmd == 'notes':

@@ -12,7 +12,8 @@ Makes vertical videos (1080x1920, 30 fps) by script: car reels cut to music, and
 - Car reels run in `videos/ID/work/`, which looks like the project root to the scripts (own `build/` and `scripts/`, shared assets). Change `videos/ID/scripts/`, never the template in `scripts/`, unless the user wants every new reel to have it.
 - Scripts read `REEL_FPS`, `REEL_BPM`, `REEL_SONG`, `REEL_SIZE` instead of fixed numbers. A setting a script mentions counts as its input.
 - Work on the user's comments: skill `studio-feedback`. Approving is ALWAYS the user's job, never use `--force` or `approval` settings to get around it.
-- Changes in `app/`: run `python3 -m unittest discover tests`.
+- Changes in `app/`: run `python3 -m unittest discover tests`. Changes in `pipeline/`, `kit/` or `app/jobs.py`: also `python3 tests/real_cubes.py` (real Blender with tiny cubes). `docs/inventory.md` lists what is checked how.
+- ALWAYS test with cubes (`./studio new NAME reel`), never with the RS6 scene: it takes the whole PC of the user.
 
 ## Engine
 - Scenes are ALWAYS built in Blender by a Python script. `ENGINE` only decides who renders the frames.

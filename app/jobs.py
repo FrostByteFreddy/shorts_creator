@@ -366,7 +366,12 @@ class Worker:
             time.sleep(1)
         self.state.update(status='running')
         self.state.pop('waiting', None)
+        p = Project(j['project'], j['engine'])                              # settings may have changed while another step was working
+        if j['frames']:
+            p.data['stills_frames'] = j['frames']
         try:
+            if not j['force'] and p.gate(step):
+                raise Failed(p.gate(step))
             self.build(p, step, building)
         finally:
             building.release()
@@ -379,7 +384,7 @@ class Worker:
         stages = p.with_deps(p.step_stages(step))
         keys = {s.id: p.stage_key(s.id) for s in stages}
         phases = [(s.id, s.label, f'{p.id}/stage/{s.id}') for s in stages]
-        self.rate_key = f'{p.id}/frame/{step if step != "test" else "final"}/{p.frame_spec(step)["engine"]}/{p.set["width"]}x{p.set["height"]}@{p.frame_spec(step)["percent"]}/{p.frame_spec(step)["samples"]}' if step not in NO_GPU else None
+        self.rate_key = f'{p.id}/frame/{step if step != "test" else "final"}/{p.frame_spec(step)["engine"]}/{p.set["width"]}x{p.set["height"]}@{p.frame_spec(step)["percent"]}/{p.frame_spec(step)["samples"] or p.frame_spec(step)["fast"]}' if step not in NO_GPU else None
         if step not in NO_GPU:
             phases.append(('frames', 'Render frames', self.rate_key))
         if step in ('preview', 'draft', 'final'):
@@ -481,10 +486,10 @@ class Worker:
             src = p.dir / 'audio/mix.wav' if p.kind == 'explainer' else p.path(m['file']) if m else None
             if src:
                 audio = self.dir / ('audio' + src.suffix)
-                link_or_copy(src, audio)
+                shutil.copy2(src, audio)                                   # a real copy: nobody can change it while we render
             if p.voice_on and p.set['captions']:
                 subs = self.dir / 'captions.ass'
-                link_or_copy(p.dir / 'audio/subs.ass', subs)
+                shutil.copy2(p.dir / 'audio/subs.ass', subs)
         building.release()
         self.state['pinned'] = True
         try:
@@ -492,7 +497,7 @@ class Worker:
         finally:
             pin.unlink(missing_ok=True)
         got = [f for f in frames if self.good(out / f'{f:04d}.{ext}')]
-        r.update(shots=info['shots'], fps=info['fps'], total=info['last'] - info['first'] + 1, size=[round(x * spec['percent'] / 100) for x in spec['size']], engine=spec['engine'], frame_dir=out.name)
+        r.update(shots=info['shots'], fps=info['fps'], total=info['last'] - info['first'] + 1, size=[int(x * spec['percent'] / 100) // (1 if step in ('stills', 'test') else 2) * (1 if step in ('stills', 'test') else 2) for x in spec['size']], engine=spec['engine'], frame_dir=out.name)
         rate = self.state['frames'].get('rate') or (read_json(STATS, {}) or {}).get(self.rate_key)
         r['rate'] = rate
         if step in ('stills', 'test'):
@@ -585,7 +590,7 @@ class Worker:
                     fr.update(rate=round(sum(self.shots[1:]) / len(self.shots[1:]), 3), measured=True)
         e = {**env, 'REEL_FORMAT': ext}
         if spec['fast']:
-            e['REEL_FAST'] = '1'
+            e['REEL_FAST'] = spec['fast']
         for t in range(1, 9):
             todo = [f for f in frames if not self.good(name(f))]
             if not todo:
@@ -604,6 +609,7 @@ class Worker:
                 if left == before:                                         # no progress at all: trying again changes nothing
                     raise
                 self.log(f'restart {t} after: {x}')
+                e['REEL_KEEP'] = '0'                                       # needs less memory
                 continue
         todo = [f for f in frames if not self.good(name(f))]
         if todo:
@@ -620,7 +626,7 @@ class Worker:
 
     def encode(self, p, step, frames_dir, ext, frames, fps, audio, subs, out):
         s = p.set
-        vf = ['scale=trunc(iw/2)*2:trunc(ih/2)*2:flags=lanczos']
+        vf = ['scale=trunc(iw/2)*2:trunc(ih/2)*2:flags=lanczos', 'setsar=1']
         if subs:                                                           # run inside the job folder, so no path needs quoting inside the filter
             link = self.dir / 'fonts'
             if not link.exists():

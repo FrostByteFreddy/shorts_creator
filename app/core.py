@@ -58,7 +58,7 @@ def file_hash(path):
         s = os.stat(path)
     except OSError:
         return '-'
-    key = (s.st_ino, s.st_size, s.st_mtime_ns)
+    key = (s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
     with _hash_lock:
         hit = _hashes.get(str(path))
     if hit and hit[0] == key:
@@ -72,8 +72,11 @@ def file_hash(path):
     return h.hexdigest()[:16]
 
 
+_signs = {}
+
+
 def big_file_sign(path):
-    """Models and songs can be huge: size and exact time are enough to notice a change. A folder counts with all its files."""
+    """Models and songs can be huge: size, exact time and a sample of the content are enough to notice a change. A folder counts with all its files."""
     try:
         s = os.stat(path)
         if os.path.isdir(path):
@@ -82,7 +85,16 @@ def big_file_sign(path):
                 dirs.sort()
                 parts += [(os.path.relpath(os.path.join(base, f), path), big_file_sign(os.path.join(base, f))) for f in sorted(files)]
             return data_hash(parts)
-        return f'{s.st_size}:{s.st_mtime_ns}'
+        now_, hit = (s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns), _signs.get(str(path))
+        if hit and hit[0] == now_:
+            return hit[1]
+        h = hashlib.sha256()
+        with open(path, 'rb') as f:
+            for at in sorted({0, s.st_size // 3, s.st_size * 2 // 3, max(0, s.st_size - 65536)}):
+                f.seek(at)
+                h.update(f.read(65536))
+        _signs[str(path)] = (now_, f'{s.st_size}:{s.st_mtime_ns}:{h.hexdigest()[:8]}')
+        return _signs[str(path)][1]
     except OSError:
         return '-'
 
