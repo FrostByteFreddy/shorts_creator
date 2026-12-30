@@ -1,6 +1,7 @@
 /* kit/kit.js   the three.js side of the kit, same habits as kit/bl.py: metres, Z up, angles in degrees, shots bound to the voice.
 A scene is scene.js:   import { box, mat, ... } from 'kit'
 export default ({ TM, T }) => { ...build once...; return { shots: [[second, from, to, look from, look to, lens]], sound: [['hit', 1.2]], draw(t) { ...place everything for second t... } } }
+With a shot list in the script the times come from there: export default ({ cut }) => ..., shots: { ticket: [from, to, look from, look to, lens] }, and cut.ticket.start, cut.ticket.end, cut.ticket.t(now) = 0..1 for the movement.
 draw(t) must give the same picture whenever it is asked for t: no counting up, no Math.random (use rnd), no clock. */
 import * as THREE from 'three'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
@@ -56,10 +57,15 @@ export const look = { background: '#1b2130', bloom: .35, bloomFrom: .85, exposur
 export async function use(id) { const c = B.cast[id]; if (!c) throw Error(`cast: ${id} is not known here. Write use('${id}') with the name in quotes and render through ./studio`); return (await import(`/files/cast/${id}.js`)).default(c.values) }
 
 // ---- what the studio calls
+function listed(cams, list) {                                              // cameras by the name of the shot, times from the shot list
+  const lost = list.filter(s => !cams[s.name]).map(s => s.name), more = Object.keys(cams).filter(n => !list.some(s => s.name === n)); if (lost.length || more.length) throw Error([lost.length && `no camera for the shots ${lost.join(', ')}`, more.length && `cameras for shots that are not in the shot list: ${more.join(', ')}`].filter(Boolean).join('. '))
+  return list.map(s => { const c = cams[s.name]; return [s.start, ...c.slice(0, 4), c[4] || 35, s.name] })
+}
 export async function open(canvas, W, H, scale = 1) {
   THREE.Object3D.DEFAULT_UP.set(0, 0, 1); const r = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }), w = W * scale, h = H * scale
   r.setPixelRatio(1); r.setSize(w, h, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.VSMShadowMap; r.toneMapping = THREE.NeutralToneMapping; r.localClippingEnabled = true
-  const made = await (await import('/files/scene.js')).default({ TM: B.timing, T: B.timing.total, lines: B.timing.lines }), total = round(B.timing.total * FPS), S = made.shots, cam = new THREE.PerspectiveCamera(40, W / H, .05, 4000); cam.up.set(0, 0, 1)
+  const list = B.timing.shots || [], cut = Object.fromEntries(list.map(s => [s.name, { ...s, long: s.end - s.start, t: now => clamp((now - s.start) / (s.end - s.start)) }]))
+  const made = await (await import('/files/scene.js')).default({ TM: B.timing, T: B.timing.total, lines: B.timing.lines, cut }), total = round(B.timing.total * FPS), S = Array.isArray(made.shots) ? made.shots : listed(made.shots, list), cam = new THREE.PerspectiveCamera(40, W / H, .05, 4000); cam.up.set(0, 0, 1)
   const first = S.map(s => round(s[0] * FPS) + 1), comp = new EffectComposer(r, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 })), glowing = new UnrealBloomPass(new THREE.Vector2(w, h), .3, .6, .85); comp.addPass(new RenderPass(scene, cam)); comp.addPass(glowing); comp.addPass(new OutputPass())
   function frame(f) {
     const i = max(0, first.findLastIndex(x => x <= f)), [, p0, p1, l0, l1, lens = 35] = S[i], last = i + 1 < S.length ? first[i + 1] - 1 : total, k = (f - first[i]) / max(1, last - first[i]), t = (f - 1) / FPS

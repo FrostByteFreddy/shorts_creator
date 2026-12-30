@@ -5,7 +5,7 @@ hash of those inputs. So "outdated" is never guessed from file times, and going 
 old results current again without rendering anything."""
 import json, os, re, shutil, time
 from pathlib import Path
-from . import settings as st
+from . import settings as st, story
 from .core import (CAST, ID_RE, ROOT, STATE, VIDEOS, FileLock, StudioError, big_file_sign, data_hash, file_hash, is_locked,
                    link_or_copy, now, read_json, tool_version, write_json, sync)
 
@@ -44,16 +44,18 @@ REEL_TEMPLATE = {                                                          # a s
     'timing_from': 'cut', 'preview_from': 'cut', 'final_from': 'cut',
 }
 TEXT = {  # step -> label, what it is for
+    'story': ('Story', 'What kind of video, what happens in it, and why anybody would watch'),
     'script': ('Script', 'What is said, and the sources for it'), 'voice': ('Voice', 'Speech and word timing'),
     'preview': ('Motion', 'Rough moving version: judge cuts and cameras'), 'stills': ('Look', 'One real picture per shot: judge light, colour, details'),
     'mix': ('Sound', 'Voice, music and effects together'), 'draft': ('Draft', 'The whole video, small and quick'),
     'test': ('Test frames', 'A few frames in final quality: the real render time'), 'final': ('Final', 'Full quality'),
-    'board': ('Storyboard', 'The whole film with the real voice, one simple picture per idea')}
+    'board': ('Storyboard', 'Voice, cuts and sound with simple pictures. Is it interesting, or not yet')}
 WHAT = {'character': 'Character', 'object': 'Object', 'room': 'Room'}         # kinds of cast members
 ASKS = re.compile(r'''\bcast\b|import\s*\{[^}]*\buse\b[^}]*\}\s*from\s*['"]kit['"]''')      # Python takes use() from kit/cast.py, three.js scenes from the kit
 USES = re.compile(r'''\buse\(\s*['"]([A-Za-z0-9][A-Za-z0-9_-]*)['"]''')
-ORDER = {'film': ['script', 'board', 'draft', 'final'], 'cast': ['stills', 'preview'], 'car': ['preview', 'stills', 'draft', 'test', 'final'], 'explainer': ['script', 'voice', 'stills', 'mix', 'preview', 'draft', 'test', 'final']}
-NO_GPU = {'script', 'voice', 'mix', 'board'}
+ORDER = {'film': ['story', 'script', 'board', 'draft', 'final'], 'cast': ['stills', 'preview'], 'car': ['story', 'preview', 'stills', 'draft', 'test', 'final'], 'explainer': ['story', 'script', 'voice', 'board', 'stills', 'mix', 'preview', 'draft', 'test', 'final']}
+READ = {'story', 'script'}                                                  # written, not made
+NO_GPU = {'story', 'script', 'voice', 'mix', 'board'}
 
 
 def home(id):
@@ -109,6 +111,7 @@ class Project:
         self.id, self.dir, self.film = id, home(id), id.partition(PART)[0] if PART in id else None
         self.data = read_json(self.dir / 'reel.json') or {}
         self.script = read_json(self.dir / 'script.json') or {}
+        self.story = read_json(self.dir / 'story.json') if PART not in id else None      # only videos that were begun with a type of script. The others work as before
         if not self.data and not self.script:
             raise StudioError(f'there is no video called {id}')
         if not isinstance(self.data, dict) or not isinstance(self.script, dict):
@@ -347,14 +350,27 @@ class Project:
         code = lambda *f: {x: file_hash(ROOT / x) for x in f}
         ids = self.data.get('scenes') or []
         own = {'Order of the scenes': ', '.join(ids), 'Frames per second': str(self.set['fps']), **self._of_scenes(lambda s: s.stage_inputs('voice'))}
-        v, m = str(self.dir), self.music()
+        v, m, cut = str(self.dir), self.music(), any(story.has_shots(s.script.get('lines')) for s in self.scenes())
         out = [Stage('voice', 'Join the voices', [], {**own, **code('pipeline/narration.py')}, ['audio/voice.wav', 'audio/timing.json'], ['python3', 'pipeline/narration.py', v, *ids])]
-        if self.voice_on and self.set['captions']:
+        if self.voice_on and self.set['captions'] and any(l[0].strip() for s in self.scenes() for l in s.script.get('lines') or []):
             out.append(Stage('captions', 'Captions', ['voice'], {'Script: key words': data_hash(self.script.get('key_words')), 'Resolution': self.env()['REEL_SIZE'], **code('pipeline/subs.py')}, ['audio/subs.ass'], [str(ROOT / 'tools/whisper/bin/python'), '-W', 'ignore', 'pipeline/subs.py', v]))
         out.append(Stage('events', 'Collect the sounds', ['voice'], {**self._of_scenes(lambda s: s.stage_inputs('scene')), **code('pipeline/film_sound.py')}, ['audio/events.json'], ['python3', 'pipeline/film_sound.py', v]))
+        if cut:
+            return [*out, *self._cut(['voice'], self._of_scenes(lambda s: {'Shot list': data_hash(s.script.get('lines'))}), ['--film', v, *ids])]
         out.append(Stage('sound', 'Sound mix', ['events'], {'Song': f'{m["file"]} {big_file_sign(self.path(m["file"]))}' if m else 'none', **code('pipeline/mix.py')}, ['audio/mix.wav'], ['python3', 'pipeline/mix.py', v]))
         pics = {'Pictures': file_hash(self.dir / 'board.py') if (self.dir / 'board.py').is_file() else 'text only', **code('pipeline/board.py', 'kit/draw.py')}
         return [*out, Stage('board', 'Draw the pictures', ['voice'], pics, ['build/board.json'], ['python3', 'pipeline/board.py', v])]
+
+    def _cut(self, deps, lists, args):
+        """What a video with a shot list has: the list with real times, storyboard with sound, and the mix."""
+        v, m = str(self.dir), self.music()
+        code = lambda *f: {x: file_hash(ROOT / x) for x in f}
+        song = {'Song': f'{m["file"]} {big_file_sign(self.path(m["file"]))}' if m else 'none', 'Own sounds': data_hash([[f.name, big_file_sign(f)] for f in sorted((ROOT / 'assets/sounds').glob('*.*'))]), **code('pipeline/sound.py', 'pipeline/sounds.json')}
+        pics = {'Pictures': file_hash(self.dir / 'board.py') if (self.dir / 'board.py').is_file() else 'text only', 'Resolution': self.env()['REEL_SIZE'], **code('pipeline/animatic.py', 'kit/draw.py')}
+        return [Stage('shots', 'Shot list', deps, {**lists, **code('pipeline/shots.py')}, ['audio/shots.json'], ['python3', 'pipeline/shots.py', *args]),
+                Stage('guide', 'Sound for the storyboard', ['shots'], song, ['audio/guide.wav'], ['python3', 'pipeline/sound.py', v, '--guide']),
+                Stage('board', 'Draw the pictures', ['guide'], pics, ['build/board.json'], ['python3', 'pipeline/animatic.py', v]),
+                Stage('sound', 'Sound mix', ['shots', 'events' if self.kind == 'film' else 'scene'], song, ['audio/mix.wav'], ['python3', 'pipeline/sound.py', v])]
 
     def text_hash(self):
         """All text of a film: who edits it must have seen the same."""
@@ -406,19 +422,28 @@ class Project:
     def _explainer(self):
         v, S, py, out = str(self.dir), self.script, str(ROOT / 'tools/voice/bin/python'), []
         code = lambda *f: {x: file_hash(ROOT / x) for x in f}
-        said = {'Script: spoken lines': data_hash(S.get('lines'))}
-        if self.voice_on:
+        cut = story.has_shots(S.get('lines'))
+        plain = all(isinstance(l, list) and l and str(l[0]).strip() and not (len(l) > 2 and isinstance(l[2], dict)) for l in S.get('lines') or [])
+        said = {'Script: spoken lines': data_hash(story.spoken(S.get('lines')))}
+        if not plain:
+            own = {**said, **code('pipeline/speak.py'), **({'Script: voice': str(S.get('voice')), 'Script: speed': str(S.get('speed'))} if self.voice_on else {'Voice': 'off'})}
+            out.append(Stage('voice', 'Speech' if self.voice_on else 'Timing', [], own, [*(['audio/voice.wav'] if self.voice_on else []), 'audio/timing.json'], [py if self.voice_on else 'python3', 'pipeline/speak.py', v, *([] if self.voice_on else ['--silent'])]))
+        elif self.voice_on:
             out.append(Stage('voice', 'Speech', [], {**said, 'Script: voice': str(S.get('voice')), 'Script: speed': str(S.get('speed')), **code('pipeline/voice.py')}, ['audio/voice.wav', 'audio/timing.json'], [py, 'pipeline/voice.py', v]))
         else:
             out.append(Stage('voice', 'Timing', [], {**said, 'Voice': 'off', **code('pipeline/timing.py')}, ['audio/timing.json'], ['python3', 'pipeline/timing.py', v]))
-        if self.voice_on and self.set['captions']:
+        if self.voice_on and self.set['captions'] and any(str(l[0]).strip() for l in S.get('lines') or [] if l):
             out.append(Stage('captions', 'Captions', ['voice'], {'Script: key words': data_hash(S.get('key_words')), 'Resolution': self.env()['REEL_SIZE'], **code('pipeline/subs.py')}, ['audio/subs.ass'], [str(ROOT / 'tools/whisper/bin/python'), '-W', 'ignore', 'pipeline/subs.py', v]))
+        more = self._cut(['voice'], {'Shot list': data_hash(S.get('lines'))}, [v]) if cut else []
+        out += more[:1]
         if self.web:
-            out.append(Stage('scene', 'Scene', ['voice'], {**self._script_inputs(self.dir / 'scene.js'), 'Frames per second': str(self.set['fps']), **code('pipeline/three_frames.py')}, ['build/scene.three', 'build/scene.json', 'audio/events.json'], ['python3', 'pipeline/three_frames.py', 'build', v], gpu=True, scene='build/scene.three'))
+            out.append(Stage('scene', 'Scene', ['shots' if cut else 'voice'], {**self._script_inputs(self.dir / 'scene.js'), 'Frames per second': str(self.set['fps']), **code('pipeline/three_frames.py')}, ['build/scene.three', 'build/scene.json', 'audio/events.json'], ['python3', 'pipeline/three_frames.py', 'build', v], gpu=True, scene='build/scene.three'))
         else:
-            out.append(Stage('scene', 'Scene', ['voice'], {**self._script_inputs(self.dir / 'scene.py'), 'Blender': tool_version('blender') or '-'}, ['build/scene.blend', 'audio/events.json'], self._blender(str(self.dir / 'scene.py')), gpu=True, scene='build/scene.blend'))
+            out.append(Stage('scene', 'Scene', ['shots' if cut else 'voice'], {**self._script_inputs(self.dir / 'scene.py'), 'Blender': tool_version('blender') or '-'}, ['build/scene.blend', 'audio/events.json'], self._blender(str(self.dir / 'scene.py')), gpu=True, scene='build/scene.blend'))
             out.append(self._info('scene', str(self.dir / 'build/scene.blend'), None))
             out[-1].cmd[-1] = str(self.dir / 'build/scene.json')
+        if cut:
+            return [*out, *more[1:]]
         m = self.music()
         own = {'Song': f'{m["file"]} {big_file_sign(self.path(m["file"]))}' if m else 'none', **code('pipeline/mix.py')}
         out.append(Stage('sound', 'Sound mix', ['scene'], own, ['audio/mix.wav'], ['python3', 'pipeline/mix.py', v]))
@@ -461,6 +486,10 @@ class Project:
     def enabled(self, step):
         if self.film and step in ('script', 'voice'):                      # text and voice belong to the film
             return False
+        if step == 'story':
+            return bool(self.story)
+        if step == 'board' and self.kind == 'explainer' or step in ('voice', 'mix') and self.story:      # the storyboard has the voice and the sound in it
+            return bool(self.story) == (step == 'board')
         if step == 'voice':
             return self.voice_on
         return step not in (self.data.get('skip') or [])
@@ -470,8 +499,8 @@ class Project:
         car, S = self.kind == 'car', self.stages()
         audio = [] if car else ['sound', 'captions']
         if self.kind == 'film':
-            return {'board': ['board'], 'draft': [i for i in ('captions', 'sound') if i in S], 'final': [i for i in ('captions', 'sound') if i in S]}.get(step, [])
-        ids = {'script': [], 'voice': ['voice', 'captions'], 'mix': ['sound'],
+            return {'story': [], 'board': ['board'], 'draft': [i for i in ('captions', 'sound') if i in S], 'final': [i for i in ('captions', 'sound') if i in S]}.get(step, [])
+        ids = {'story': [], 'script': [], 'board': ['board'], 'voice': ['voice', 'captions'], 'mix': ['sound'],
                'preview': [self.data.get('preview_from') if car else 'scene', 'info', *audio],
                'stills': [self.data.get('final_from') if car else 'scene', 'info'],
                'test': [self.data.get('final_from') if car else 'scene', 'info']}.get(step, [self.data.get('final_from') if car else 'scene', 'info', *audio])
@@ -512,6 +541,8 @@ class Project:
         return self.meta / 'frames' / f'{"final" if step == "test" else step}-{self.frame_key(step)}'
 
     def inputs(self, step):
+        if step == 'story':
+            return {'story.json': file_hash(self.dir / 'story.json')}
         if step == 'script':
             text = {n: file_hash(self.dir / n) for n in ('script.json', 'facts.md') if (self.dir / n).exists()}
             return {**text, 'Scenes': self.text_hash()} if self.kind == 'film' else text
@@ -569,9 +600,11 @@ class Project:
     def approve(self, step, key, on):
         """key comes from the page: approving something the user did not look at must fail."""
         with self.lock():
-            if step == 'script':
-                if key != self.result_key('script'):
-                    raise StudioError('The script changed in the meantime. Read it again before you approve it.')
+            if step == 'story' and on and not story.ready(self.story):
+                raise StudioError('Write the idea in one sentence and what happens first.')
+            if step in READ:
+                if key != self.result_key(step):
+                    raise StudioError('The text changed in the meantime. Read it again before you approve it.')
                 version = self.snapshot()
                 write_json(self.result_dir(key) / 'result.json', dict(key=key, step=step, made=now(), inputs=self.inputs(step), files=[], version=version, checks=[], warnings=[]))
             r = self.result(key)
@@ -589,12 +622,14 @@ class Project:
 
     def gate(self, step):
         """Reason why a step may not start yet, or None."""
+        if step == 'board' and self.story and not any(story.has_shots(q.script.get('lines')) for q in (self.scenes() if self.kind == 'film' else [self])):
+            return 'The script says nothing about pictures and cuts yet'
         mode, ids = self.set['approval'], self.step_ids()
         if mode == 'never' or step not in ids:
             return None
         before = [s for s in ids[:ids.index(step)] if s != 'test']
         if mode == 'final':
-            before = ['draft'] if step == 'final' and 'draft' in before else []
+            before = ['draft'] if step == 'final' and 'draft' in before else ['board'] if step != 'final' and self.story and 'board' in before else ['story'] if step not in READ and step != 'final' and 'story' in before else []
         for s in before:
             r = self.result(self.result_key(s))
             if not r or not r.get('approved'):
@@ -790,8 +825,8 @@ def check_values(p, values):
     return out
 
 
-def create(id, kind, title='', source=None, voice=True, what='character'):
-    """New video folder: a copy of another one, or from the built-in example. kind cast: a new cast member in cast/."""
+def create(id, kind, title='', source=None, voice=True, what='character', plan=None):
+    """New video folder: a copy of another one, or from the built-in example. kind cast: a new cast member in cast/. plan: type of script and length, see app/story.py"""
     if not isinstance(id, str) or not ID_RE.fullmatch(id):
         raise StudioError('Use only letters, numbers, - and _ for the folder name (no spaces).')
     if PART in id or source and PART in source:
@@ -846,6 +881,8 @@ def create(id, kind, title='', source=None, voice=True, what='character'):
                 data['voice'] = False
             if source and (tmp / 'script.json').exists():
                 write_json(tmp / 'script.json', {**read_json(tmp / 'script.json'), 'title': title or id})
+            if plan and data['kind'] in ('explainer', 'film', 'car'):
+                write_json(tmp / 'story.json', plan)
             write_json(tmp / 'reel.json', data)
             os.replace(tmp, dst)
             if kind == 'film' and not source:

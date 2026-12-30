@@ -10,12 +10,14 @@
 ./studio reply VIDEO NOTE "what you changed"
 ./studio save VIDEO ["name"]  save the current files as a version
 ./studio versions VIDEO       |   ./studio restore VIDEO N
-./studio new VIDEO car|reel|explainer|film [--title T] [--from OTHER] [--no-voice]      car = the RS6, reel = small starter with cubes
+./studio new VIDEO car|reel|explainer|film [--title T] [--from OTHER] [--no-voice] [--type story|explainer|documentary|eerie|product|reel] [--seconds N]      car = the RS6, reel = small starter with cubes
+./studio check VIDEO          what a program can say about story and script: silence, rhythm, cuts, sounds, numbers
+./studio sounds               sounds a shot can have
 ./studio delete VIDEO         moves it to .studio/trash"""
 import argparse, os, subprocess, sys, time
-from . import feedback, jobs
+from . import feedback, jobs, story
 from .core import ROOT, StudioError
-from .project import TEXT, Project, all_ids, create, delete, differences
+from .project import READ, TEXT, Project, all_ids, create, delete, differences
 
 
 def span(s):
@@ -127,7 +129,7 @@ def status(p):
             print('  MISSING', m['path'], '-', m.get('how') or m.get('fetch', ''))
     for s in p.step_ids():
         r, all_ = p.result(p.result_key(s)), p.results(s)
-        word = 'approved' if r and r.get('approved') else 'ready to look at' if r else 'outdated' if all_ else 'to read' if s == 'script' else 'not made yet'
+        word = 'approved' if r and r.get('approved') else 'ready to look at' if r else 'outdated' if all_ else 'to read' if s in READ else 'not made yet'
         why = differences(all_[-1]['inputs'], p.inputs(s))[:3] if all_ and not r else []
         print(f'  {TEXT[s][0]:12} {word}' + (f'  ({"; ".join(why)})' if why else ''))
 
@@ -188,13 +190,19 @@ def main(argv):
         id = jobs.start(o.video, o.step, os.environ.get('ENGINE') or None, frames, o.force, o.fresh)
         print('job', id, flush=True)
         return 0 if o.no_wait else follow(id)
+    if cmd == 'sounds':
+        for k, v in story.SOUNDS.items():
+            print(f'{k:10} {v[0]}{", goes on for a while" if v[2:] else ""}')
+        return 0
     if cmd == 'new':
         a.add_argument('kind', nargs='?', default='explainer')
         a.add_argument('--title', default='')
         a.add_argument('--from', dest='source')
         a.add_argument('--no-voice', action='store_true')
+        a.add_argument('--type')
+        a.add_argument('--seconds', type=float)
         o = a.parse_args(rest)
-        print('made videos/' + create(o.video, o.kind, o.title, o.source, not o.no_voice).id)
+        print('made videos/' + create(o.video, o.kind, o.title, o.source, not o.no_voice, plan=story.new_story(o.type, o.seconds) if o.type else None).id)
         return 0
     if cmd in ('working', 'reply'):
         a.add_argument('note')
@@ -204,13 +212,21 @@ def main(argv):
         a.add_argument('name', nargs='?')
     if cmd == 'restore':
         a.add_argument('n', type=int)
-    if cmd not in ('status', 'notes', 'wait', 'working', 'reply', 'save', 'versions', 'restore', 'delete'):
+    if cmd not in ('status', 'notes', 'wait', 'working', 'reply', 'save', 'versions', 'restore', 'delete', 'check'):
         print(__doc__)
         return 1
     o = a.parse_args(rest)
     p = Project(o.video)
     if cmd == 'delete':
         print('moved to', delete(o.video))
+    elif cmd == 'check':
+        from .server import project_view
+        v = project_view(p.id)
+        if not p.story:
+            print('This video was begun without a type of script. Set one on the page, menu Video.')
+        for name, k in (('Story', (v.get('story') or {}).get('hints')), ('Script', v.get('script_hints'))):
+            for h in k or []:
+                print(f'{name}: {h}')
     elif cmd == 'status':
         status(p)
         show_notes(p)

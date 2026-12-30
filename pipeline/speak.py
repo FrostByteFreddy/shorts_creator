@@ -1,0 +1,29 @@
+"""tools/voice/bin/python pipeline/speak.py SCENE_DIR      like voice.py, for lines with silent moments and a pace of their own -> audio/voice.wav, audio/timing.json
+python3 pipeline/speak.py SCENE_DIR --silent             without a voice: only the times
+Spoken lines are kept in .studio/said, so only new sentences are spoken again."""
+import hashlib, json, os, sys, wave
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent)); from shots import guess, more
+D = Path(sys.argv[1]); S = json.loads((D / 'script.json').read_text(encoding='utf-8')); A = D / 'audio'; A.mkdir(exist_ok=True); SR = 24000
+if '--silent' in sys.argv: T = guess(S['lines']); T['lines'] = [{**l, 'start': round(l['start'], 3), 'end': round(l['end'], 3)} for l in T['lines']]
+else:
+    import numpy as np
+    keep = D / '.studio/said'; keep.mkdir(parents=True, exist_ok=True); voice, engine, used = S['voice'], None, set()
+    def say(text, speed):
+        global engine
+        f = keep / (hashlib.sha256(json.dumps([text, voice, speed]).encode()).hexdigest()[:24] + '.npy'); used.add(f.name)
+        if f.exists(): return np.load(f)
+        if not engine:
+            from kokoro_onnx import Kokoro
+            K = 'tools/kokoro'; v = np.fromfile(f'{K}/voices/{voice}.bin', 'f4').reshape(-1, 1, 256); np.savez(A / '.voices.npz', **{voice: v}); engine = Kokoro(f'{K}/onnx/model.onnx', str(A / '.voices.npz')); (A / '.voices.npz').unlink()
+        w, sr = engine.create(text, voice=voice, speed=speed, lang='en-gb' if voice[0] == 'b' else 'en-us'); w = np.asarray(w, 'f4').ravel(); on = np.flatnonzero(abs(w) > .01)
+        if sr != SR or not len(on): raise SystemExit(f'error: the voice said nothing for "{text[:60]}"')
+        w = w[max(0, on[0] - 600):on[-1] + 1500]; np.save(f, w); return w
+    t, out, L = .25, [np.zeros(int(.25 * SR), 'f4')], []
+    for l in S['lines']:
+        w = say(l[0], round(S.get('speed', 1) * more(l).get('pace', 1), 3)) if l[0].strip() else np.zeros(0, 'f4'); gap = np.zeros(int(l[1] * SR), 'f4'); d = len(w) / SR; L.append(dict(text=l[0], start=round(t, 3), end=round(t + d, 3))); out += [w, gap]; t += d + len(gap) / SR
+    w = np.concatenate(out); T = dict(total=t, lines=L); w = w / max(abs(w).max(), 1e-6) * .9 if any(l['text'].strip() for l in L) else w
+    with wave.open(str(A / 'voice.wav'), 'wb') as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((w * 32767).astype('<i2').tobytes())
+    for f in keep.iterdir():
+        if f.name not in used: f.unlink()
+T['total'] = round(T['total'], 3); (A / 'timing.json').write_text(json.dumps(T, indent=1)); print('CHECK voice', len(T['lines']), 'lines', round(T['total'], 1), 's')

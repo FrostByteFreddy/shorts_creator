@@ -4,10 +4,10 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
-from . import feedback, jobs
+from . import feedback, jobs, story
 from . import settings as st
 from .core import ROOT, STATE, FileLock, StudioError, disk_use, file_hash, now, read_json, sync, tool_version, write_json, write_text
-from .project import ORDER, TEXT, Project, all_ids, cast_ids, check_values, control_values, create, delete, differences, to_film, used_in
+from .project import ORDER, READ, TEXT, Project, all_ids, cast_ids, check_values, control_values, create, delete, differences, to_film, used_in
 
 WEB = Path(__file__).parent / 'web'
 AUDIO = {'.wav', '.mp3', '.flac', '.m4a', '.ogg', '.aac'}
@@ -106,7 +106,7 @@ def step_view(p, step, jobs_):
     last = next((j for j in jobs_ if j['step'] == step), None)
     run = last if last and last['status'] in jobs.ACTIVE else None
     state = 'running' if run and run['status'] != 'waiting' else 'waiting' if run else 'approved' if r and r.get('approved') else 'ready' if r else 'outdated' if all_ else 'todo'
-    if step == 'script' and not r:
+    if step in READ and not r:
         state = 'ready'
     failed = last if last and last['status'] == 'failed' and (not r or r['made'] < last['created']) else None
     left = None
@@ -144,6 +144,17 @@ def project_view(id):
         kids = p.scenes()
         out['scenes'] = [card(c.id) for c in kids]
         out['script'] = dict(data={**p.script, 'parts': [dict(id=c.id.split('--')[1], title=c.title, lines=c.script.get('lines') or []) for c in kids]}, hash=p.text_hash(), facts=(p.dir / 'facts.md').read_text(encoding='utf-8', errors='replace') if (p.dir / 'facts.md').exists() else '')
+    if p.story:
+        out['story'] = dict(data=story.check_story(p.story), hash=file_hash(p.dir / 'story.json'), hints=story.story_hints(story.check_story(p.story)), ready=story.ready(p.story))
+        if p.kind != 'car':
+            parts = [q.script.get('lines') or [] for q in (p.scenes() if p.kind == 'film' else [p])]
+            t = next((r['timing'] for r in reversed(p.results('board')) if r.get('timing')), None)
+            try:
+                for q in parts:
+                    story.check_lines([[*l] for l in q] if q else [['', 1, {}]])
+                out['script_hints'] = story.script_hints(out['story']['data'], parts, t)
+            except (StudioError, TypeError) as e:                          # someone is just editing the file by hand
+                out['script_hints'] = [f'script.json has a mistake: {e}']
     if p.film:
         out['film'] = dict(id=p.film, title=Project(p.film).title)
     if p.kind == 'explainer':
@@ -176,7 +187,7 @@ def snapshot(project, monitor):
 
 
 def setup_info():
-    return dict(schema=st.SCHEMA, presets=st.PRESETS, kinds=st.KIND, steps={k: v[0] for k, v in TEXT.items()}, tools={t: tool_version(t) for t in ('blender', 'ffmpeg')}, voice=(ROOT / 'tools/voice/bin/python').exists(), captions=(ROOT / 'tools/whisper/bin/python').exists(),
+    return dict(schema=st.SCHEMA, presets=st.PRESETS, kinds=st.KIND, types=story.TYPES, links=story.LINKS, shots=story.CHOICES, sounds={k: v[0] for k, v in story.SOUNDS.items()}, steps={k: v[0] for k, v in TEXT.items()}, tools={t: tool_version(t) for t in ('blender', 'ffmpeg')}, voice=(ROOT / 'tools/voice/bin/python').exists(), captions=(ROOT / 'tools/whisper/bin/python').exists(),
                 voices=sorted(p.stem for p in (ROOT / 'tools/kokoro/voices').glob('*.bin')), songs=songs())
 
 
@@ -212,10 +223,6 @@ def storage(p):
 
 
 # ---------------------------------------------------------------- what the page can do
-def lines_ok(v):
-    return isinstance(v, list) and v and all(isinstance(l, list) and 2 <= len(l) <= 3 and isinstance(l[0], str) and l[0].strip() and all(isinstance(x, (int, float)) and not isinstance(x, bool) and 0 <= x <= 600 for x in l[1:]) for l in v)
-
-
 def save_reel(p, fn):
     """Change reel.json under the lock, read fresh, so nothing the agent wrote meanwhile gets lost."""
     with p.lock():
@@ -347,8 +354,9 @@ class Actions:
 
     def script(self, b):
         p, s = Project(b['project']), b['data']
-        if not isinstance(s, dict) or not lines_ok(s.get('lines')):
-            raise StudioError('Every line needs text and a pause (0 to 600 seconds).')
+        if not isinstance(s, dict):
+            raise StudioError('There is no text yet.')
+        story.check_lines(s.get('lines'))
         if p.film:
             raise StudioError('The text of a scene is changed in the film it belongs to.')
         with p.lock():
@@ -357,14 +365,27 @@ class Actions:
             write_json(p.dir / 'script.json', {**read_json(p.dir / 'script.json'), **{k: s[k] for k in ('lines', 'voice', 'speed', 'key_words', 'title') if k in s}})
         return dict(hash=file_hash(p.dir / 'script.json'))
 
+    def story(self, b):
+        """The plan: type, length, answers, idea, beats. Also turns it on for a video that was begun without."""
+        p, s = Project(b['project']), story.check_story(b['data'])
+        if p.film or p.kind == 'cast':
+            raise StudioError('Only a whole video has a story.')
+        with p.lock():
+            if file_hash(p.dir / 'story.json') != b.get('hash', '-'):
+                raise Conflict('The story was changed by someone else (probably Claude) while you were writing.')
+            write_json(p.dir / 'story.json', s)
+        return dict(hash=file_hash(p.dir / 'story.json'))
+
     def film_text(self, b):
         """The whole text of a film: parts with a title and lines."""
         p, s = Project(b['project']), b['data']
         parts = s.get('parts') if isinstance(s, dict) else None
         if p.kind != 'film':
             raise StudioError('This is not a film.')
-        if not isinstance(parts, list) or not parts or len(parts) > 60 or not all(isinstance(q, dict) and isinstance(q.get('title'), str) and 0 < len(q['title'].strip()) <= 80 and lines_ok(q.get('lines')) for q in parts):
-            raise StudioError('Every scene needs a title and at least one line, and every line needs text and a pause.')
+        if not isinstance(parts, list) or not parts or len(parts) > 60 or not all(isinstance(q, dict) and isinstance(q.get('title'), str) and 0 < len(q['title'].strip()) <= 80 for q in parts):
+            raise StudioError('Every scene needs a title and at least one line.')
+        for q in parts:
+            story.check_lines(q.get('lines'))
         with FileLock(STATE / 'start.lock'):                               # no job can start in between
             if any(j['project'] == p.id or j['project'].startswith(p.id + '--') for j in jobs.active()):
                 raise StudioError('This film is being made right now. Wait for it or stop it, then save the text. It stays in the page until then.')
@@ -377,7 +398,7 @@ class Actions:
         to_film(b['project'])
 
     def create(self, b):
-        return dict(id=create(b['id'], b.get('kind'), str(b.get('title') or '').strip()[:200], b.get('source') or None, bool(b.get('voice', True)), str(b.get('what') or 'character')).id)
+        return dict(id=create(b['id'], b.get('kind'), str(b.get('title') or '').strip()[:200], b.get('source') or None, bool(b.get('voice', True)), str(b.get('what') or 'character'), story.new_story(b['type'], b.get('seconds')) if b.get('type') else None).id)
 
     def delete(self, b):
         return dict(where=str(delete(b['project']).relative_to(ROOT)))

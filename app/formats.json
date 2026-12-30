@@ -1,0 +1,80 @@
+{
+ "story": {
+  "label": "Story", "for": "Somebody wants something and it goes wrong. For fun, fiction and true events told as a story", "seconds": [45, 300],
+  "feel": "First amused, then caught out. People retell the ending.",
+  "brief": [["who", "Who wants what, right now?"], ["flaw", "What about them makes it hard?"], ["tries", "How does every try make it worse?"], ["plant", "Which small thing from the start decides the ending?"]],
+  "beats": [["want", "Want", 15, "Who, what they want, why now. Shown by something they do"], ["obstacle", "Obstacle", 15, "What stands in the way. The easy way is gone"], ["try1", "First try", 15, "A plan that fits this person. It fails for a clear reason"], ["try2", "Worse try", 20, "Bigger, braver, dumber. It costs something"], ["turn", "Reversal", 20, "What looked solved turns out to be the real problem"], ["payoff", "Payoff", 15, "The small thing from the start comes back. Then stop"]],
+  "short": [["want", "Want", 20, "Who and what, in one picture"], ["try", "Try", 30, "It goes wrong"], ["turn", "Reversal", 30, "Not what we thought"], ["payoff", "Payoff", 20, "One picture, no explanation"]],
+  "voice": [0.3, 0.6], "talk": 10, "silence": 1.5,
+  "opening": "In the middle of a decision, not with a greeting or a fact.",
+  "sound": "Every joke lands in silence. Music follows the plan of the person and stops dead when it fails.",
+  "cuts": "On movement inside a scene, smash cut into disasters.",
+  "kills": ["Choices that cost nothing", "Jokes that have nothing to do with the want", "Explaining the joke", "The best moment is over and it goes on"],
+  "ask": ["What would be different if one beat were missing? If nothing: cut it", "Does the ending answer the want from the start?", "Can you follow it with the sound off?"]
+ },
+ "explainer": {
+  "label": "Explainer", "for": "One question, answered so that it stays. How things work, why things are as they are", "seconds": [30, 420],
+  "feel": "Oh, THAT is why. And I had it wrong.",
+  "brief": [["question", "Which single question gets answered?"], ["wrong", "What do most people believe instead?"], ["test", "Which picture shows that this is wrong?"], ["after", "What can people work out for themselves afterwards?"]],
+  "beats": [["question", "Question", 10, "Something odd to look at, and the question it raises"], ["wrong", "What everyone thinks", 15, "The wrong idea, taken seriously"], ["break", "It breaks", 15, "Follow the wrong idea until it fails on screen"], ["how", "How it works", 35, "Few steps, each needs the one before"], ["so", "What follows", 15, "Use it on something new"], ["answer", "Answer", 10, "The first picture again, now it makes sense"]],
+  "short": [["question", "Question", 20, "The odd thing itself"], ["wrong", "Wrong idea", 20, "What you would expect"], ["how", "How it works", 40, "One cause"], ["answer", "Answer", 20, "The first picture, now clear"]],
+  "voice": [0.45, 0.72], "talk": 14, "silence": 1,
+  "opening": "Show the thing that does not fit, before anything is explained.",
+  "sound": "After a picture that proves something: a second of quiet. Music stays low and changes when the wrong idea breaks.",
+  "cuts": "Match cuts from the wrong picture to the right one.",
+  "kills": ["A list of facts", "A wrong idea nobody has", "Technical words before the picture", "Numbers nobody can picture"],
+  "ask": ["Can somebody who saw it once explain it in two sentences?", "Is there one number per beat at most, and can you picture it?", "Does every step need the one before?"]
+ },
+ "documentary": {
+  "label": "Documentary", "for": "What really happened, to real people, with proof", "seconds": [60, 900],
+  "feel": "This actually happened. Quiet respect.",
+  "brief": [["person", "Whose life was changed by this?"], ["question", "What has to be found out?"], ["proof", "Which documents, places or things can be shown?"], ["open", "What is not known, or disputed?"]],
+  "beats": [["person", "One person", 15, "A real moment, with place and date"], ["question", "The question", 10, "What nobody could explain"], ["evidence", "Evidence", 25, "Find by find, each shown"], ["complication", "It gets harder", 20, "A find that does not fit"], ["turn", "The find that decides", 15, "One thing, long enough to look at"], ["meaning", "What it means", 15, "Back to the person. No moral"]],
+  "short": [["person", "One person", 25, "The moment"], ["question", "Question", 15, "What did not fit"], ["turn", "The find", 35, "The proof itself"], ["meaning", "What it means", 25, "For this person"]],
+  "voice": [0.4, 0.68], "talk": 14, "silence": 2,
+  "opening": "One moment, one place, one date. No overview.",
+  "sound": "The sound of the place before the first word. Music only after the proof, never to push a feeling.",
+  "cuts": "The sound of the next place comes before its picture. Stay long on the proof.",
+  "kills": ["Made-up thoughts or quotes", "Hiding what is not known", "Dramatic words for a dramatic event", "A moral at the end"],
+  "ask": ["Does every claim have a source in facts.md?", "Is a re-enacted picture recognisable as one?", "Would the people in it find it fair?"]
+ },
+ "eerie": {
+  "label": "Eerie", "for": "Something is slightly wrong, and it does not go away", "seconds": [40, 300],
+  "feel": "Cold. You want to go back and check the first picture.",
+  "brief": [["normal", "Which ordinary routine do we start in?"], ["wrong", "Which one detail is wrong?"], ["clock", "What is running out, or which line must not be crossed?"], ["open", "What is never explained?"]],
+  "beats": [["normal", "Normal", 15, "The routine, calm and exact"], ["wrong", "One wrong detail", 15, "Seen, not commented on"], ["excuse", "Explained away", 20, "A reasonable excuse. The viewer knows better"], ["clock", "It gets closer", 20, "Time or distance shrinks"], ["turn", "Quiet reveal", 15, "The excuse falls apart. No bang"], ["after", "Afterwards", 15, "Calm again. Not the same"]],
+  "short": [["normal", "Normal", 25, "The routine"], ["wrong", "Wrong detail", 30, "Again, a little different"], ["turn", "Quiet reveal", 25, "What it was all along"], ["after", "Afterwards", 20, "Hold the picture"]],
+  "voice": [0.2, 0.5], "talk": 8, "silence": 3,
+  "opening": "A still wide picture of an ordinary place. One thing in it is off.",
+  "sound": "Room tone instead of music. Take everything away just before the turn.",
+  "cuts": "Few cuts, pictures stand too long. Cut away before one sees everything.",
+  "kills": ["Explaining it", "A loud scare", "Saying that it is scary", "Fog, blood and full moons"],
+  "ask": ["Does the viewer know something the person does not?", "Is the wrong detail visible in the first 15 %?", "Would it still work without music?"]
+ },
+ "product": {
+  "label": "Product", "for": "Shows what a thing does, so that somebody wants it", "seconds": [15, 120],
+  "feel": "Finally somebody fixed that.",
+  "brief": [["who", "Who is annoyed by what, today?"], ["promise", "Which one promise can be proven?"], ["demo", "What can be shown that ends the biggest doubt?"], ["next", "What is the one thing to do next?"]],
+  "beats": [["problem", "Problem", 15, "The annoying moment itself"], ["product", "Product", 15, "What it is, in one sentence and one picture"], ["demo", "It works", 40, "Used for real, without a trick"], ["proof", "Proof", 20, "What answers the biggest doubt"], ["next", "Next step", 10, "One thing to do"]],
+  "short": [["problem", "Problem", 20, "The annoying moment"], ["demo", "It works", 50, "Used for real"], ["next", "Next step", 30, "Result and one thing to do"]],
+  "voice": [0.3, 0.65], "talk": 8, "silence": 0.5,
+  "opening": "The problem as it happens. The product is visible within the first fifth.",
+  "sound": "Real handling sounds up front. Music opens up when the product appears.",
+  "cuts": "One movement carries from the problem into the solution. The proof stays uncut.",
+  "kills": ["A list of features", "Best, revolutionary, amazing", "Hiding the product", "Two things to do at the end"],
+  "ask": ["Is every claim true and shown?", "Would it work without the logo?", "Is there one message only?"]
+ },
+ "reel": {
+  "label": "Reel", "for": "Pictures cut to music, no voice. Cars, places, things that look good", "seconds": [8, 60],
+  "feel": "Again, and louder.",
+  "brief": [["sense", "Which one feeling?"], ["motif", "Which shape, light or detail keeps coming back?"], ["drop", "Where in the song is the drop?"], ["last", "What is the last picture?"]],
+  "beats": [["pattern", "Pattern", 15, "The motif, calm. Sets the pulse"], ["vary", "Variations", 25, "Closer, other side, other light"], ["build", "Build-up", 20, "Less and less, then nothing"], ["drop", "Drop", 25, "The biggest picture, held. Then one short burst"], ["release", "Release", 15, "Slow down, last picture"]],
+  "short": null,
+  "voice": [0, 0.05], "talk": 0, "silence": 0,
+  "opening": "A detail one does not recognise at once.",
+  "sound": "The song is the script. A blink of silence before the drop.",
+  "cuts": "On the beat, but not on every beat. Movement goes on across the cut.",
+  "kills": ["Nice pictures without order", "The best picture too early", "A cut on every kick", "A voice after all"],
+  "ask": ["Does the biggest picture land on the drop?", "Is there one long calm part and one short fast one?", "Does the motif come back at the end?"]
+ }
+}

@@ -27,7 +27,8 @@ def bundle(d):
         q = json.load(open(f'{folder}/reel.json', encoding='utf-8')); own = q.get('values') or {}; cast[i] = dict(values={c['id']: own.get(c['id'], c['default']) for c in q.get('controls') or []})
         if not os.path.exists(f'{folder}/build.js'): raise SystemExit(f'error: cast/{i} has no build.js, so scenes in three.js cannot use it yet')
         files[f'cast/{i}.js'] = open(f'{folder}/build.js', encoding='utf-8').read()
-    return dict(fps=int(os.environ.get('REEL_FPS', 30)), timing=json.load(open(d / 'audio/timing.json')), cast=cast, files=files)
+    timing = json.load(open(d / 'audio/timing.json')); timing['shots'] = json.load(open(d / 'audio/shots.json', encoding='utf-8')) if (d / 'audio/shots.json').exists() and '"shots"' in (d / 'script.json').read_text(encoding='utf-8') else []
+    return dict(fps=int(os.environ.get('REEL_FPS', 30)), timing=timing, cast=cast, files=files)
 
 
 def browse(data, job, on):

@@ -5,7 +5,7 @@ process, so closing the page or restarting the studio never stops a render. Whil
 import os, re, shlex, shutil, signal, subprocess, sys, threading, time
 from pathlib import Path
 from .core import ROOT, STATE, FileLock, StudioError, is_locked, link_or_copy, now, read_json, tool_env, tool_version, write_json
-from .project import NO_GPU, TEXT, Project
+from .project import NO_GPU, READ, TEXT, Project
 
 JOBS = STATE / 'jobs'
 ACTIVE = ('starting', 'waiting', 'running', 'stopping')
@@ -47,7 +47,7 @@ def active(project=None):
 def start(project, step, engine=None, frames=None, force=False, fresh=False):
     """Check everything that can be known now, then start the worker."""
     p = Project(project, engine)
-    if step not in p.step_ids() or step == 'script':
+    if step not in p.step_ids() or step in READ:
         raise StudioError(f'{p.title} has no step called {step}')
     lost = [m for m in p.missing() if not m['ok']]
     if lost:
@@ -246,8 +246,8 @@ class Worker:
         if m:
             self.shots.append(float(m[1]))
         with self.lock:
-            if line.startswith('WARNING storyboard: '):
-                self.state['warnings'].append(line[20:420])
+            if m := re.match(r'WARNING (storyboard|sound): ', line):
+                self.state['warnings'].append(line[m.end():][:400])
             if line.startswith(('LOST', 'EXPORT LOST')) and line not in self.state['warnings']:
                 self.state['warnings'].append(line[:400])
             elif line.startswith('CHECK') and not re.match(r'CHECK (\d+|frame \d+) ', line):
@@ -467,6 +467,7 @@ class Worker:
         key = c.stage_key('voice')
         with FileLock(c.meta / 'building.lock'):
             if not fresh and (c.built(s) or c.from_cache(s, key)):
+                self.cuts(c)
                 return self.end(id, 'kept')
             self.begin(id)
             c.prepare_work()
@@ -474,7 +475,16 @@ class Worker:
             if Project(c.id).stage_key('voice') != key:
                 raise Failed(f'The text of "{c.title}" was changed while it was being spoken. Start again to use the new one.')
             c.mark_built(s, key)
+            self.cuts(c)
             self.end(id)
+
+    def cuts(self, c):
+        """The shot list of a scene, with the times of its voice. Takes no time, so it has no line of its own."""
+        s = c.stages().get('shots')
+        if s and not c.built(s) and not c.from_cache(s, c.stage_key('shots')):
+            c.prepare_work()
+            self.build_stage(c, s, c.env())
+            c.mark_built(s, c.stage_key('shots'))
 
     @staticmethod
     def rate_name(p, step):
@@ -551,13 +561,18 @@ class Worker:
     def board(self, p, tmp, r):
         """The storyboard is not a video: the page shows the pictures while it plays the voice."""
         t, cards, fps = read_json(p.dir / 'audio/timing.json'), read_json(p.dir / 'build/board.json'), p.set['fps']
-        self.take(p, tmp, r, 'audio/voice.wav', 'voice.wav')
+        self.take(p, tmp, r, 'audio/guide.wav' if 'guide' in p.stages() else 'audio/voice.wav', 'voice.wav')
         for c in cards:
             self.take(p, tmp, r, f'build/board/{c["file"]}', c['file'])
         at = lambda s: round(s * fps) + 1
+        if p.kind != 'film':
+            return dict(timing=t, fps=fps, total=round(t['total'] * fps), size=[p.set['width'], p.set['height']], shots=[{**self.card(c), 'name': c['name'], 'first': at(c['start']), 'last': at(c['end']) - 1} for c in cards])
         names = {c.id.split('--')[1]: c.title for c in p.scenes()}
         return dict(timing=t, fps=fps, total=round(t['total'] * fps), size=[p.set['width'], p.set['height']], scenes=[dict(id=s['id'], title=names[s['id']], first=at(s['start']), last=at(s['end']) - 1) for s in t['scenes']],
-                    shots=[dict(name=f'{names[c["scene"]]}: {c["what"]}', first=at(c['start']), last=at(c['end']) - 1, file=c['file'], scene=c['scene'], what=c['what']) for c in cards])
+                    shots=[dict(self.card(c), name=f'{names[c["scene"]]}: {c.get("name") or c["what"]}', first=at(c['start']), last=at(c['end']) - 1, scene=c['scene']) for c in cards])
+
+    def card(self, c):
+        return {k: v for k, v in c.items() if k not in ('start', 'end', 'drawn')}
 
     def take(self, p, tmp, r, src, name):
         if (p.dir / src).exists():

@@ -659,3 +659,94 @@ class Film(Api):
         self.assertEqual(self.step(a, 'stills')['state'], 'outdated', 'nothing approved any more: follows the newest')
         self.do('delete', 400, project=m)
         self.make(m, 'stills')
+
+
+class Story(Api):
+    """Types of scripts, the plan, the shot list, and what comes out of it."""
+    for name in [n for n in dir(Api) if n.startswith('test_')]:
+        locals()[name] = None
+    del name
+
+    def begun(self, kind='explainer', type='story', seconds=30):
+        Story.n = getattr(Story, 'n', 0) + 1
+        id = f'story{Story.n}'
+        self.do('create', id=id, kind=kind, title=id, voice=False, type=type, seconds=seconds)
+        return id
+
+    def plan(self, id):
+        v = self.view(id)['story']
+        d = {**v['data'], 'idea': 'A cube falls.', 'beats': [{'id': b, 'what': 'x', 'change': 'y', 'link': 'but'} for b in ('want', 'try', 'turn', 'payoff')]}
+        return self.do('story', project=id, hash=v['hash'], data=d)['hash']
+
+    LINES = [['He looks at it.', .4, {'beat': 'want', 'shots': [{'see': 'a', 'size': 'wide'}, {'name': 'two', 'see': 'b', 'at': 'at it', 'sound': 'rip .1, wind 0-1 soft'}]}], ['', 1, {'shots': [{'see': 'c', 'cut': 'smash', 'sound': 'thud', 'music': 'stop'}]}]]
+
+    def test_types(self):
+        from app.story import TYPES, beats_of, new_story
+        for k, t in TYPES.items():
+            for b in ('beats', 'short'):
+                self.assertEqual(sum(x[2] for x in t[b] or [[0, 0, 100]]), 100, (k, b))
+            self.assertEqual(len(t['brief']), 4)
+        self.assertEqual((len(beats_of(new_story('story', 30))), len(beats_of(new_story('story', 120)))), (4, 6))
+        self.do('create', 400, id='nope', kind='film', type='tragedy')
+
+    def test_plan_and_gates(self):
+        id = self.begun()
+        self.assertEqual([s['id'] for s in self.view(id)['steps']], ['story', 'script', 'board', 'stills', 'preview', 'draft', 'test', 'final'])
+        s = self.step(id, 'story')
+        self.do('approve', 400, project=id, step='story', key=s['key'], on=True)            # nothing in it yet
+        h = self.plan(id)
+        self.do('story', 409, project=id, hash='older', data=self.view(id)['story']['data'])
+        self.do('story', 400, project=id, hash=h, data={'type': 'story', 'seconds': 'long'})
+        self.assertIn('pictures and cuts', self.step(id, 'board')['gate'])
+        self.do('script', project=id, hash=self.view(id)['script']['hash'], data={'lines': self.LINES})
+        self.assertIn('Story is not approved', self.step(id, 'board')['gate'])
+        self.assertIn('Storyboard is not approved', self.step(id, 'draft')['gate'])
+        self.do('run', 400, project=id, step='board')
+        self.do('approve', project=id, step='story', key=self.step(id, 'story')['key'], on=True)
+        r = self.make(id, 'board')['result']
+        self.assertEqual([(x['name'], x.get('cut')) for x in r['shots']], [('shot1', None), ('two', None), ('shot2', 'smash')])
+        self.assertEqual((r['shots'][0]['first'], r['shots'][-1]['last']), (1, r['total']))
+        self.assertTrue((TMP / 'videos' / id / '.studio/results' / r['key'] / 'voice.wav').stat().st_size > 1000)
+        self.do('approve', project=id, step='board', key=r['key'], on=True)
+        self.assertIsNone(self.step(id, 'draft')['gate'])
+
+    def test_bad_shots(self):
+        id = self.begun()
+        for bad in ({'shots': [{'see': 'a', 'sound': 'creek'}]}, {'shots': [{'see': 'a', 'cut': 'spin'}]}, {'shots': [{'see': 'a', 'at': 'not in it'}]}, {'shots': [{'name': 'x'}, {'name': 'x'}]}, {'shots': 3}, {'oops': 1}):
+            self.do('script', 400, project=id, hash=self.view(id)['script']['hash'], data={'lines': [['He looks.', .4, bad]]})
+        self.do('script', 400, project=id, hash=self.view(id)['script']['hash'], data={'lines': [['', .4]]})
+
+    def test_pictures_do_not_change_the_voice(self):
+        from app.story import spoken
+        a, b = json.loads(json.dumps(self.LINES)), json.loads(json.dumps(self.LINES))
+        b[0][2]['shots'][0]['see'] = 'something else'
+        self.assertEqual(spoken(a), spoken(b))
+        b[0][0] = 'He looks away.'
+        self.assertNotEqual(spoken(a), spoken(b))
+        old = [['a', .4], ['b', .4, 2]]
+        self.assertEqual(spoken(old), old)                                  # or every older video would have to be made again
+
+    def test_film_with_shots(self):
+        id = self.begun('film', 'story', 70)
+        v = self.view(id)['script']
+        self.do('film_text', project=id, hash=v['hash'], data={'parts': [{'id': 's01', 'title': 'One', 'lines': self.LINES}, {'id': None, 'title': 'Two', 'lines': self.LINES}]})
+        d = {**self.view(id)['story']['data'], 'idea': 'x', 'beats': [{'id': b, 'what': 'x'} for b in ('want', 'try1', 'turn')]}
+        self.do('story', project=id, hash=self.view(id)['story']['hash'], data=d)
+        self.do('approve', project=id, step='story', key=self.step(id, 'story')['key'], on=True)
+        r = self.make(id, 'board')['result']
+        self.assertEqual([x['scene'] for x in r['shots']], ['s01'] * 3 + ['s02'] * 3)
+        for x, y in zip(r['shots'], r['shots'][1:]):
+            self.assertEqual(x['last'] + 1, y['first'])
+        self.assertEqual(self.step(id, 'draft')['gate'], 'Storyboard is not approved yet')
+
+    def test_hints(self):
+        from app.story import new_story, script_hints
+        t = script_hints(new_story('story', 60), [[['Imagine if you fall at 2,000 kilometers per hour. ' * 5, .1]]])
+        for w in ('Worn-out', 'picture', 'silence', 'shot list'):
+            self.assertTrue(any(w in x for x in t), (w, t))
+
+    def test_old_video_gets_a_story(self):
+        a = self.new('explainer', voice=False)
+        self.assertNotIn('story', self.view(a))
+        self.do('story', project=a, hash='-', data={'type': 'eerie', 'seconds': 60})
+        self.assertEqual(self.view(a)['steps'][0]['id'], 'story')

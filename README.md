@@ -133,7 +133,14 @@ Drafts and finals of both engines are kept apart, so you can compare them.
 - Renders keep running when you close the page. Stopped ones continue where they were. If another Blender render is running on the PC, the studio waits for it.
 - The page is only reachable from your own PC. The link contains a personal key, do not share it.
 
+**Where everything is saved.** In plain files, there is no database. Your work is in `videos/NAME/` (`story.json`, `script.json`, `reel.json`, scenes), comments in `feedback.json` there. Versions, results and approvals are in `videos/NAME/.studio/`. Git holds only the work itself: comments, versions, approvals and finished videos exist on this PC only, so back up `videos/` if they matter.
+
 Everything also works in the terminal: `./studio help`.
+
+### Story first
+A new video starts with what it should become: a story, an explainer, a documentary, something eerie, a product video or a reel. Each type asks other questions and has its own order of events. You approve three things: the story, the storyboard (real voice, cuts and sounds with simple pictures) and the draft. On the right the page says what probably drags, such as too much talk without a pause.
+
+In the script every line can have pictures, a kind of cut and sounds next to it. A line without text is silence. Your own recordings replace the made-up sounds when you put them into `assets/sounds/`, for example `assets/sounds/whoosh.wav`.
 
 ## Explainer videos by hand
 

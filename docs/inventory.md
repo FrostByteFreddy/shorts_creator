@@ -22,6 +22,21 @@ Last full pass: 30 December 2026. Update this when a part is added, or when a ch
 | The complete RS6 reel through the studio | **not checked yet**: every building step ran, the renders did not |
 | Mac | **not checked yet** |
 
+## Story, script and sound
+
+| Part | Checked by |
+|---|---|
+| Six types of scripts, long and short beats; an old video can get a story | unit |
+| Story page: type, length, answers, idea, beats, switching the type keeps the answers, save | unit, click |
+| Order Story, Storyboard, Draft is locked until approved | unit, click (in a separate test studio) |
+| Pictures, cuts and sounds next to the text, silence, wrong input is explained | unit, click |
+| Changing pictures does not record the voice again | unit |
+| Storyboard with sound from the shot list; a short video and a film | unit, click (short one) |
+| Cameras of a three.js scene found by the name of the shot | click (one cube) |
+| The same for Blender (`kit/cuts.py`) | **not checked yet** |
+| 43 made-up sounds: each makes a sound, they differ | seen in the spectrum; **how they sound has to be judged by ear** |
+| "Let Claude fill in" and "Let Claude write it" | **not clicked yet** |
+
 ## Films and the cast
 
 | Part | Checked by |
