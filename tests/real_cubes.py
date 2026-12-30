@@ -72,11 +72,12 @@ def run(id, step, **k):
 
 
 def video(id, r, d, name, w, h, fps, n, colours=True):
-    v = json.loads(sh('ffprobe', '-v', 'error', '-show_entries', 'stream=codec_type,width,height,r_frame_rate,nb_frames,duration', '-of', 'json', d / name))['streams']
+    v = json.loads(sh('ffprobe', '-v', 'error', '-show_entries', 'stream=codec_type,width,height,r_frame_rate,nb_frames,duration,color_space,color_range,pix_fmt', '-of', 'json', d / name))['streams']
     pic, snd = next(x for x in v if x['codec_type'] == 'video'), next((x for x in v if x['codec_type'] == 'audio'), None)
     got = (pic['width'], pic['height'], pic['r_frame_rate'], int(pic['nb_frames']))
     check(f'{id}: {name} is {w}x{h}, {fps} fps, {n} frames', got == (w, h, f'{fps}/1', n), got)
     check(f'{id}: {name} sound is as long as the picture', bool(snd) and abs(float(snd['duration']) - n / fps) < .06, snd)
+    check(f'{id}: {name} has the colours of HD video', (pic.get('color_space'), pic.get('color_range'), pic['pix_fmt']) == ('bt709', 'tv', 'yuv420p'), pic)
     if colours:
         for i, c in enumerate('red green blue'.split()):
             rgb = colour(d / name, .5 * i + .2)

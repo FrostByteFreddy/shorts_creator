@@ -66,7 +66,7 @@
       "move": "push",
       "cut": "match",
       "why": "the round top of the tower wheel becomes the ball",
-      "sound": "bonk 0.3 soft, swish 2"
+      "sound": "bonk 0.3 loud, swish 2"
      }
     ]
    }

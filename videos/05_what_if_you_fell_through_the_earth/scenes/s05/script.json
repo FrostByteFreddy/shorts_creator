@@ -29,7 +29,7 @@
       "name": "spin",
       "see": "The Earth from above, turning. A straight pipe. The dot inside drifts sideways and hits the wall",
       "size": "wide",
-      "sound": "hum soft, blip 0.8, bonk 3 soft"
+      "sound": "hum soft, blip 0.8 loud, bonk 3 loud"
      }
     ]
    }

@@ -18,9 +18,9 @@ export function house(p = null) {
 }
 export const cloud = (x, y, z, s, p) => { const g = group('cloud', p, [x, y, z]), m = mat('cloud', '#ffffff', { rough: 1, glow: .25 }); for (const [a, b, r] of [[0, 0, 1], [1.1, -.1, .75], [-1.15, -.12, .7], [.45, .4, .7]]) ball('puff', r * s, m, g, [a * s, 0, b * s]).castShadow = false; return g }
 /** grass with a hole in the middle, house, trees, fence, hills. ground = other colour for the snow */
-export function garden({ grass = C.grass, green = true, home = [5.2, 5.4], p = null } = {}) {
+export function garden({ grass = C.grass, green = true, home = [5.2, 5.4], hole = true, p = null } = {}) {
   const g = group('garden', p), G = mat('grass', grass, { rough: 1 }), rim = mat('rim', green ? '#6a4630' : '#cfe3f2', { rough: 1 })
-  lathe('ground', [[HOLE, 0], [90, 0], [90, -.3], [HOLE, -.3]], G, g).castShadow = false; lathe('rim', [[HOLE - .02, .02], [HOLE + .06, .09], [HOLE + .3, .05], [HOLE + .42, -.02], [HOLE - .02, -.4]], rim, g)
+  const h0 = hole ? HOLE : 0; lathe('ground', [[h0, 0], [90, 0], [90, -.3], [h0, -.3]], G, g).castShadow = false; if (hole) lathe('rim', [[HOLE - .02, .02], [HOLE + .06, .09], [HOLE + .3, .05], [HOLE + .42, -.02], [HOLE - .02, -.4]], rim, g)
   if (home) { const h = house(g); h.position.set(...home, 0); h.rotation.z = -.42 }
   if (green) {
     tree(-6.5, 6.5, 1.25, g); tree(-9.5, 3.4, 1, g); tree(11.5, 7, 1.5, g); tree(-3.6, 10, 1.1, g); const f = mat('fence', '#ffffff', { rough: .9 })

@@ -839,8 +839,9 @@ class Worker:
 
     def encode(self, p, step, parts, fps, audio, subs, out, size=None):
         """parts = [(folder, ending, first frame, how many)], one after the other."""
+        HD = 'out_color_matrix=bt709:out_range=tv'                         # the colours of HD video, and said so in the file. Without it jpg pictures get other ones, and players show them too bright
         s, total = p.set, sum(n for *_, n in parts)
-        vf = ['scale=trunc(iw/2)*2:trunc(ih/2)*2:flags=lanczos', 'setsar=1']
+        vf = [f'scale=trunc(iw/2)*2:trunc(ih/2)*2:flags=lanczos:{HD}', 'setsar=1']
         if subs:                                                           # run inside the job folder, so no path needs quoting inside the filter
             link = self.dir / 'fonts'
             if not link.exists():
@@ -848,10 +849,10 @@ class Worker:
             vf.append('subtitles=captions.ass:fontsdir=fonts')
         if step != 'preview' and s['grain']:
             vf.append(f'noise=alls={s["grain"]}:allf=t')
-        vf.append('format=yuv420p')
+        vf += ['format=yuv420p', 'setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709']
         crf = s[f'{step}_crf'] if step != 'preview' else 23
         pics = [x for d, ext, first, n in parts for x in ('-framerate', f'{fps:g}', '-start_number', first, '-t', f'{n / fps:.4f}', '-i', d / f'%04d.{ext}')]
-        same = ''.join(f'[{i}:v]scale={size[0]}:{size[1]}:flags=lanczos,setsar=1,format=yuv444p[p{i}];' for i in range(len(parts))) if size else ''
+        same = ''.join(f'[{i}:v]scale={size[0]}:{size[1]}:flags=lanczos:{HD},setsar=1,format=yuv444p[p{i}];' for i in range(len(parts))) if size else ''
         graph = (same + ''.join(f'[p{i}]' for i in range(len(parts))) + f'concat=n={len(parts)}:v=1:a=0,' if size else '[0:v]') + ','.join(vf) + '[v]'
         part = out.with_name('.part.mp4')
         self.run(['ffmpeg', '-y', '-v', 'error', *pics, *(['-i', audio] if audio else []), '-filter_complex', graph, '-map', '[v]', '-c:v', 'libx264', '-crf', crf, '-preset', 'slow' if step == 'final' else 'medium' if step == 'draft' else 'veryfast',

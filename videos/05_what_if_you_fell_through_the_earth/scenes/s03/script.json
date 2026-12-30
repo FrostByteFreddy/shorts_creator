@@ -32,7 +32,7 @@
       "cut": "action",
       "why": "the pipe still rings when he steps",
       "move": "fall",
-      "sound": "clink 0.1, whoosh 1.5"
+      "sound": "clink 0.1, whoosh 1.5 loud"
      }
     ]
    }

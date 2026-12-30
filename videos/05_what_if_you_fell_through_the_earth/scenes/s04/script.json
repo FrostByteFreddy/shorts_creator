@@ -81,7 +81,7 @@
       "why": "all noise is gone at once",
       "music": "stop",
       "move": "drift",
-      "sound": "breath 0.6, breath 2.6"
+      "sound": "breath 0.6 loud, breath 2.6 loud"
      }
     ]
    }
@@ -96,7 +96,7 @@
       "see": "He closes his eyes and smiles",
       "size": "close",
       "move": "push",
-      "sound": "breath 0.5"
+      "sound": "breath 0.5 loud"
      }
     ]
    }

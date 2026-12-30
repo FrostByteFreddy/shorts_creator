@@ -1,190 +1,244 @@
 {
- "total": 151.1333,
+ "total": 112.5667,
  "lines": [
   {
-   "text": "There is a hole in your garden. It goes straight down, through the whole planet, and out the other side.",
+   "text": "",
    "start": 0.25,
-   "end": 5.793,
+   "end": 0.25,
    "scene": "s01"
   },
   {
-   "text": "You do what anyone would do. You jump.",
-   "start": 6.293,
-   "end": 8.623,
+   "text": "",
+   "start": 2.85,
+   "end": 2.85,
    "scene": "s01"
   },
   {
-   "text": "How long do you fall? Where do you come out? And what kills you first?",
-   "start": 9.523,
-   "end": 13.44,
+   "text": "Arthur doesn't fly.",
+   "start": 4.35,
+   "end": 5.526,
    "scene": "s01"
   },
   {
-   "text": "First, the exit. Most people say China.",
-   "start": 14.583,
-   "end": 17.185,
+   "text": "He lives in Spain. And New Zealand is",
+   "start": 6.326,
+   "end": 8.74,
+   "scene": "s01"
+  },
+  {
+   "text": "",
+   "start": 11.583,
+   "end": 11.583,
    "scene": "s02"
   },
   {
-   "text": "Dig down from almost anywhere in the United States, and you come up in the Indian Ocean.",
-   "start": 17.585,
-   "end": 22.819,
+   "text": "",
+   "start": 14.183,
+   "end": 14.183,
    "scene": "s02"
   },
   {
-   "text": "But dig in Spain, and you come up in New Zealand.",
-   "start": 23.319,
-   "end": 26.322,
+   "text": "Others have tried. They drilled for about twenty years.",
+   "start": 16.783,
+   "end": 19.874,
    "scene": "s02"
   },
   {
-   "text": "So our garden is in Spain. For now.",
-   "start": 26.722,
-   "end": 29.145,
+   "text": "If the Earth is a basketball, they got through one playing card.",
+   "start": 20.174,
+   "end": 23.996,
    "scene": "s02"
   },
   {
-   "text": "Nobody has ever come close to digging this.",
-   "start": 30.283,
-   "end": 32.853,
+   "text": "So Arthur cheats.",
+   "start": 25.55,
+   "end": 26.72,
    "scene": "s03"
   },
   {
-   "text": "The deepest hole ever drilled is in the north of Russia. It took about twenty years.",
-   "start": 33.253,
-   "end": 38.196,
+   "text": "",
+   "start": 27.52,
+   "end": 27.52,
    "scene": "s03"
   },
   {
-   "text": "It goes down twelve kilometres. That is one five-hundredth of the way to the centre.",
-   "start": 38.696,
-   "end": 43.629,
+   "text": "",
+   "start": 29.72,
+   "end": 29.72,
    "scene": "s03"
   },
   {
-   "text": "Down there, the rock was a hundred and eighty degrees hot, and it started to flow.",
-   "start": 44.129,
-   "end": 48.674,
+   "text": "But there's air in the pipe. And the deeper he falls, the thicker it gets.",
+   "start": 32.32,
+   "end": 36.303,
    "scene": "s03"
   },
   {
-   "text": "So let us cheat. Our tunnel never melts, and there is no air inside.",
-   "start": 49.817,
-   "end": 54.012,
+   "text": "Until it holds him up. Like water.",
+   "start": 36.603,
+   "end": 38.749,
+   "scene": "s03"
+  },
+  {
+   "text": "",
+   "start": 41.183,
+   "end": 41.183,
    "scene": "s04"
   },
   {
-   "text": "After one minute, you have already passed the deepest hole ever drilled. You are doing two thousand kilometres an hour.",
-   "start": 54.512,
-   "end": 61.471,
+   "text": "",
+   "start": 41.983,
+   "end": 41.983,
    "scene": "s04"
   },
   {
-   "text": "And you feel nothing. No wind. No weight. Falling feels exactly like floating.",
-   "start": 62.071,
-   "end": 67.053,
+   "text": "",
+   "start": 42.583,
+   "end": 42.583,
    "scene": "s04"
   },
   {
-   "text": "Then you hit the wall.",
-   "start": 68.217,
-   "end": 69.428,
+   "text": "",
+   "start": 43.183,
+   "end": 43.183,
+   "scene": "s04"
+  },
+  {
+   "text": "No air. No wind. Falling feels like nothing at all.",
+   "start": 43.883,
+   "end": 47.447,
+   "scene": "s04"
+  },
+  {
+   "text": "This is the most peaceful moment of his",
+   "start": 48.347,
+   "end": 50.438,
+   "scene": "s04"
+  },
+  {
+   "text": "",
+   "start": 50.683,
+   "end": 50.683,
    "scene": "s05"
   },
   {
-   "text": "The Earth is turning, and the surface moves faster than the deep. You brought that speed with you.",
-   "start": 70.128,
-   "end": 75.61,
+   "text": "The ground up here turns faster than the rock down there. Nobody told Arthur.",
+   "start": 52.383,
+   "end": 56.945,
    "scene": "s05"
   },
   {
-   "text": "Only one tunnel is safe. The one along the axis, from pole to pole.",
-   "start": 76.11,
-   "end": 80.553,
+   "text": "Only one straight line works. Pole to pole.",
+   "start": 57.545,
+   "end": 60.364,
    "scene": "s05"
   },
   {
-   "text": "So we move the garden to the North Pole. Sorry.",
-   "start": 81.053,
-   "end": 83.843,
+   "text": "",
+   "start": 61.064,
+   "end": 61.064,
    "scene": "s05"
   },
   {
-   "text": "After nineteen minutes, you reach the centre of the Earth.",
-   "start": 84.983,
-   "end": 88.161,
+   "text": "",
+   "start": 64.517,
+   "end": 64.517,
    "scene": "s06"
   },
   {
-   "text": "It is about as hot here as on the surface of the sun.",
-   "start": 88.661,
-   "end": 91.493,
+   "text": "",
+   "start": 66.317,
+   "end": 66.317,
    "scene": "s06"
   },
   {
-   "text": "The whole planet pulls at you, but from every side at once. So it does not pull at all.",
-   "start": 91.993,
-   "end": 97.042,
+   "text": "The middle of the Earth. About as hot as the surface of the sun.",
+   "start": 68.117,
+   "end": 71.798,
    "scene": "s06"
   },
   {
-   "text": "And you do not stop. This is where you are fastest. Almost ten kilometres every second.",
-   "start": 97.642,
-   "end": 103.05,
+   "text": "And from here on, he falls up.",
+   "start": 72.698,
+   "end": 74.392,
    "scene": "s06"
   },
   {
-   "text": "From here on, you fall upwards. Every kilometre takes back a little of your speed.",
-   "start": 104.217,
-   "end": 109.116,
+   "text": "Thirty-eight minutes, and he is at the South Pole. Penguins don't live here, by the way. They're on holiday.",
+   "start": 75.392,
+   "end": 81.562,
+   "scene": "s06"
+  },
+  {
+   "text": "",
+   "start": 82.617,
+   "end": 82.617,
    "scene": "s07"
   },
   {
-   "text": "After thirty-eight minutes, you rise out of a hole at the South Pole. And for one moment, you stand still in the air.",
-   "start": 109.616,
-   "end": 116.243,
+   "text": "",
+   "start": 86.017,
+   "end": 86.017,
    "scene": "s07"
   },
   {
-   "text": "Now grab the edge. Quickly.",
-   "start": 116.843,
-   "end": 118.569,
+   "text": "",
+   "start": 87.317,
+   "end": 87.317,
    "scene": "s07"
   },
   {
-   "text": "Because if you miss it, you fall all the way back. And then back again. Forever.",
-   "start": 119.269,
-   "end": 123.737,
+   "text": "Miss the edge, and you fall all the way back.",
+   "start": 89.517,
+   "end": 92.135,
    "scene": "s07"
   },
   {
-   "text": "And here is the strangest part.",
-   "start": 124.883,
-   "end": 126.716,
+   "text": "And back.",
+   "start": 92.835,
+   "end": 93.516,
+   "scene": "s07"
+  },
+  {
+   "text": "And back.",
+   "start": 94.316,
+   "end": 94.998,
+   "scene": "s07"
+  },
+  {
+   "text": "",
+   "start": 96.15,
+   "end": 96.15,
    "scene": "s08"
   },
   {
-   "text": "The tunnel does not have to go through the middle. Dig a straight line from London to New York, put a train in it, and simply let go.",
-   "start": 127.116,
-   "end": 134.893,
+   "text": "",
+   "start": 98.75,
+   "end": 98.75,
    "scene": "s08"
   },
   {
-   "text": "Without friction, it rolls down, and up again, all by itself. In about forty minutes. Without an engine.",
-   "start": 135.393,
-   "end": 142.009,
+   "text": "",
+   "start": 100.45,
+   "end": 100.45,
    "scene": "s08"
   },
   {
-   "text": "Any two cities on Earth. Always about forty minutes.",
-   "start": 142.609,
-   "end": 146.032,
+   "text": "Almost.",
+   "start": 102.65,
+   "end": 103.381,
    "scene": "s08"
   },
   {
-   "text": "So, that hole in your garden? Maybe put a lid on it.",
-   "start": 146.832,
-   "end": 149.72,
+   "text": "",
+   "start": 104.981,
+   "end": 104.981,
+   "scene": "s08"
+  },
+  {
+   "text": "",
+   "start": 107.381,
+   "end": 107.381,
    "scene": "s08"
   }
  ],
@@ -192,50 +246,50 @@
   {
    "id": "s01",
    "start": 0.0,
-   "end": 14.3333,
-   "frames": 430
+   "end": 11.3333,
+   "frames": 340
   },
   {
    "id": "s02",
-   "start": 14.3333,
-   "end": 30.0333,
-   "frames": 471
+   "start": 11.3333,
+   "end": 25.3,
+   "frames": 419
   },
   {
    "id": "s03",
-   "start": 30.0333,
-   "end": 49.5667,
-   "frames": 586
+   "start": 25.3,
+   "end": 40.9333,
+   "frames": 469
   },
   {
    "id": "s04",
-   "start": 49.5667,
-   "end": 67.9667,
-   "frames": 552
+   "start": 40.9333,
+   "end": 50.4333,
+   "frames": 285
   },
   {
    "id": "s05",
-   "start": 67.9667,
-   "end": 84.7333,
-   "frames": 503
+   "start": 50.4333,
+   "end": 64.2667,
+   "frames": 415
   },
   {
    "id": "s06",
-   "start": 84.7333,
-   "end": 103.9667,
-   "frames": 577
+   "start": 64.2667,
+   "end": 82.3667,
+   "frames": 543
   },
   {
    "id": "s07",
-   "start": 103.9667,
-   "end": 124.6333,
-   "frames": 620
+   "start": 82.3667,
+   "end": 95.9,
+   "frames": 406
   },
   {
    "id": "s08",
-   "start": 124.6333,
-   "end": 151.1333,
-   "frames": 795
+   "start": 95.9,
+   "end": 112.5667,
+   "frames": 500
   }
  ]
 }
