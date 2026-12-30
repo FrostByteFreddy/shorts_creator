@@ -203,6 +203,25 @@ class Flow(unittest.TestCase):
         with self.assertRaises(StudioError):
             Project('car1').stages()
 
+    def test_inputs_nobody_may_miss(self):
+        """A texture in a folder, a helper script: both change the picture, so both must make it outdated."""
+        from app.project import Project, create
+        d = TMP / 'assets/polyhaven/snow_02'
+        d.mkdir(parents=True, exist_ok=True)
+        (d / 'a.png').write_text('one')
+        create('car2', 'car', 'Car')
+        p = Project('car2')
+        k = p.stage_key('forest'), p.stage_key('anim')
+        (d / 'a.png').write_text('two')
+        q = Project('car2')
+        self.assertNotEqual(q.stage_key('forest'), k[0])
+        f = p.dir / 'scripts/rs6_anim.py'
+        (p.dir / 'scripts/helper_moves.py').write_text('A = 1')
+        f.write_text('import helper_moves\n' + f.read_text())
+        a = Project('car2').stage_key('anim')
+        (p.dir / 'scripts/helper_moves.py').write_text('A = 2')
+        self.assertNotEqual(Project('car2').stage_key('anim'), a)
+
     def test_notes(self):
         from app import feedback
         p = self.video()

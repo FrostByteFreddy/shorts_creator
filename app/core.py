@@ -73,10 +73,16 @@ def file_hash(path):
 
 
 def big_file_sign(path):
-    """Models and songs can be huge: size and time are enough to notice a change."""
+    """Models and songs can be huge: size and exact time are enough to notice a change. A folder counts with all its files."""
     try:
         s = os.stat(path)
-        return f'{s.st_size}:{int(s.st_mtime)}'
+        if os.path.isdir(path):
+            parts = []
+            for base, dirs, files in os.walk(path):
+                dirs.sort()
+                parts += [(os.path.relpath(os.path.join(base, f), path), big_file_sign(os.path.join(base, f))) for f in sorted(files)]
+            return data_hash(parts)
+        return f'{s.st_size}:{s.st_mtime_ns}'
     except OSError:
         return '-'
 

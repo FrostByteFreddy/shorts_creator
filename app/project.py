@@ -165,7 +165,7 @@ class Project:
         return Stage('info', 'Read shots', [dep], {'pipeline/info.py': file_hash(ROOT / 'pipeline/info.py')}, [out], self._blender(str(ROOT / 'pipeline/info.py'), blend, out), cwd=cwd)
 
     def _car(self):
-        out, prev = [], None
+        out, prev, needed = [], None, {n['path']: big_file_sign(self.path(n['path'])) for n in self.needs() if not n.get('song')}
         for c in self.data.get('chain') or []:
             if not isinstance(c, dict) or not ID_RE.match(str(c.get('id'))) or not str(c.get('script', '')).startswith('scripts/') or '..' in c['script'] or c['id'] == 'info':
                 raise StudioError(f'{self.id}: every "chain" entry in reel.json needs an "id" and a "script" in scripts/')
@@ -178,8 +178,13 @@ class Project:
                 own[f'{c.get("label", c["id"])}: values'] = ' '.join(args)
             if not c.get('plain'):
                 own['Blender'] = tool_version('blender') or '-'
-            if not prev or c.get('uses_needs', c['id'] in ('car', 'forest')):
-                own.update({n['path']: big_file_sign(self.path(n['path'])) for n in self.needs() if not self.path(n['path']).is_dir()})
+            text = (self.dir / c['script']).read_text(encoding='utf-8')
+            for f in sorted((self.dir / 'scripts').glob('*.py')):           # helpers it imports or reads
+                if self._name(f) not in own and re.search(rf'\b{re.escape(f.stem)}\b', text):
+                    own[self._name(f)] = file_hash(f)
+            for n in self.needs():
+                if not n.get('song') and re.search(rf'\b{re.escape(Path(n["path"]).stem)}\b', text):
+                    own[n['path']] = needed.pop(n['path'], None) or big_file_sign(self.path(n['path']))
             dep = c.get('after') or prev
             cmd = ['python3', c['script'], *args] if c.get('plain') else self._blender(c['script'], c.get('on'), *args)
             if c.get('side'):
@@ -187,6 +192,8 @@ class Project:
             out.append(Stage(c['id'], c.get('label', c['id']), [dep] if dep else [], own, outs, cmd, gpu=not c.get('plain'), cwd='work', scene=outs[0] if outs[0].endswith('.blend') else None))
             if not c.get('side'):
                 prev = c['id']
+        if out:
+            out[0].own.update(needed)                                      # no script names them: better build once too often
         ids = [s.id for s in out]
         if len(set(ids)) != len(ids):
             raise StudioError(f'{self.id}: two "chain" entries have the same id')

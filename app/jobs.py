@@ -437,16 +437,16 @@ class Worker:
     def build_stage(self, p, s, env):
         """Old outputs are moved aside, not overwritten: older results still share them, and they come back if this fails."""
         aside = []
-        for o in s.outputs:
-            f = p.stage_file(s, o)
-            f.parent.mkdir(parents=True, exist_ok=True)
-            if f.exists():
-                b = f.with_name(f'.old_{f.name}')
-                os.replace(f, b)
-                aside.append((b, f))
         if p.set['threads'] and s.cmd[0] == 'blender':
             s.cmd[2:2] = ['-t', str(p.set['threads'])]
         try:
+            for o in s.outputs:
+                f = p.stage_file(s, o)
+                f.parent.mkdir(parents=True, exist_ok=True)
+                if f.exists():
+                    b = f.with_name(f'.old_{f.name}')
+                    os.replace(f, b)
+                    aside.append((b, f))
             self.run(s.cmd, cwd=p.work if s.cwd == 'work' else ROOT, env=env)
             lost = [o for o in s.outputs if not p.stage_file(s, o).is_file()]
             if lost:
