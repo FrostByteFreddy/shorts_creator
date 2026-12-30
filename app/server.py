@@ -170,12 +170,12 @@ def songs():
 _peaks = {}
 
 
-def peaks(path, seconds=None, n=900):
-    """Loudness outline of a song for the timeline, only the part the video uses."""
-    key = (str(path), file_hash(path), seconds)
+def peaks(path, n=900):
+    """Loudness outline of the sound for the timeline."""
+    key = (str(path), file_hash(path))
     if key not in _peaks:
         import array
-        r = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(path), *(['-t', str(seconds)] if seconds else []), '-ac', '1', '-ar', '4000', '-f', 's16le', '-'], capture_output=True, stdin=subprocess.DEVNULL, env=jobs.tool_env(), timeout=60).stdout
+        r = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(path), '-ac', '1', '-ar', '4000', '-f', 's16le', '-'], capture_output=True, stdin=subprocess.DEVNULL, env=jobs.tool_env(), timeout=60).stdout
         a = array.array('h', r[:len(r) // 2 * 2])
         step = max(1, len(a) // n)
         _peaks[key] = dict(seconds=len(a) / 4000, peaks=[round(max(map(abs, a[i:i + step])) / 32768, 3) for i in range(0, len(a) - step + 1, step)])
@@ -205,6 +205,10 @@ def save_reel(p, fn):
         data = read_json(p.dir / 'reel.json') or {'kind': p.kind, 'title': p.title}
         fn(data)
         write_json(p.dir / 'reel.json', data)
+
+
+class Conflict(StudioError):
+    """Someone else was faster. The page asks what to keep."""
 
 
 class Actions:
@@ -300,7 +304,7 @@ class Actions:
             raise StudioError('Every line needs text and a pause (0 to 600 seconds).')
         with p.lock():
             if file_hash(p.dir / 'script.json') != b['hash']:
-                raise StudioError('script.json was changed by someone else (probably Claude) while you were writing. Copy your text, then reload.')
+                raise Conflict('The text was changed by someone else (probably Claude) while you were writing.')
             write_json(p.dir / 'script.json', {**read_json(p.dir / 'script.json'), **{k: s[k] for k in ('lines', 'voice', 'speed', 'key_words', 'title') if k in s}})
         return dict(hash=file_hash(p.dir / 'script.json'))
 
@@ -416,9 +420,11 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/storage':
             return self.reply(storage(Project(q.get('project'))))
         if path == '/api/peaks':
-            m = Project(q.get('project')).music()
-            f = Project(q.get('project')).path(m['file']) if m else None
-            return self.reply(peaks(f, int(q['seconds']) if re.fullmatch(r'[1-9]\d{0,4}', q.get('seconds', '')) else None) if f and f.is_file() else dict(seconds=0, peaks=[]))
+            p = Project(q.get('project'))                                 # the sound of the video itself, an older one may have another song
+            r = p.result(q.get('result', ''))
+            v = next((f for f in (r or {}).get('files', []) if f.endswith('.mp4')), None)
+            f = p.result_dir(r['key']) / v if v else None
+            return self.reply(peaks(f) if f and f.is_file() else dict(seconds=0, peaks=[]))
         m = re.fullmatch(r'/media/([\w-]+)/(results|frames)/([\w-]+)/([\w-]+\.\w+)', path)
         if m:
             p = Project(m[1])
@@ -527,7 +533,7 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             self.close_connection = True
         except StudioError as e:
-            self.fail(str(e))
+            self.fail(str(e), 409 if isinstance(e, Conflict) else 400)
         except json.JSONDecodeError:
             self.fail('bad request')
         except KeyError as e:

@@ -486,6 +486,10 @@ class Worker:
             src = p.dir / 'audio/mix.wav' if p.kind == 'explainer' else p.path(m['file']) if m else None
             if src:
                 audio = self.dir / ('audio' + src.suffix)
+                long = self.seconds(src)
+                video = (info['last'] - info['first'] + 1) / info['fps']
+                if p.kind == 'car' and long and long < video - .1:
+                    self.state['warnings'].append(f'The song is {long:.1f} s long, the video {video:.1f} s: the end is silent.')
                 shutil.copy2(src, audio)                                   # a real copy: nobody can change it while we render
             if p.voice_on and p.set['captions']:
                 subs = self.dir / 'captions.ass'
@@ -541,6 +545,10 @@ class Worker:
             n = min(p.set['test_frames'], L - F + 1)
             return sorted({round(F + (L - F) * (i + .5) / n) for i in range(n)})
         return list(range(F, L + 1))
+
+    def seconds(self, f):
+        t = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(f)], capture_output=True, text=True, env=self.env).stdout.strip()
+        return float(t) if re.fullmatch(r'[\d.]+', t) else None
 
     @staticmethod
     def good(f):
@@ -606,7 +614,7 @@ class Worker:
                     self.run(['blender', '-b', *th, scene, '--python-exit-code', '1', '--python', ROOT / 'pipeline/frames.py', '--', out, spec['percent'], spec['samples'], pick], env=e, watch=look)
             except Failed as x:
                 left = len([f for f in frames if not self.good(name(f))])
-                if left == before:                                         # no progress at all: trying again changes nothing
+                if left == before and (e.get('REEL_KEEP') == '0' or spec['engine'] == 'unreal' or spec['fast']):      # no progress at all, also with less memory
                     raise
                 self.log(f'restart {t} after: {x}')
                 e['REEL_KEEP'] = '0'                                       # needs less memory

@@ -371,7 +371,10 @@ class Api(unittest.TestCase):
         code, d = up('Für [Dich] #1 – Remix!.mp3')
         self.assertEqual((code, d['path']), (200, 'assets/music/Für _Dich_ _1 _ Remix_.mp3'))
         self.do('video', project=a, song=d['path'])
-        self.assertGreater(len(self.ask('GET', f'/api/peaks?project={a}')[1]['peaks']), 10)
+        self.do('settings', project=a, values={'fps': 24})
+        r = self.make(a, 'preview')['result']
+        self.assertGreater(len(self.ask('GET', f'/api/peaks?project={a}&result={r["key"]}')[1]['peaks']), 10)
+        self.assertEqual(self.ask('GET', f'/api/peaks?project={a}&result=nope')[1]['peaks'], [])
         for n, data in (('Für [Dich] #1 – Remix!.mp3', song), ('x.exe', song), ('empty.mp3', b''), ('../../up.sh', song)):
             self.assertEqual(up(n, data)[0], 400, n)
         self.assertEqual(up('../../up.mp3')[1]['path'], 'assets/music/up.mp3')
@@ -433,7 +436,7 @@ class Api(unittest.TestCase):
         for bad in ([], [['', 1]], [['x', -1]], [['x', '1']], 'x'):
             self.do('script', 400, project=a, hash=h, data={'lines': bad})
         h2 = self.do('script', project=a, hash=h, data={'lines': [['Grüezi <b>', .3]]})['hash']
-        self.do('script', 400, project=a, hash=h, data={'lines': [['older page', .3]]})
+        self.do('script', 409, project=a, hash=h, data={'lines': [['older page', .3]]})
         self.assertEqual((self.view(a)['script']['hash'], self.view(a)['script']['data']['lines'][0][0]), (h2, 'Grüezi <b>'))
 
     def test_clean_and_log(self):

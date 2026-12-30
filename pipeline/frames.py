@@ -4,11 +4,23 @@ import bpy, sys, os, time
 a = sys.argv[sys.argv.index('--') + 1:]; sc = bpy.context.scene; r = sc.render; D = os.path.abspath(a[0]); os.makedirs(D, exist_ok=True); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) + '/../kit'); from cycles_gpu import use_gpu; use_gpu()
 E = os.environ; X = E.get('REEL_FORMAT', 'jpg')
 if E.get('REEL_SIZE'): r.resolution_x, r.resolution_y = map(int, E['REEL_SIZE'].split('x'))
+def plain(sock, deep=0):
+    """One colour that stands for whatever is plugged in: a picture, a ramp, a mix. None = no idea"""
+    if not sock.is_linked: return tuple(sock.default_value)[:3] if sock.type == 'RGBA' else None
+    n = sock.links[0].from_node; avg = lambda cs: tuple(sum(x) / len(cs) for x in zip(*cs)) if cs else None
+    if deep > 8: return None
+    if n.type == 'RGB': return tuple(n.outputs[0].default_value)[:3]
+    if n.type == 'VALTORGB': return avg([tuple(e.color)[:3] for e in n.color_ramp.elements])
+    if n.type == 'TEX_IMAGE' and n.image:
+        try: n.image.preview_ensure(); p = list(n.image.preview.image_pixels_float); k = [p[i:i + 3] for i in range(0, len(p), 4 * 37) if p[i + 3] > .5]; return tuple(x ** 2.2 for x in avg(k)) if k else None
+        except Exception: return None
+    return avg([c for c in (plain(s, deep + 1) for s in n.inputs if s.type == 'RGBA' and s.enabled) if c])
 if E.get('REEL_FAST') == 'solid':
     r.engine = 'BLENDER_WORKBENCH'; r.use_motion_blur = False; d = sc.display; d.render_aa = '5'; d.shading.light = 'STUDIO'; d.shading.color_type = 'MATERIAL'; d.shading.show_cavity = True; d.shading.show_shadows = False; sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = 0
     for m in bpy.data.materials:                                          # plain colours come from the viewport colour, take the real one
         b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None) if m.node_tree else None
-        if b and not b.inputs['Base Color'].is_linked: c = b.inputs['Base Color'].default_value; m.diffuse_color = (*(max(x, .03) for x in c[:3]), 1)
+        c = b and plain(b.inputs['Base Color'])
+        if c: m.diffuse_color = (*(min(1, max(x, .03)) for x in c), 1)
     for o in sc.objects:                                                  # fog boxes would hide everything
         if o.type == 'MESH' and o.data.materials and all(m and m.node_tree and any(l.to_socket.name == 'Volume' for l in m.node_tree.links) for m in o.data.materials): o.hide_render = True
 elif E.get('REEL_FAST'):
