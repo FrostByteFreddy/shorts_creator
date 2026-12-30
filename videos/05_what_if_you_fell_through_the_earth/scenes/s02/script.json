@@ -1,0 +1,38 @@
+{
+ "title": "The other side",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "key_words": [
+  "hole",
+  "jump",
+  "china",
+  "spain",
+  "falling",
+  "wall",
+  "pole",
+  "centre",
+  "sun",
+  "forever",
+  "forty",
+  "engine",
+  "lid"
+ ],
+ "lines": [
+  [
+   "First, the exit. Most people say China.",
+   0.4
+  ],
+  [
+   "Dig down from almost anywhere in the United States, and you come up in the Indian Ocean.",
+   0.5
+  ],
+  [
+   "But dig in Spain, and you come up in New Zealand.",
+   0.4
+  ],
+  [
+   "So our garden is in Spain. For now.",
+   0.9
+  ]
+ ]
+}

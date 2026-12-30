@@ -1,0 +1,38 @@
+{
+ "title": "The deepest hole",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "key_words": [
+  "hole",
+  "jump",
+  "china",
+  "spain",
+  "falling",
+  "wall",
+  "pole",
+  "centre",
+  "sun",
+  "forever",
+  "forty",
+  "engine",
+  "lid"
+ ],
+ "lines": [
+  [
+   "Nobody has ever come close to digging this.",
+   0.4
+  ],
+  [
+   "The deepest hole ever drilled is in the north of Russia. It took about twenty years.",
+   0.5
+  ],
+  [
+   "It goes down twelve kilometres. That is one five-hundredth of the way to the centre.",
+   0.5
+  ],
+  [
+   "Down there, the rock was a hundred and eighty degrees hot, and it started to flow.",
+   0.9
+  ]
+ ]
+}

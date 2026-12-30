@@ -1,0 +1,38 @@
+{
+ "title": "The centre",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "key_words": [
+  "hole",
+  "jump",
+  "china",
+  "spain",
+  "falling",
+  "wall",
+  "pole",
+  "centre",
+  "sun",
+  "forever",
+  "forty",
+  "engine",
+  "lid"
+ ],
+ "lines": [
+  [
+   "After nineteen minutes, you reach the centre of the Earth.",
+   0.5
+  ],
+  [
+   "It is about as hot here as on the surface of the sun.",
+   0.5
+  ],
+  [
+   "The whole planet pulls at you, but from every side at once. So it does not pull at all.",
+   0.6
+  ],
+  [
+   "And you do not stop. This is where you are fastest. Almost ten kilometres every second.",
+   0.9
+  ]
+ ]
+}

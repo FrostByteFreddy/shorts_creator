@@ -1,0 +1,34 @@
+{
+ "title": "The jump",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "key_words": [
+  "hole",
+  "jump",
+  "china",
+  "spain",
+  "falling",
+  "wall",
+  "pole",
+  "centre",
+  "sun",
+  "forever",
+  "forty",
+  "engine",
+  "lid"
+ ],
+ "lines": [
+  [
+   "There is a hole in your garden. It goes straight down, through the whole planet, and out the other side.",
+   0.5
+  ],
+  [
+   "You do what anyone would do. You jump.",
+   0.9
+  ],
+  [
+   "How long do you fall? Where do you come out? And what kills you first?",
+   0.9
+  ]
+ ]
+}

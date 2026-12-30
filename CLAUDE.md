@@ -3,7 +3,7 @@ Makes vertical videos (1080x1920, 30 fps) by script: car reels cut to music, and
 
 ## First thing in a new session
 - `./setup.sh check` shows what is installed. If something needed is missing, explain it and let the user run `./setup.sh`.
-- Read `config.env`. `VIDEO_TYPE` is what the user wants to make, `ENGINE` is `blender` or `unreal`. If the file is missing, let them run `./setup.sh`.
+- Read `config.env`. `VIDEO_TYPE` is what the user wants to make, `ENGINE` is `blender`, `unreal` or `three`. If the file is missing, let them run `./setup.sh`.
 - If the user has no concrete idea yet, suggest 3 topics that fit `VIDEO_TYPE`.
 
 ## The studio (`./studio`)
@@ -18,7 +18,9 @@ Makes vertical videos (1080x1920, 30 fps) by script: car reels cut to music, and
 - ALWAYS test with cubes (`./studio new NAME reel`), never with the RS6 scene: it takes the whole PC of the user.
 
 ## Engine
-- Scenes are ALWAYS built in Blender by a Python script. `ENGINE` only decides who renders the frames.
+- Scenes for Blender and Unreal are ALWAYS built in Blender by a Python script, the engine only decides who renders the frames.
+- `three` (three.js) is for simple, non-realistic explainer and film scenes, never for cars. It draws `scene.js` instead of `scene.py`, in a headless browser without internet. A scene may have both files, the engine setting picks one. Without `scene.js` it falls back to Blender. Needs `./setup.sh` (three.js section) and a Chromium-type browser.
+- `scene.js` returns `{shots, sound, draw(t)}`. `draw(t)` must depend on `t` only, never on the frame before or on chance (use `rnd` from `kit/kit.js`). Shared parts of a film are js files in its folder, imported as `film/NAME.js`; characters need `cast/ID/build.js`.
 - `./reel VIDEO draft` follows `config.env`. For one run: `ENGINE=unreal ./reel VIDEO draft`.
 - Any other .blend in Unreal: `UNREAL_ROOT=... unreal/render.sh SCENE.blend OUTDIR PERCENT SAMPLES FRAMES`.
 - Unreal prints `LOST ...` lines for everything it could not take over (fog, calculated materials, light linking, particles, bending parts). ALWAYS pass these on to the user. Never claim both engines give the same picture.
@@ -29,7 +31,7 @@ Makes vertical videos (1080x1920, 30 fps) by script: car reels cut to music, and
 |---|---|---|
 | Explainer | `videos/NN_name/` | `./studio new NN_name explainer`, then `script.json` (text), `facts.md` (sources), `scene.py` (uses `kit/bl.py`). `videos/02_tower_crane` is the finished example. Works without a voice too (`--no-voice`) |
 | Car reel | `videos/NN_name/scripts/` | `scripts/get_assets.sh rs6`, `./studio new NN_name car` copies the RS6 template from `scripts/`. Another car: change the scripts and the `chain` in `reel.json` |
-| Film (long, several scenes) | `videos/NN_name/scenes/s01..` | `./studio new NN_name film`. Steps so far: script, then storyboard (`board.py` draws one simple picture per idea with `kit/draw.py`). Every scene is an own explainer with id `NN_name--s01`. `videos/04_the_family_that_could_not_sleep` is the example |
+| Film (long, several scenes) | `videos/NN_name/scenes/s01..` | `./studio new NN_name film`. Steps so far: script, then storyboard (`board.py` draws one simple picture per idea with `kit/draw.py`). Every scene is an own explainer with id `NN_name--s01`. Then draft and final of the film: it joins the pictures of all scenes, voice, music and captions belong to the film. `videos/04_the_family_that_could_not_sleep` is the example |
 
 Characters and rooms that several videos share are in `cast/ID/build.py`, scenes get them with `use('stickman')` from `kit/cast.py`. Approved scenes keep the version they were approved with.
 

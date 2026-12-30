@@ -3,13 +3,13 @@ Order: built-in < kind of video < your defaults (.studio/settings.json, config.e
 import shlex
 from .core import ROOT, STATE, StudioError, read_json, write_json, write_text
 
-ENGINES = ['blender', 'unreal']
+ENGINES = ['blender', 'unreal', 'three']
 # key, label, group, type, default, extra
 _TABLE = [
     ('width', 'Width', 'Picture', 'int', 1080, dict(min=128, max=7680, even=True, unit='px')),
     ('height', 'Height', 'Picture', 'int', 1920, dict(min=128, max=7680, even=True, unit='px')),
     ('fps', 'Frames per second', 'Picture', 'choice', 30, dict(choices=[24, 25, 30, 50, 60], help='A change rebuilds the animation.')),
-    ('engine', 'Engine', 'Picture', 'choice', 'blender', dict(choices=ENGINES, help='Unreal is faster but loses fog, calculated materials and some lights.')),
+    ('engine', 'Engine', 'Picture', 'choice', 'blender', dict(choices=ENGINES, help='three = simple scenes in three.js, very quick, needs a scene.js. Unreal is faster than Blender but loses fog, calculated materials and some lights.')),
     ('grain', 'Film grain', 'Picture', 'int', 0, dict(min=0, max=30, help='0 = none. 5 looks like a clean camera.')),
     ('captions', 'Captions', 'Picture', 'bool', True, dict(help='Word by word, only for videos with a voice.')),
     ('preview_percent', 'Motion preview size', 'Preview', 'int', 25, dict(min=10, max=100, unit='%')),
@@ -43,7 +43,7 @@ PRESETS = [
     dict(name='YouTube 16:9', width=1920, height=1080),
 ]
 _ENV_KEYS = {'VIDEO_TYPE': 'video_type', 'ENGINE': 'engine', 'UNREAL_ROOT': 'unreal_root'}
-_ENV_TEXT = {'VIDEO_TYPE': 'what you want to make, Claude reads this', 'ENGINE': 'blender or unreal', 'UNREAL_ROOT': 'only for unreal: folder that contains Engine/'}
+_ENV_TEXT = {'VIDEO_TYPE': 'what you want to make, Claude reads this', 'ENGINE': 'blender, unreal or three', 'UNREAL_ROOT': 'only for unreal: folder that contains Engine/'}
 FILE = STATE / 'settings.json'
 
 
@@ -128,5 +128,5 @@ def merged(kind, own, engine=None, film=None):
             if v is not None:
                 values[k], source[k] = v, name
     if values['engine'] not in ENGINES:
-        raise StudioError(f'ENGINE must be blender or unreal, not {values["engine"]!r}')
+        raise StudioError(f'ENGINE must be blender, unreal or three, not {values["engine"]!r}')
     return values, source

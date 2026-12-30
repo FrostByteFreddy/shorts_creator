@@ -49,6 +49,14 @@ echo; echo "2. Blender (always needed, Unreal gets its scenes from it)"
 if has blender; then v=$(blender --version 2>/dev/null | sed -n 's/^Blender \([0-9.]*\).*/\1/p' | head -1); [ "${v%%.*}" -ge 5 ] 2>/dev/null && ok "blender $v (made with 5.3.1)" || no "blender $v is too old, get 5.3 or newer from https://www.blender.org/download/"
 elif [ -n "$MAC" ]; then ask "Install Blender? With Homebrew" && brew install --cask blender; has blender && ok blender || no "blender: brew install --cask blender"
 else no "blender: get it from https://www.blender.org/download/, unpack it, then: ln -s /path/to/blender ~/.local/bin/blender"; fi
+three() {                                                                 # the version is fixed, so pictures stay the same everywhere
+  V=0.188.0; SUM=GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg==; D=$(mktemp -d) || return 1
+  curl -fL --progress-bar -o "$D/three.tgz" https://registry.npmjs.org/three/-/three-$V.tgz && [ "$(openssl dgst -sha512 -binary "$D/three.tgz" | openssl base64 -A)" = "$SUM" ] && tar xzf "$D/three.tgz" -C "$D" &&
+    rm -rf tools/three && mkdir -p tools/three/examples && mv "$D/package/LICENSE" "$D/package/package.json" "$D/package/build" tools/three/ && mv "$D/package/examples/jsm" tools/three/examples/; rm -rf "$D"; [ -s tools/three/build/three.module.js ]; }
+browser() { for b in google-chrome-stable google-chrome chromium chromium-browser brave brave-browser microsoft-edge "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" "/Applications/Chromium.app/Contents/MacOS/Chromium" "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"; do has "$b" && return 0; done; return 1; }
+echo; echo "   three.js (optional: draws simple scenes very quickly)"
+if [ -s tools/three/build/three.module.js ]; then ok "three.js"; elif ask "Install three.js? From npmjs.org, 4 MB, MIT licence, only inside this folder" && three; then ok "three.js"; else opt "three.js: ./setup.sh"; fi
+browser && ok "a browser that can draw (Chrome, Chromium, Brave or Edge)" || opt "Chrome, Chromium, Brave or Edge: three.js needs one of them to draw"
 echo; echo "3. Claude Code (this runs everything)"
 has claude && ok "claude $(claude --version 2>/dev/null)" || { ask "Install Claude Code? Official installer from claude.ai" && curl -fsSL https://claude.ai/install.sh | bash; has claude && ok claude || no "claude: curl -fsSL https://claude.ai/install.sh | bash"; }
 echo; echo "4. Helpers (optional: second opinions and reference pictures)"

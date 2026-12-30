@@ -36,7 +36,7 @@ def line(j):
     fr, ph = counted(j), next((x for x in j.get('phases', []) if x['id'] == j.get('phase')), None)
     if j['status'] == 'waiting':
         return j.get('waiting', 'waiting')
-    if ph and ph['id'] == 'frames' and fr:
+    if ph and ph['id'].startswith('frames') and fr:
         left = f', about {span((fr["total"] - fr["done"]) * fr["rate"])} left' if fr.get('rate') and fr.get('measured') else ''
         return f'{bar(fr["done"], fr["total"])} {fr["done"]}/{fr["total"]} frames{left}'
     return ph['label'] if ph else j['status']
@@ -53,7 +53,7 @@ def follow(id):
                 break
             if tty:
                 print(f'\r\033[K{t}', end='', flush=True)
-            elif t != old and (not counted(j) or j['frames']['done'] % 25 == 0 or j['phase'] != 'frames'):
+            elif t != old and (not counted(j) or j['frames']['done'] % 25 == 0 or not j['phase'].startswith('frames')):
                 print(t, flush=True)
             old = t
             time.sleep(.5)

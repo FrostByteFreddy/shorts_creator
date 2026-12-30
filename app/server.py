@@ -78,7 +78,11 @@ def eta(j):
     for ph in j.get('phases', []):
         if ph['status'] in ('done', 'kept'):
             continue
-        if ph['id'] == 'frames':
+        if ph['id'].startswith('frames-') and ph['status'] != 'running':   # a scene of a film that is still to come: as long as last time
+            if ph.get('expect') is None:
+                return None
+            left += ph['expect']
+        elif ph['id'].startswith('frames'):
             rate, n = (fr or {}).get('rate') or ph.get('expect'), (fr or {}).get('total')
             if not rate or not n:
                 return None
@@ -105,8 +109,8 @@ def step_view(p, step, jobs_):
     failed = last if last and last['status'] == 'failed' and (not r or r['made'] < last['created']) else None
     left = None
     if step in ('preview', 'draft', 'test', 'final', 'stills') and not r:                  # frames that are already there from a stopped run
-        d = p.frame_dir(step)
-        left = sum(1 for f in os.listdir(d) if re.fullmatch(r'\d{4,}\.(jpg|png)', f)) if d.is_dir() else None
+        ds = [d for q in (p.scenes() if p.kind == 'film' else [p]) if (d := q.frame_dir(step)).is_dir()]
+        left = sum(1 for d in ds for f in os.listdir(d) if re.fullmatch(r'\d{4,}\.(jpg|png)', f)) or None
     est = None
     if step == 'final':
         t = p.result(p.result_key('test')) if 'test' in p.step_ids() else None

@@ -1,0 +1,38 @@
+{
+ "title": "The wall",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "key_words": [
+  "hole",
+  "jump",
+  "china",
+  "spain",
+  "falling",
+  "wall",
+  "pole",
+  "centre",
+  "sun",
+  "forever",
+  "forty",
+  "engine",
+  "lid"
+ ],
+ "lines": [
+  [
+   "Then you hit the wall.",
+   0.7
+  ],
+  [
+   "The Earth is turning, and the surface moves faster than the deep. You brought that speed with you.",
+   0.5
+  ],
+  [
+   "Only one tunnel is safe. The one along the axis, from pole to pole.",
+   0.5
+  ],
+  [
+   "So we move the garden to the North Pole. Sorry.",
+   0.9
+  ]
+ ]
+}

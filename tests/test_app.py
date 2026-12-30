@@ -551,6 +551,53 @@ class Film(Api):
         self.assertEqual([p['status'] for p in j['phases']][:3], ['kept', 'done', 'kept'], j.get('error'))
         self.assertEqual(self.do('note', project=id, step='board', text='x', result=self.step(id, 'board')['key'], frame=3)['shot'], 'One: a')
 
+    def test_scenes_become_one_video(self):
+        id = self.film()
+        for n in (1, 2, 3):                                                 # the stand-in for Blender always makes 12 frames: ask for a text of that length
+            f = TMP / 'videos' / id / f'scenes/s0{n}/script.json'
+            d = json.loads(f.read_text())
+            d['lines'] = [[d['lines'][0][0], .05, .1]]
+            f.write_text(json.dumps(d))
+        self.do('run', 400, project=id, step='final')
+        s = self.make(id, 'draft')
+        r = s['result']
+        self.assertEqual((r['total'], [(x['id'], x['first'], x['last']) for x in r['scenes']]), (36, [('s01', 1, 12), ('s02', 13, 24), ('s03', 25, 36)]))
+        self.assertEqual((r['shots'][2]['name'], r['shots'][2]['first'], len(r['shots'])), ('Two: A', 13, 6))
+        f = TMP / 'videos' / id / '.studio/results' / r['key'] / 'draft.mp4'
+        n = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=nb_frames,width,height', '-of', 'csv=p=0', str(f)], capture_output=True, text=True).stdout.strip().strip(',')
+        self.assertEqual(n, '960,540,36')
+        self.do('approve', project=id, step='draft', key=s['key'], on=True)
+        g = TMP / 'videos' / id / 'scenes/s02/scene.py'                     # one scene changes: only its frames are made again
+        g.write_text(g.read_text() + '\n# ODD 3\n')
+        self.assertEqual(self.step(id, 'draft')['state'], 'outdated')
+        self.assertTrue(any('Two' in w and 'scene.py' in w for w in self.step(id, 'draft')['why']), self.step(id, 'draft')['why'])
+        j = wait(self.do('run', project=id, step='draft')['job'])
+        st = {p['label']: p['status'] for p in j['phases']}
+        self.assertEqual((j['status'], st['One'], st['Two'], st['Three']), ('done', 'kept', 'done', 'kept'), j.get('error'))
+        f = TMP / 'videos' / id / 'scenes/s01/script.json'                  # a scene that does not fill its time must not get in
+        d = json.loads(f.read_text())
+        d['lines'][0][2] = 2
+        f.write_text(json.dumps(d))
+        j = wait(self.do('run', project=id, step='draft')['job'])
+        self.assertIn('needs exactly', j.get('error') or '')
+
+    def test_which_program_draws(self):
+        id = self.film()
+        d = TMP / 'videos' / id / 'scenes/s02'
+        self.do('settings', project=f'{id}--s02', values={'engine': 'three'})
+        self.assertEqual(self.view(f'{id}--s02')['settings']['engine'], 'blender', 'nothing there that three.js could draw')
+        shutil.copy2(REPO / 'app/starter_scene.js', d / 'scene.js')
+        self.assertEqual(self.view(f'{id}--s02')['settings']['engine'], 'three')
+        self.do('settings', project=f'{id}--s02', values={'engine': None})
+        self.assertEqual(self.view(f'{id}--s02')['settings']['engine'], 'blender')
+        self.do('settings', project=id, values={'engine': 'three'})
+        parts, h = self.text(id)
+        self.do('film_text', project=id, hash=h, data={'parts': [*parts, {'id': None, 'title': 'New', 'lines': [['a', .5]]}]})
+        self.assertTrue((TMP / 'videos' / id / 'scenes/s04/scene.js').is_file())
+        v = self.view(f'{id}--s04')['versions']
+        self.do('save_version', project=f'{id}--s04')
+        self.assertIn('scene.js', os.listdir(TMP / 'videos' / id / 'scenes/s04/.studio/versions/v0001/files'))
+
     def test_scenes_come_and_go(self):
         id = self.film()
         parts, h = self.text(id)

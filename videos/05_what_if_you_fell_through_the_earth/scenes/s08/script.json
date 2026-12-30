@@ -1,0 +1,42 @@
+{
+ "title": "Any tunnel",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "key_words": [
+  "hole",
+  "jump",
+  "china",
+  "spain",
+  "falling",
+  "wall",
+  "pole",
+  "centre",
+  "sun",
+  "forever",
+  "forty",
+  "engine",
+  "lid"
+ ],
+ "lines": [
+  [
+   "And here is the strangest part.",
+   0.4
+  ],
+  [
+   "The tunnel does not have to go through the middle. Dig a straight line from London to New York, put a train in it, and simply let go.",
+   0.5
+  ],
+  [
+   "Without friction, it rolls down, and up again, all by itself. In about forty minutes. Without an engine.",
+   0.6
+  ],
+  [
+   "Any two cities on Earth. Always about forty minutes.",
+   0.8
+  ],
+  [
+   "So, that hole in your garden? Maybe put a lid on it.",
+   1.4
+  ]
+ ]
+}

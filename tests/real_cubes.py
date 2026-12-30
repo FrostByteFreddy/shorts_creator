@@ -183,7 +183,32 @@ for l in c.animation_data.action.layers[0].strips[0].channelbags[0].fcurves:
     check('changed: kept frames look like freshly rendered ones', worst > 38, worst)
 
 
-ALL = dict(changed=changed, portrait=portrait, wide=wide, square=square, silent=silent)
+def film():
+    """Two scenes, one drawn by Blender and one by three.js, joined to one video without a lost or doubled frame."""
+    from app.core import read_json, write_json
+    from app.project import Project, create
+    p = create('film', 'film', 'film', voice=False)
+    write_json(p.dir / 'reel.json', {**read_json(p.dir / 'reel.json'), 'settings': dict(width=480, height=270, draft_samples=2, draft_percent=100)})
+    one = Project('film').scenes()[0]
+    Project('film').save_text([dict(id=one.id.split('--')[1], title='One', lines=[['a', .117, .5]]), dict(id=None, title='Two', lines=[['b', .083, .6]])], {})
+    for c, col in zip(Project('film').scenes(), ('(.8, .02, .02)', "'#1030ff'")):
+        three = c.id.endswith('s02')
+        if three:
+            shutil.copy2(REPO / 'app/starter_scene.js', c.dir / 'scene.js')
+            (c.dir / 'scene.py').unlink()
+        f = c.dir / ('scene.js' if three else 'scene.py')
+        f.write_text(f.read_text().replace("'#e07a2c'" if three else '(.75, .3, .05)', col))
+    r, d, _ = run('film', 'draft')
+    if r:
+        n = r['total']
+        check('film: 26 + 28 frames', [x['last'] - x['first'] + 1 for x in r['scenes']] == [26, 28], r['scenes'])
+        video('film', r, d, 'draft.mp4', 480, 270, 30, n, colours=False)
+        a, b = colour(d / 'draft.mp4', 25 / 30 - .01), colour(d / 'draft.mp4', 26 / 30 - .01)
+        check('film: the cut is on the exact frame', a[0] > a[2] and b[2] > b[0], (a, b))
+        check('film: both programs drew', r['engine'] == 'mixed', r['engine'])
+
+
+ALL = dict(film=film, changed=changed, portrait=portrait, wide=wide, square=square, silent=silent)
 if __name__ == '__main__':
     t = time.time()
     try:

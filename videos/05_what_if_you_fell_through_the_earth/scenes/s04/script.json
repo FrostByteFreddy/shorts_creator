@@ -1,0 +1,34 @@
+{
+ "title": "Falling",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "key_words": [
+  "hole",
+  "jump",
+  "china",
+  "spain",
+  "falling",
+  "wall",
+  "pole",
+  "centre",
+  "sun",
+  "forever",
+  "forty",
+  "engine",
+  "lid"
+ ],
+ "lines": [
+  [
+   "So let us cheat. Our tunnel never melts, and there is no air inside.",
+   0.5
+  ],
+  [
+   "After one minute, you have already passed the deepest hole ever drilled. You are doing two thousand kilometres an hour.",
+   0.6
+  ],
+  [
+   "And you feel nothing. No wind. No weight. Falling feels exactly like floating.",
+   0.9
+  ]
+ ]
+}

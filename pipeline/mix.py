@@ -30,7 +30,7 @@ for c in E['shots'][1:]: k = np.exp(-((t - c) / .11) ** 2); fx += .035 * k * nor
 FX, RAW, VO = f'{A}/.fx.wav', f'{A}/.raw.wav', f'{A}/voice.wav'; MU = S.get('music'); voice = os.environ.get('REEL_VOICE', '1') == '1' and os.path.exists(VO)
 with wave.open(FX, 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((fx / max(1, abs(fx).max() / .95) * 32767).astype('<i2').tobytes())
 fmt = 'aformat=sample_rates=48000:channel_layouts=stereo'
-mus = f'[1:a]{fmt},atrim=0:{T},volume=' + ('0.42' if voice else '0.8') + f',afade=t=in:d=0.4,afade=t=out:st={max(0, T - 2)}:d=2[m]'; src = ['-i', VO] if voice else ['-f', 'lavfi', '-i', f'anullsrc=r={SR}:cl=stereo']; src += ['-i', MU] if MU else ['-f', 'lavfi', '-i', f'anullsrc=r={SR}:cl=stereo']
+mus = f'[1:a]{fmt},atrim=0:{T},volume=' + ('0.42' if voice else '0.8') + f',afade=t=in:d=0.4,afade=t=out:st={max(0, T - 2)}:d=2[m]'; src = ['-i', VO] if voice else ['-f', 'lavfi', '-i', f'anullsrc=r={SR}:cl=stereo']; src += ['-stream_loop', '-1', '-i', MU] if MU else ['-f', 'lavfi', '-i', f'anullsrc=r={SR}:cl=stereo']
 if voice: g = f'[0:a]{fmt},highpass=f=70,acompressor=threshold=0.12:ratio=3:attack=8:release=120:makeup=1.6,apad,atrim=0:{T},asplit=3[v][k1][k2];{mus};[m][k1]sidechaincompress=threshold=0.03:ratio=5:attack=15:release=350[md];[2:a]{fmt},volume=0.55[f];[f][k2]sidechaincompress=threshold=0.05:ratio=2.5:attack=15:release=250[fd];[v][md][fd]amix=inputs=3:normalize=0:duration=longest,atrim=0:{T}[o]'
 else: g = f'{mus};[2:a]{fmt},volume=0.55[f];[m][f]amix=inputs=2:normalize=0:duration=longest,atrim=0:{T}[o]'
 ff(*src, '-i', FX, '-filter_complex', g, '-map', '[o]', RAW)

@@ -1,0 +1,38 @@
+{
+ "title": "The way out",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "key_words": [
+  "hole",
+  "jump",
+  "china",
+  "spain",
+  "falling",
+  "wall",
+  "pole",
+  "centre",
+  "sun",
+  "forever",
+  "forty",
+  "engine",
+  "lid"
+ ],
+ "lines": [
+  [
+   "From here on, you fall upwards. Every kilometre takes back a little of your speed.",
+   0.5
+  ],
+  [
+   "After thirty-eight minutes, you rise out of a hole at the South Pole. And for one moment, you stand still in the air.",
+   0.6
+  ],
+  [
+   "Now grab the edge. Quickly.",
+   0.7
+  ],
+  [
+   "Because if you miss it, you fall all the way back. And then back again. Forever.",
+   0.9
+  ]
+ ]
+}

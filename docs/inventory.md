@@ -17,6 +17,7 @@ Last full pass: 30 December 2026. Update this when a part is added, or when a ch
 | Explainer without a voice | cubes |
 | Explainer with voice and captions | by hand with `02_tower_crane` |
 | Beat check | cubes (cuts on a kick at 480 BPM) |
+| three.js scenes: draft, same picture every time, a scene can switch between Blender and three.js | unit, cubes, click (`05_what_if_you_fell_through_the_earth`, first scene) |
 | Unreal through the studio (cube reel: look and draft) | by hand, 30 December 2026 |
 | The complete RS6 reel through the studio | **not checked yet**: every building step ran, the renders did not |
 | Mac | **not checked yet** |
@@ -30,7 +31,8 @@ Last full pass: 30 December 2026. Update this when a part is added, or when a ch
 | Storyboard player: jump, play, captions, scenes in the timeline, mark in the picture | click |
 | Scenes tab, open a scene and go back | click |
 | Characters shared between videos, approved scenes keep their version | unit; the page has no Cast panel yet |
-| Rough film and final film from all scenes | **not built yet** |
+| Draft and final of the whole film: scenes joined at exact lengths, one voice, one music, unchanged scenes keep their frames | unit, cubes (one Blender and one three.js scene) |
+| The same with a real film of several minutes | **not checked yet** |
 
 ## Working with it
 

@@ -99,7 +99,9 @@ Mac: install Unreal Engine 5.8 with the Epic Games Launcher from [unrealengine.c
 
 ## Blender or Unreal?
 
-Scenes are always built in Blender. The engine decides who renders the frames.
+Scenes for these two are always built in Blender. The engine decides who renders the frames.
+
+Simple, non-realistic explainer scenes can also be drawn with three.js (`ENGINE=three`, installed by `./setup.sh`). Measured on one stickman scene of 430 frames at 960 x 540: 15 seconds for the draft instead of 2 min 31 s with Blender. It needs its own scene file (`scene.js`) and a Chromium-type browser.
 
 | | Blender (default) | Unreal |
 |---|---|---|

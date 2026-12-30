@@ -54,9 +54,12 @@ def start(project, step, engine=None, frames=None, force=False, fresh=False):
         raise StudioError('Missing: ' + ', '.join(m['path'] for m in lost))
     if not force and p.gate(step):
         raise StudioError(p.gate(step))
-    if step not in NO_GPU and not tool_version('blender'):
+    engines = {q.set['engine'] for q in (p.scenes() if p.kind == 'film' else [p])} if step not in NO_GPU else set()
+    if 'three' in engines and not (ROOT / 'tools/three/build/three.module.js').is_file():
+        raise StudioError('three.js is not installed. Run ./setup.sh')
+    if engines - {'three'} and not tool_version('blender'):
         raise StudioError('Blender is not installed. Run ./setup.sh')
-    if p.frame_spec(step)['engine'] == 'unreal' and step not in NO_GPU and not p.set['unreal_root']:
+    if 'unreal' in engines and step != 'preview' and not p.set['unreal_root']:
         raise StudioError('The engine is Unreal, but its folder is not set. See Settings.')
     if step == 'voice' and not (ROOT / 'tools/voice/bin/python').exists():
         raise StudioError('The voice is not installed. Run ./setup.sh voice')
@@ -138,7 +141,7 @@ class Worker:
         self.state = dict(status='waiting', started=now(), phases=[], checks=[], warnings=[], frames=None, pinned=False)
         self.child, self.lock, self.last_save = None, threading.RLock(), 0
         self.stats = read_json(STATS, {}) or {}
-        self.env, self.nice, self.shots = tool_env(), 0, []
+        self.env, self.nice, self.shots, self.part = tool_env(), 0, [], None
 
     # ---- telling the world
     def save(self, force=True):
@@ -261,12 +264,14 @@ class Worker:
         self.save()
 
     def phase(self, id):
+        if self.part and id == 'frames':                                   # a film: every scene has a line of its own
+            id = f'frames-{self.part}'
         return next(p for p in self.state['phases'] if p['id'] == id)
 
     def begin(self, id):
         p = self.phase(id)
         p.update(status='running', started=now())
-        self.state['phase'] = id
+        self.state['phase'] = p['id']
         self.save()
         return p
 
@@ -387,9 +392,13 @@ class Worker:
         stages = p.with_deps(p.step_stages(step))
         keys = {s.id: p.stage_key(s.id) for s in stages}
         scenes = p.scenes() if p.kind == 'film' else []
-        phases = [(f'say-{c.id}', f'Voice: {c.title}', f'{c.id}/stage/voice') for c in scenes] + [(s.id, s.label, f'{p.id}/stage/{s.id}') for s in stages]
-        self.rate_key = f'{p.id}/frame/{step if step != "test" else "final"}/{p.frame_spec(step)["engine"]}/{p.set["width"]}x{p.set["height"]}@{p.frame_spec(step)["percent"]}/{p.frame_spec(step)["samples"] or p.frame_spec(step)["fast"]}' if step not in NO_GPU else None
-        if step not in NO_GPU:
+        phases = [(f'say-{c.id}', f'Voice: {c.title}', f'{c.id}/stage/voice') for c in scenes]
+        for s in stages:
+            if s.id == 'events':
+                phases += [(f'frames-{c.id}', c.title, f'{c.id}/shoot/{step}') for c in scenes]
+            phases.append((s.id, s.label, f'{p.id}/stage/{s.id}'))
+        self.rate_key = self.rate_name(p, step) if step not in NO_GPU else None
+        if step not in NO_GPU and p.kind != 'film':
             if self.can_compare(p, step):
                 phases.append(('compare', 'Find what changed', f'{p.id}/compare'))
             phases.append(('frames', 'Render frames', self.rate_key))
@@ -404,6 +413,9 @@ class Worker:
         for c in scenes:
             self.say(p, c, fresh)
         for s in stages:
+            if s.id == 'events':
+                for c in scenes:
+                    self.shoot(p, c, step, fresh)
             if not fresh and p.built(s) or not fresh and p.from_cache(s, keys[s.id]):
                 self.end(s.id, 'kept')
                 continue
@@ -411,6 +423,8 @@ class Worker:
             self.build_stage(p, s, env)
             q = Project(p.id, self.job['engine'])
             q.hold = p.hold                                                # a change to a character only counts for the next job
+            for a, b in zip(q.scenes() if p.kind == 'film' else [], scenes):
+                a.hold = b.hold
             if q.stage_key(s.id) != keys[s.id]:
                 raise Failed(f'The files of "{s.label}" were changed while it was being built. Start again to use the new ones.')
             p.mark_built(s, keys[s.id])
@@ -429,6 +443,8 @@ class Worker:
                 r.update(self.board(p, tmp, r))
             elif step == 'mix':
                 self.take(p, tmp, r, 'audio/mix.wav', 'mix.wav')
+            elif p.kind == 'film':
+                self.join(p, step, tmp, r)
             else:
                 self.pictures(p, step, tmp, r, building, env)
             r.update(made=now(), checks=self.state['checks'], warnings=self.state['warnings'], seconds=round(now() - self.state['running_since'], 1))
@@ -459,6 +475,76 @@ class Worker:
                 raise Failed(f'The text of "{c.title}" was changed while it was being spoken. Start again to use the new one.')
             c.mark_built(s, key)
             self.end(id)
+
+    @staticmethod
+    def rate_name(p, step):
+        q = p.frame_spec(step)
+        return f'{p.id}/frame/{step if step != "test" else "final"}/{q["engine"]}/{p.set["width"]}x{p.set["height"]}@{q["percent"]}/{q["samples"] or q["fast"]}'
+
+    def shoot(self, p, c, step, fresh):
+        """All pictures of one scene of a film. Sound and captions belong to the film, so changing them never costs a frame."""
+        self.part, self.shots, self.rate_key = c.id, [], self.rate_name(c, step)
+        spec, out, env = c.frame_spec(step), c.frame_dir(step), {**c.env(), 'REEL_VOICE': '1' if c.voice_on else '0', 'UNREAL_ROOT': c.set['unreal_root']}
+        with FileLock(c.meta / 'building.lock'):
+            c.prepare_work()
+            for s in c.with_deps(['scene', 'info']):
+                key = c.stage_key(s.id)
+                if not fresh and (c.built(s) or c.from_cache(s, key)):
+                    continue
+                self.begin('frames')
+                self.build_stage(c, s, env)
+                q = Project(c.id)
+                q.hold = c.hold
+                if q.stage_key(s.id) != key:
+                    raise Failed(f'The files of "{c.title}" were changed while it was being built. Start again to use the new ones.')
+                c.mark_built(s, key)
+            info = read_json(c.dir / 'build/scene.json')
+            want = next(x['frames'] for x in read_json(p.dir / 'audio/timing.json')['scenes'] if c.id.endswith('--' + x['id']))
+            if (info['first'], info['last'], info['fps']) != (1, want, p.set['fps']):
+                raise Failed(f'"{c.title}" has frames {info["first"]} to {info["last"]} at {info["fps"]:g} per second, but the film needs exactly {want} at {p.set["fps"]}. The length comes from the voice, do not set it in the scene.')
+            scene = c.stage_file(c.scene_stage(step), c.scene_stage(step).outputs[0])
+            pin = scene.with_name(f'pinned_{self.id}{scene.suffix}')
+            link_or_copy(scene, pin)
+        frames = list(range(1, want + 1))
+        out.mkdir(parents=True, exist_ok=True)
+        if fresh and step != 'final':
+            for f in frames:
+                (out / f'{f:04d}.{spec["format"]}').unlink(missing_ok=True)
+        try:
+            if self.can_compare(c, step):
+                self.reuse(c, step, pin, out, spec['format'], frames, info, env)
+            self.render(c, pin, out, spec, frames, env)
+            if not self.proven(out, spec['format']):
+                self.render(c, pin, out, spec, frames, env)
+        finally:
+            pin.unlink(missing_ok=True)
+        self.done = [*getattr(self, 'done', []), dict(project=c, dir=out, ext=spec['format'], info=info, engine=spec['engine'], percent=spec['percent'], rate=self.state['frames'].get('rate'))]
+        self.part = None
+
+    def join(self, p, step, tmp, r):
+        """One video from the pictures of all scenes, squeezed only once."""
+        fps, shots, scenes, at, S = p.set['fps'], [], [], 0, self.done
+        for d in S:
+            n = d['info']['last']
+            scenes.append(dict(id=d['project'].id.split('--')[1], title=d['project'].title, first=at + 1, last=at + n))
+            shots += [dict(name=f'{d["project"].title}: {x["name"]}', first=x['first'] + at, last=x['last'] + at) for x in d['info']['shots']]
+            at += n
+        pc = p.set[f'{step}_percent']
+        size = [int(p.set[k] * pc / 100) // 2 * 2 for k in ('width', 'height')]
+        engines = sorted({d['engine'] for d in S})
+        r.update(shots=shots, scenes=scenes, fps=fps, total=at, size=size, engine=engines[0] if len(engines) == 1 else 'mixed', timing=read_json(p.dir / 'audio/timing.json'), cast_in={d['project'].id: d['project'].hold | {i: v['n'] for i, v in d['project'].pins().items() if v.get('n')} for d in S if d['project'].cast_used()})
+        subs = None
+        if p.voice_on and p.set['captions']:
+            subs = self.dir / 'captions.ass'
+            shutil.copy2(p.dir / 'audio/subs.ass', subs)
+        self.begin('video')
+        self.encode(p, step, [(d['dir'], d['ext'], 1, d['info']['last']) for d in S], fps, p.dir / 'audio/mix.wav', subs, tmp / f'{step}.mp4', size)
+        r['files'].append(f'{step}.mp4')
+        r['bytes'] = (tmp / f'{step}.mp4').stat().st_size
+        first = S[0]
+        self.run(['ffmpeg', '-y', '-v', 'error', '-i', first['dir'] / f'{first["info"]["last"] // 2 + 1:04d}.{first["ext"]}', '-vf', 'scale=360:-2', '-frames:v', '1', '-update', '1', tmp / 'poster.jpg'])
+        link_or_copy(tmp / f'{step}.mp4', p.dir / 'out' / f'{step}.mp4')
+        self.end('video')
 
     def board(self, p, tmp, r):
         """The storyboard is not a video: the page shows the pictures while it plays the voice."""
@@ -515,7 +601,7 @@ class Worker:
         # from here on everything is pinned: scripts may change, a new build may run, this render keeps its own files
         stage = p.scene_stage(step)
         scene = p.stage_file(stage, stage.outputs[0])
-        pin = scene.with_name(f'pinned_{self.id}.blend')
+        pin = scene.with_name(f'pinned_{self.id}{scene.suffix}')
         link_or_copy(scene, pin)                                           # same folder, because textures are found relative to it
         audio, subs = None, None
         if step in ('preview', 'draft', 'final'):
@@ -554,7 +640,7 @@ class Worker:
             return
         self.begin('video')
         name = f'{step}.mp4'
-        self.encode(p, step, out, ext, frames, info['fps'], audio, subs, tmp / name)
+        self.encode(p, step, [(out, ext, frames[0], len(frames))], info['fps'], audio, subs, tmp / name)
         r['files'].append(name)
         r['bytes'] = (tmp / name).stat().st_size
         mid = frames[len(frames) // 3]
@@ -613,8 +699,8 @@ class Worker:
         """Every frame has a fingerprint of all that is in it. Where an earlier version has the same one, its picture is linked. Two of them are rendered anyway, see proven()."""
         need = [f for f in frames if not self.good(out / f'{f:04d}.{ext}')]
         if not need:
-            return self.end('compare', 'kept')
-        self.begin('compare')
+            return self.end('compare', 'kept') if not self.part else None
+        self.begin('compare' if not self.part else 'frames')
         look, file = p.look_key(step), out / 'prints.json'
         mine = read_json(file) or {}
         if mine.get('look') != look:
@@ -624,7 +710,7 @@ class Worker:
                 mine = dict(look=look, **(read_json(tmp) or {}))
             except Failed as x:                                            # then everything is rendered, as without fingerprints
                 self.log(f'no fingerprints: {x}')
-                return self.end('compare', remember=False)
+                return self.end('compare', remember=False) if not self.part else None
             write_json(file, mine)
         have = mine.get('frames') or {}
         if have and not (out / 'reused.json').exists():
@@ -642,7 +728,8 @@ class Worker:
                     link_or_copy(d / f'{f:04d}.{ext}', out / f'{f:04d}.{ext}')
                 self.log(f'{len(take)} of {len(frames)} frames look the same as in {d.name}')
                 break
-        self.end('compare')
+        if not self.part:
+            self.end('compare')
 
     def proven(self, out, ext):
         """The two frames that were rendered although they should look the same really do. If not, none of the taken over ones can be trusted."""
@@ -706,14 +793,16 @@ class Worker:
             pick = f'{frames[0]}-{frames[-1]}' if whole else ','.join(map(str, frames))
             begun, before = time.time(), len(todo)
             try:
-                if spec['engine'] == 'unreal':
+                if spec['engine'] == 'three':
+                    self.run(['python3', ROOT / 'pipeline/three_frames.py', 'frames', scene, out, spec['percent'], pick], env=e, watch=look)
+                elif spec['engine'] == 'unreal':
                     self.run([ROOT / 'unreal/render.sh', scene, out, spec['percent'], 1 if spec['samples'] < 32 else 4, pick], env=e, watch=look)
                 else:
                     th = ['-t', str(p.set['threads'])] if p.set['threads'] else []
                     self.run(['blender', '-b', *th, scene, '--python-exit-code', '1', '--python', ROOT / 'pipeline/frames.py', '--', out, spec['percent'], spec['samples'], pick], env=e, watch=look)
             except Failed as x:
                 left = len([f for f in frames if not self.good(name(f))])
-                if left == before and (e.get('REEL_KEEP') == '0' or spec['engine'] == 'unreal' or spec['fast']):      # no progress at all, also with less memory
+                if left == before and (e.get('REEL_KEEP') == '0' or spec['engine'] != 'blender' or spec['fast']):      # no progress at all, also with less memory
                     raise
                 self.log(f'restart {t} after: {x}')
                 e['REEL_KEEP'] = '0'                                       # needs less memory
@@ -731,8 +820,9 @@ class Worker:
             self.remember(self.rate_key, fr['rate'])
         self.end('frames', remember=False)
 
-    def encode(self, p, step, frames_dir, ext, frames, fps, audio, subs, out):
-        s = p.set
+    def encode(self, p, step, parts, fps, audio, subs, out, size=None):
+        """parts = [(folder, ending, first frame, how many)], one after the other."""
+        s, total = p.set, sum(n for *_, n in parts)
         vf = ['scale=trunc(iw/2)*2:trunc(ih/2)*2:flags=lanczos', 'setsar=1']
         if subs:                                                           # run inside the job folder, so no path needs quoting inside the filter
             link = self.dir / 'fonts'
@@ -743,13 +833,15 @@ class Worker:
             vf.append(f'noise=alls={s["grain"]}:allf=t')
         vf.append('format=yuv420p')
         crf = s[f'{step}_crf'] if step != 'preview' else 23
-        sound = ['-i', audio] if audio else []
+        pics = [x for d, ext, first, n in parts for x in ('-framerate', f'{fps:g}', '-start_number', first, '-t', f'{n / fps:.4f}', '-i', d / f'%04d.{ext}')]
+        same = ''.join(f'[{i}:v]scale={size[0]}:{size[1]}:flags=lanczos,setsar=1,format=yuv444p[p{i}];' for i in range(len(parts))) if size else ''
+        graph = (same + ''.join(f'[p{i}]' for i in range(len(parts))) + f'concat=n={len(parts)}:v=1:a=0,' if size else '[0:v]') + ','.join(vf) + '[v]'
         part = out.with_name('.part.mp4')
-        self.run(['ffmpeg', '-y', '-v', 'error', '-framerate', f'{fps:g}', '-start_number', frames[0], '-i', frames_dir / f'%04d.{ext}', *sound, '-vf', ','.join(vf), '-c:v', 'libx264', '-crf', crf, '-preset', 'slow' if step == 'final' else 'medium' if step == 'draft' else 'veryfast',
-                  *(['-c:a', 'aac', '-b:a', '256k', '-map', '0:v', '-map', '1:a'] if audio else []), '-frames:v', len(frames), '-t', f'{len(frames) / fps:.4f}', '-movflags', '+faststart', part], cwd=self.dir)
+        self.run(['ffmpeg', '-y', '-v', 'error', *pics, *(['-i', audio] if audio else []), '-filter_complex', graph, '-map', '[v]', '-c:v', 'libx264', '-crf', crf, '-preset', 'slow' if step == 'final' else 'medium' if step == 'draft' else 'veryfast',
+                  *(['-c:a', 'aac', '-b:a', '256k', '-map', f'{len(parts)}:a'] if audio else []), '-frames:v', total, '-t', f'{total / fps:.4f}', '-movflags', '+faststart', part], cwd=self.dir)
         n = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=nb_frames', '-of', 'csv=p=0', str(part)], capture_output=True, text=True, env=self.env).stdout.strip().strip(',')
-        if n != str(len(frames)):
-            raise Failed(f'The video has {n} frames instead of {len(frames)}')
+        if n != str(total):
+            raise Failed(f'The video has {n} frames instead of {total}')
         os.replace(part, out)
 
 
