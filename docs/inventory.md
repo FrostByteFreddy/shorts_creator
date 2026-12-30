@@ -21,6 +21,17 @@ Last full pass: 30 December 2026. Update this when a part is added, or when a ch
 | The complete RS6 reel through the studio | **not checked yet**: every building step ran, the renders did not |
 | Mac | **not checked yet** |
 
+## Films and the cast
+
+| Part | Checked by |
+|---|---|
+| A video becomes a film, scenes come, go and join, one text for all | unit, click |
+| Storyboard with the real voice, only changed scenes are spoken again | unit, click (10 scenes, 9 min 54 s) |
+| Storyboard player: jump, play, captions, scenes in the timeline, mark in the picture | click |
+| Scenes tab, open a scene and go back | click |
+| Characters shared between videos, approved scenes keep their version | unit; the page has no Cast panel yet |
+| Rough film and final film from all scenes | **not built yet** |
+
 ## Working with it
 
 | Part | Checked by |

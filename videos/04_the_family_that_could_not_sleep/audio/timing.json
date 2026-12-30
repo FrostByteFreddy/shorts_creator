@@ -1,0 +1,663 @@
+{
+ "total": 593.581,
+ "lines": [
+  {
+   "text": "Tonight you will probably lie down, close your eyes, and at some point you will simply be gone.",
+   "start": 0.25,
+   "end": 5.792,
+   "scene": "s01"
+  },
+  {
+   "text": "You do not do anything for that. Something in your brain does it for you.",
+   "start": 6.292,
+   "end": 10.294,
+   "scene": "s01"
+  },
+  {
+   "text": "Now imagine that this something breaks. Not for one night. For good.",
+   "start": 10.894,
+   "end": 14.932,
+   "scene": "s01"
+  },
+  {
+   "text": "There is an Italian family who know exactly how that feels. It has followed them for more than two hundred years.",
+   "start": 15.732,
+   "end": 22.485,
+   "scene": "s01"
+  },
+  {
+   "text": "This is the story of fatal familial insomnia, one of the rarest diseases in the world, and of the people who refused to let it stay a secret.",
+   "start": 23.085,
+   "end": 32.083,
+   "scene": "s01"
+  },
+  {
+   "text": "Venice, November seventeen sixty-five. A respected doctor dies.",
+   "start": 33.733,
+   "end": 38.333,
+   "scene": "s02"
+  },
+  {
+   "text": "The church records blame his heart. But they also mention something strange.",
+   "start": 38.833,
+   "end": 43.444,
+   "scene": "s02"
+  },
+  {
+   "text": "For his last two months, he could not move at all.",
+   "start": 43.844,
+   "end": 46.7,
+   "scene": "s02"
+  },
+  {
+   "text": "Nobody can prove it today, but he may be the first known victim.",
+   "start": 47.3,
+   "end": 51.137,
+   "scene": "s02"
+  },
+  {
+   "text": "A few years later, a boy named Giuseppe is born, perhaps his nephew. He grows up, he has children, and in his fifties he falls ill and dies.",
+   "start": 51.837,
+   "end": 61.216,
+   "scene": "s02"
+  },
+  {
+   "text": "From him, the illness passes to his children. And to their children.",
+   "start": 61.816,
+   "end": 65.638,
+   "scene": "s02"
+  },
+  {
+   "text": "Every time, the doctors find another name for it. Dementia. A lack of vitamins. An inflammation of the brain.",
+   "start": 66.238,
+   "end": 73.514,
+   "scene": "s02"
+  },
+  {
+   "text": "The neighbours notice something else. In this family, people die strangely, and they die before they are sixty.",
+   "start": 74.114,
+   "end": 80.815,
+   "scene": "s02"
+  },
+  {
+   "text": "Some relatives never marry. Some move to other countries, where nobody knows their name.",
+   "start": 81.415,
+   "end": 86.759,
+   "scene": "s02"
+  },
+  {
+   "text": "The others agree on one rule. We do not talk about it.",
+   "start": 87.259,
+   "end": 90.422,
+   "scene": "s02"
+  },
+  {
+   "text": "Nineteen forty-four. A man named Pietro lies in a hospital in Venice. Bombs are falling on the city.",
+   "start": 92.072,
+   "end": 99.232,
+   "scene": "s03"
+  },
+  {
+   "text": "He is exhausted, but he does not really sleep. His legs jerk. His hands rub together, as if he were busy with something.",
+   "start": 99.732,
+   "end": 107.206,
+   "scene": "s03"
+  },
+  {
+   "text": "He dies before he turns fifty. The doctors write down: inflammation of the brain.",
+   "start": 107.806,
+   "end": 113.349,
+   "scene": "s03"
+  },
+  {
+   "text": "Almost thirty years later, his daughter Assunta steps off a bus and feels a shock run through her whole body.",
+   "start": 113.949,
+   "end": 120.625,
+   "scene": "s03"
+  },
+  {
+   "text": "Within weeks she is sweating, she holds her head stiffly, and she cannot rest any more.",
+   "start": 121.125,
+   "end": 126.056,
+   "scene": "s03"
+  },
+  {
+   "text": "One doctor says it is her inner ear. Another one insists that she must be an alcoholic. She does not drink.",
+   "start": 126.556,
+   "end": 133.517,
+   "scene": "s03"
+  },
+  {
+   "text": "One afternoon she lies down in the room where her father died. Her legs kick. Her hands rub the sheets together.",
+   "start": 134.117,
+   "end": 141.183,
+   "scene": "s03"
+  },
+  {
+   "text": "Her older sister looks at her and says: that is exactly what Papa did.",
+   "start": 141.683,
+   "end": 146.021,
+   "scene": "s03"
+  },
+  {
+   "text": "And somebody in that room is listening. Her niece, Lisi. She is a nurse.",
+   "start": 147.271,
+   "end": 151.6,
+   "scene": "s04"
+  },
+  {
+   "text": "Lisi has seen her grandfather's old hospital file. The fluid from his spine was perfectly clear.",
+   "start": 152.2,
+   "end": 158.311,
+   "scene": "s04"
+  },
+  {
+   "text": "With an inflammation of the brain, it is almost always cloudy. So the diagnosis was wrong.",
+   "start": 158.811,
+   "end": 164.602,
+   "scene": "s04"
+  },
+  {
+   "text": "Lisi and her husband Ignazio, a young doctor, start to investigate.",
+   "start": 165.202,
+   "end": 169.525,
+   "scene": "s04"
+  },
+  {
+   "text": "Ignazio plays the organ. He visits churches all over the area and asks to see the instrument.",
+   "start": 170.025,
+   "end": 175.979,
+   "scene": "s04"
+  },
+  {
+   "text": "Then he slips into the archive with a camera, and searches the old books for the family name.",
+   "start": 176.379,
+   "end": 181.376,
+   "scene": "s04"
+  },
+  {
+   "text": "Death by death, they build a family tree. And the pattern is terrible.",
+   "start": 181.976,
+   "end": 185.988,
+   "scene": "s04"
+  },
+  {
+   "text": "If one of your parents has it, your own chance is one in two. A coin toss.",
+   "start": 186.588,
+   "end": 190.971,
+   "scene": "s04"
+  },
+  {
+   "text": "Then comes the summer of nineteen eighty-three.",
+   "start": 192.621,
+   "end": 195.198,
+   "scene": "s05"
+  },
+  {
+   "text": "Lisi's uncle Silvano is fifty-three. He is elegant, he has red hair, and he loves to wear a tuxedo.",
+   "start": 195.598,
+   "end": 202.345,
+   "scene": "s05"
+  },
+  {
+   "text": "He is dancing on a cruise ship when he notices that his shirt is soaked with sweat.",
+   "start": 202.845,
+   "end": 207.231,
+   "scene": "s05"
+  },
+  {
+   "text": "He walks to a mirror. His pupils have shrunk to two tiny black dots.",
+   "start": 207.731,
+   "end": 212.027,
+   "scene": "s05"
+  },
+  {
+   "text": "He has seen those eyes before. On his father, and on two of his sisters.",
+   "start": 212.827,
+   "end": 217.13,
+   "scene": "s05"
+  },
+  {
+   "text": "Ignazio brings him to the sleep clinic in Bologna, to Elio Lugaresi, one of the leading sleep researchers of his time.",
+   "start": 217.83,
+   "end": 225.346,
+   "scene": "s05"
+  },
+  {
+   "text": "Silvano draws his family tree for the doctors, from memory. Then he tells them how he is going to die, step by step.",
+   "start": 225.846,
+   "end": 233.369,
+   "scene": "s05"
+  },
+  {
+   "text": "They attach wires to his head and record his brain, day and night.",
+   "start": 234.169,
+   "end": 237.891,
+   "scene": "s05"
+  },
+  {
+   "text": "A healthy brain sinks into sleep in waves. They get slower and slower, deeper and deeper.",
+   "start": 238.391,
+   "end": 244.117,
+   "scene": "s05"
+  },
+  {
+   "text": "In Silvano's brain, those deep waves are missing.",
+   "start": 244.717,
+   "end": 247.743,
+   "scene": "s05"
+  },
+  {
+   "text": "He closes his eyes, but he never arrives. He is not awake, and he is not asleep. He is stuck in the doorway.",
+   "start": 248.243,
+   "end": 254.893,
+   "scene": "s05"
+  },
+  {
+   "text": "In that state, people start to act out their dreams.",
+   "start": 255.893,
+   "end": 258.786,
+   "scene": "s05"
+  },
+  {
+   "text": "One woman kept combing hair that was not there. She had been a hairdresser.",
+   "start": 259.186,
+   "end": 263.38,
+   "scene": "s05"
+  },
+  {
+   "text": "After some months, Silvano dies. But he has made a decision. He leaves his brain to science.",
+   "start": 264.18,
+   "end": 270.053,
+   "scene": "s05"
+  },
+  {
+   "text": "It travels to a laboratory in Cleveland, in the United States. And there, they finally find something.",
+   "start": 270.653,
+   "end": 277.144,
+   "scene": "s05"
+  },
+  {
+   "text": "Deep in the middle of your head sits a part about the size of a walnut. It is called the thalamus.",
+   "start": 278.794,
+   "end": 284.429,
+   "scene": "s06"
+  },
+  {
+   "text": "Almost everything you see, hear and feel passes through here on its way to the rest of the brain.",
+   "start": 284.929,
+   "end": 290.401,
+   "scene": "s06"
+  },
+  {
+   "text": "At night, it helps to close the gate. The outside world gets quiet, and the slow waves can begin.",
+   "start": 290.901,
+   "end": 297.113,
+   "scene": "s06"
+  },
+  {
+   "text": "It also helps to control things you never think about. Your temperature. Your blood pressure. Your hormones.",
+   "start": 297.713,
+   "end": 304.424,
+   "scene": "s06"
+  },
+  {
+   "text": "In Silvano's brain, ninety percent of some parts of the thalamus was destroyed.",
+   "start": 305.024,
+   "end": 310.145,
+   "scene": "s06"
+  },
+  {
+   "text": "Suddenly, everything made sense. The sweat. The tiny pupils. The racing heart. And the sleep that never came.",
+   "start": 310.845,
+   "end": 317.677,
+   "scene": "s06"
+  },
+  {
+   "text": "It also explains why ordinary sleeping pills do not solve it. They push on a switch that is no longer there.",
+   "start": 318.277,
+   "end": 325.346,
+   "scene": "s06"
+  },
+  {
+   "text": "In nineteen eighty-six, the disease gets its name. Fatal familial insomnia.",
+   "start": 326.046,
+   "end": 331.49,
+   "scene": "s06"
+  },
+  {
+   "text": "It usually begins around the age of fifty, and on average it takes about a year and a half.",
+   "start": 331.99,
+   "end": 337.437,
+   "scene": "s06"
+  },
+  {
+   "text": "First the nights get shorter. Then come panic and hallucinations. Then sleep disappears completely, and the body loses weight and strength.",
+   "start": 338.037,
+   "end": 346.684,
+   "scene": "s06"
+  },
+  {
+   "text": "In the end, people can no longer speak. There is still no cure.",
+   "start": 347.284,
+   "end": 350.905,
+   "scene": "s06"
+  },
+  {
+   "text": "But what destroys the thalamus? There was no virus. No bacteria. No poison.",
+   "start": 352.555,
+   "end": 357.694,
+   "scene": "s07"
+  },
+  {
+   "text": "The answer sounds impossible. It is a protein. One that the body makes by itself.",
+   "start": 358.294,
+   "end": 363.862,
+   "scene": "s07"
+  },
+  {
+   "text": "A protein is a long chain that folds into a shape. And the shape decides what it does.",
+   "start": 364.562,
+   "end": 370.008,
+   "scene": "s07"
+  },
+  {
+   "text": "All of us have this one. It is called the prion protein, and most of the time, it is harmless.",
+   "start": 370.508,
+   "end": 376.409,
+   "scene": "s07"
+  },
+  {
+   "text": "But it can also fold in a second way. A wrong way.",
+   "start": 377.009,
+   "end": 380.127,
+   "scene": "s07"
+  },
+  {
+   "text": "And when a wrong one touches a healthy one, the healthy one can flip as well.",
+   "start": 380.627,
+   "end": 384.819,
+   "scene": "s07"
+  },
+  {
+   "text": "Now there are two. Then four. Then eight.",
+   "start": 385.319,
+   "end": 387.591,
+   "scene": "s07"
+  },
+  {
+   "text": "Like dominoes, except that every piece that falls pushes several others.",
+   "start": 388.091,
+   "end": 392.459,
+   "scene": "s07"
+  },
+  {
+   "text": "They clump together, and the nerve cells around them die.",
+   "start": 393.158,
+   "end": 396.329,
+   "scene": "s07"
+  },
+  {
+   "text": "Mad cow disease works by the same principle. So does Creutzfeldt-Jakob disease.",
+   "start": 396.929,
+   "end": 402.11,
+   "scene": "s07"
+  },
+  {
+   "text": "In this family, the reason is written in their genes. It is one single letter.",
+   "start": 402.71,
+   "end": 407.325,
+   "scene": "s07"
+  },
+  {
+   "text": "One wrong letter, out of about three billion.",
+   "start": 407.825,
+   "end": 410.341,
+   "scene": "s07"
+  },
+  {
+   "text": "They carry it from the day they are born. For decades, nothing happens. And then, in the middle of life, it starts.",
+   "start": 411.141,
+   "end": 417.924,
+   "scene": "s07"
+  },
+  {
+   "text": "In nineteen ninety-three, there is a test. One blood sample can show who carries the letter.",
+   "start": 419.574,
+   "end": 425.156,
+   "scene": "s08"
+  },
+  {
+   "text": "Fifty members of the family travel to Bologna and give their blood.",
+   "start": 425.756,
+   "end": 429.971,
+   "scene": "s08"
+  },
+  {
+   "text": "And then the clinic makes an unusual decision. It does not tell them the result.",
+   "start": 430.571,
+   "end": 435.281,
+   "scene": "s08"
+  },
+  {
+   "text": "There was nothing anyone could do. And many of them did not want to know.",
+   "start": 435.881,
+   "end": 439.998,
+   "scene": "s08"
+  },
+  {
+   "text": "Would you want to know?",
+   "start": 440.798,
+   "end": 441.821,
+   "scene": "s08"
+  },
+  {
+   "text": "In twenty eleven, on the other side of the Atlantic, a young woman says yes.",
+   "start": 443.671,
+   "end": 448.255,
+   "scene": "s09"
+  },
+  {
+   "text": "Her name is Sonia Vallabh. She has just finished law school. A year earlier, her mother died of a disease that no one could explain at first.",
+   "start": 448.755,
+   "end": 457.312,
+   "scene": "s09"
+  },
+  {
+   "text": "Sonia takes the test. She has the letter.",
+   "start": 457.912,
+   "end": 460.448,
+   "scene": "s09"
+  },
+  {
+   "text": "She and her husband Eric are not scientists. She is a lawyer. He plans cities.",
+   "start": 461.448,
+   "end": 466.522,
+   "scene": "s09"
+  },
+  {
+   "text": "So they start again from zero. Evening classes. Jobs in a laboratory. And in twenty nineteen, both of them are doctors of biology.",
+   "start": 467.022,
+   "end": 475.769,
+   "scene": "s09"
+  },
+  {
+   "text": "Today they lead their own research, on the disease that is waiting for her.",
+   "start": 476.369,
+   "end": 480.733,
+   "scene": "s09"
+  },
+  {
+   "text": "Their idea is surprisingly simple. If the wrong protein needs healthy protein to grow, then take the healthy protein away.",
+   "start": 481.433,
+   "end": 489.619,
+   "scene": "s09"
+  },
+  {
+   "text": "No dominoes, no chain reaction.",
+   "start": 490.219,
+   "end": 492.42,
+   "scene": "s09"
+  },
+  {
+   "text": "In mice, it works. In a study from twenty twenty-five, scientists rewrote the gene and cut the protein in half.",
+   "start": 493.371,
+   "end": 500.424,
+   "scene": "s10"
+  },
+  {
+   "text": "The sick mice lived about fifty percent longer.",
+   "start": 500.924,
+   "end": 503.63,
+   "scene": "s10"
+  },
+  {
+   "text": "And there is a first drug for people. It is given into the spinal fluid, and it is meant to make the brain produce less of this protein.",
+   "start": 504.33,
+   "end": 512.189,
+   "scene": "s10"
+  },
+  {
+   "text": "In twenty twenty-four, fifty-six patients joined the first study. In twenty twenty-six, it was opened again for more.",
+   "start": 512.789,
+   "end": 519.981,
+   "scene": "s10"
+  },
+  {
+   "text": "Does it help? We do not know yet. The results have not been published.",
+   "start": 520.581,
+   "end": 524.401,
+   "scene": "s10"
+  },
+  {
+   "text": "And for now, only people who are already ill can take part. Sonia cannot.",
+   "start": 525.001,
+   "end": 529.725,
+   "scene": "s10"
+  },
+  {
+   "text": "In Italy, members of the old family took an antibiotic for years, to see if it could hold the disease back.",
+   "start": 530.425,
+   "end": 537.086,
+   "scene": "s10"
+  },
+  {
+   "text": "That study has ended too. Its results are still open.",
+   "start": 537.586,
+   "end": 541.088,
+   "scene": "s10"
+  },
+  {
+   "text": "So this story has no ending yet. But it has changed direction.",
+   "start": 542.088,
+   "end": 545.928,
+   "scene": "s10"
+  },
+  {
+   "text": "For two hundred years, this family had a curse, and a rule never to speak about it.",
+   "start": 546.528,
+   "end": 551.174,
+   "scene": "s10"
+  },
+  {
+   "text": "Then one niece asked a question. One uncle gave his brain. And one letter was found.",
+   "start": 551.674,
+   "end": 556.932,
+   "scene": "s10"
+  },
+  {
+   "text": "Today, about seventy families in the world are known to carry it.",
+   "start": 557.732,
+   "end": 561.348,
+   "scene": "s10"
+  },
+  {
+   "text": "So if you slept badly last night, do not worry. It is almost certainly not this. Normal insomnia is common, and it can be treated.",
+   "start": 561.948,
+   "end": 570.266,
+   "scene": "s10"
+  },
+  {
+   "text": "Sonia and Eric have two children. They made sure that neither of them carries the letter.",
+   "start": 570.966,
+   "end": 575.914,
+   "scene": "s10"
+  },
+  {
+   "text": "In their family, it stops here.",
+   "start": 576.614,
+   "end": 578.359,
+   "scene": "s10"
+  },
+  {
+   "text": "And tonight, when you lie down and close your eyes, and at some point you are simply gone,",
+   "start": 579.359,
+   "end": 584.227,
+   "scene": "s10"
+  },
+  {
+   "text": "remember that it is not nothing. It is one of the most complicated things you will do all day.",
+   "start": 584.627,
+   "end": 590.325,
+   "scene": "s10"
+  },
+  {
+   "text": "Good night.",
+   "start": 590.825,
+   "end": 591.581,
+   "scene": "s10"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01",
+   "start": 0.0,
+   "end": 33.483
+  },
+  {
+   "id": "s02",
+   "start": 33.483,
+   "end": 91.822
+  },
+  {
+   "id": "s03",
+   "start": 91.822,
+   "end": 147.021
+  },
+  {
+   "id": "s04",
+   "start": 147.021,
+   "end": 192.371
+  },
+  {
+   "id": "s05",
+   "start": 192.371,
+   "end": 278.544
+  },
+  {
+   "id": "s06",
+   "start": 278.544,
+   "end": 352.305
+  },
+  {
+   "id": "s07",
+   "start": 352.305,
+   "end": 419.324
+  },
+  {
+   "id": "s08",
+   "start": 419.324,
+   "end": 443.421
+  },
+  {
+   "id": "s09",
+   "start": 443.421,
+   "end": 493.121
+  },
+  {
+   "id": "s10",
+   "start": 493.121,
+   "end": 593.581
+  }
+ ]
+}

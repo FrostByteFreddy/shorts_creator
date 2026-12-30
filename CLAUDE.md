@@ -24,13 +24,16 @@ Makes vertical videos (1080x1920, 30 fps) by script: car reels cut to music, and
 - Unreal prints `LOST ...` lines for everything it could not take over (fog, calculated materials, light linking, particles, bending parts). ALWAYS pass these on to the user. Never claim both engines give the same picture.
 - For photoreal car scenes recommend Blender: their look depends on exactly those lost things.
 
-## Two kinds of video
+## Three kinds of video
 | Kind | Where | How |
 |---|---|---|
 | Explainer | `videos/NN_name/` | `./studio new NN_name explainer`, then `script.json` (text), `facts.md` (sources), `scene.py` (uses `kit/bl.py`). `videos/02_tower_crane` is the finished example. Works without a voice too (`--no-voice`) |
 | Car reel | `videos/NN_name/scripts/` | `scripts/get_assets.sh rs6`, `./studio new NN_name car` copies the RS6 template from `scripts/`. Another car: change the scripts and the `chain` in `reel.json` |
+| Film (long, several scenes) | `videos/NN_name/scenes/s01..` | `./studio new NN_name film`. Steps so far: script, then storyboard (`board.py` draws one simple picture per idea with `kit/draw.py`). Every scene is an own explainer with id `NN_name--s01`. `videos/04_the_family_that_could_not_sleep` is the example |
 
-Other wishes in `VIDEO_TYPE` (product shots, building tours, their own idea) have no ready example. Say so, agree on one still first, and start from the closer of the two kinds: with voice from the crane, with music from the RS6.
+Characters and rooms that several videos share are in `cast/ID/build.py`, scenes get them with `use('stickman')` from `kit/cast.py`. Approved scenes keep the version they were approved with.
+
+Other wishes in `VIDEO_TYPE` (product shots, building tours, their own idea) have no ready example. Say so, agree on one still first, and start from the closest kind: with voice from the crane, with music from the RS6.
 
 ## Rules
 - Runs on Mac (Apple Silicon) and Linux. In a new shell run `. ./env.sh` first: it finds ffmpeg, Blender and Python. Keep shell scripts working with the old bash 3.2 and BSD tools of a Mac.
