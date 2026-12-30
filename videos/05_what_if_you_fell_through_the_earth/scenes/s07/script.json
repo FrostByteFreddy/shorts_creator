@@ -42,7 +42,7 @@
     "shots": [
      {
       "name": "oh",
-      "see": "He hugs the suitcase, sees the edge pass by, looks at a penguin, and is gone",
+      "see": "He hugs the suitcase, sees the edge pass by, looks at the penguin, and is gone",
       "size": "medium",
       "cut": "cut",
       "move": "still",
@@ -86,12 +86,12 @@
   ],
   [
    "And back.",
-   0.9,
+   1.7,
    {
     "shots": [
      {
       "name": "back3",
-      "see": "South Pole: up, now with a book. The penguins hold up scores",
+      "see": "South Pole: up, now with a book. The same penguin, the same place. It has brought a folding chair",
       "size": "medium",
       "at": 0,
       "cut": "action",

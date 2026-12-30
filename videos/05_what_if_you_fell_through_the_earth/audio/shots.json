@@ -135,12 +135,12 @@
  },
  {
   "name": "thick",
-  "see": "He falls slower. The streaks of wind get short, his face relaxes",
+  "see": "He falls slower. The air around him fills with dots, closer and closer together",
   "size": "medium",
   "move": "follow",
   "sound": "rush 0-2.6 soft, hum 1.5",
   "start": 33.346,
-  "end": 37.656,
+  "end": 37.879,
   "scene": "s03"
  },
  {
@@ -151,8 +151,8 @@
   "move": "pull",
   "music": "stop",
   "sound": "hum soft, squeak 2.6 soft",
-  "start": 37.656,
-  "end": 42.1,
+  "start": 37.879,
+  "end": 44.057,
   "scene": "s03"
  },
  {
@@ -163,8 +163,8 @@
   "why": "from hanging still to four quick hits",
   "sound": "clunk 0.05, vacuum 0.2",
   "music": "full",
-  "start": 42.1,
-  "end": 43.15,
+  "start": 44.067,
+  "end": 45.117,
   "scene": "s04"
  },
  {
@@ -173,8 +173,8 @@
   "size": "detail",
   "cut": "action",
   "sound": "vacuum, tick 0.45",
-  "start": 43.15,
-  "end": 43.75,
+  "start": 45.117,
+  "end": 45.717,
   "scene": "s04"
  },
  {
@@ -183,8 +183,8 @@
   "size": "close",
   "cut": "action",
   "sound": "click 0.3",
-  "start": 43.75,
-  "end": 44.35,
+  "start": 45.717,
+  "end": 46.317,
   "scene": "s04"
  },
  {
@@ -194,8 +194,8 @@
   "cut": "action",
   "move": "fall",
   "sound": "clank 0.1",
-  "start": 44.35,
-  "end": 45.05,
+  "start": 46.317,
+  "end": 47.017,
   "scene": "s04"
  },
  {
@@ -207,8 +207,8 @@
   "music": "stop",
   "move": "drift",
   "sound": "breath 0.6 loud, breath 2.6 loud",
-  "start": 45.05,
-  "end": 49.538,
+  "start": 47.017,
+  "end": 51.505,
   "scene": "s04"
  },
  {
@@ -217,8 +217,8 @@
   "size": "close",
   "move": "push",
   "sound": "breath 0.5 loud",
-  "start": 49.538,
-  "end": 52.029,
+  "start": 51.505,
+  "end": 53.996,
   "scene": "s04"
  },
  {
@@ -228,8 +228,8 @@
   "cut": "smash",
   "why": "the wall finishes the sentence",
   "sound": "hit 0.02 loud, squeak 0.7, squeak 1.1",
-  "start": 52.033,
-  "end": 53.983,
+  "start": 54.0,
+  "end": 55.95,
   "scene": "s05"
  },
  {
@@ -237,8 +237,8 @@
   "see": "The Earth from above, turning. A straight pipe. The dot inside drifts sideways and hits the wall",
   "size": "wide",
   "sound": "hum soft, blip 0.8 loud, bonk 3 loud",
-  "start": 53.983,
-  "end": 59.223,
+  "start": 55.95,
+  "end": 61.19,
   "scene": "s05"
  },
  {
@@ -251,8 +251,8 @@
   "move": "drift",
   "sound": "swish 1.9, blip 2.4",
   "music": "low",
-  "start": 59.223,
-  "end": 62.866,
+  "start": 61.19,
+  "end": 64.833,
   "scene": "s05"
  },
  {
@@ -263,8 +263,8 @@
   "why": "the wind is there before the snow",
   "move": "still",
   "sound": "wind, drag, snow 0.4, snow 1.4, snow 2.4",
-  "start": 62.866,
-  "end": 66.066,
+  "start": 64.833,
+  "end": 68.033,
   "scene": "s05"
  },
  {
@@ -273,8 +273,8 @@
   "size": "medium",
   "sound": "wind soft, click 0.5, swish 1.2",
   "music": "full",
-  "start": 66.067,
-  "end": 68.117,
+  "start": 68.033,
+  "end": 70.083,
   "scene": "s06"
  },
  {
@@ -285,8 +285,8 @@
   "why": "the step becomes the fall",
   "move": "follow",
   "sound": "whoosh 0.1, hum",
-  "start": 68.117,
-  "end": 69.917,
+  "start": 70.083,
+  "end": 71.883,
   "scene": "s06"
  },
  {
@@ -296,8 +296,8 @@
   "at": 0,
   "move": "push",
   "sound": "rumble, sub 2.6",
-  "start": 69.917,
-  "end": 74.565,
+  "start": 71.883,
+  "end": 76.531,
   "scene": "s06"
  },
  {
@@ -310,21 +310,22 @@
   "move": "rise",
   "sound": "hum soft",
   "music": "low",
-  "start": 74.565,
-  "end": 77.356,
+  "start": 76.531,
+  "end": 82.008,
   "scene": "s06"
  },
  {
   "name": "south",
-  "see": "South Pole, quiet. Penguins with cameras and sun hats around a hole. Arthur rises out of it, slower and slower",
+  "see": "South Pole, quiet. One penguin stands at the hole. Arthur rises out of it, slower and slower. They look at each other. For too long",
   "size": "wide",
   "cut": "sound",
-  "why": "wind and penguins before the picture",
+  "why": "wind before the picture",
   "at": 0,
   "move": "still",
   "sound": "wind soft",
-  "start": 77.356,
-  "end": 85.5,
+  "music": "stop",
+  "start": 82.008,
+  "end": 88.4,
   "scene": "s06"
  },
  {
@@ -333,8 +334,8 @@
   "size": "medium",
   "music": "stop",
   "sound": "wind soft, tick 0.6, tick 1.4, tick 2.2, tick 3",
-  "start": 85.5,
-  "end": 89.15,
+  "start": 88.4,
+  "end": 92.05,
   "scene": "s07"
  },
  {
@@ -344,19 +345,19 @@
   "cut": "action",
   "why": "the look becomes the reach",
   "sound": "swish 0.15, clink 0.5",
-  "start": 89.15,
-  "end": 90.45,
+  "start": 92.05,
+  "end": 93.35,
   "scene": "s07"
  },
  {
   "name": "oh",
-  "see": "He hugs the suitcase, sees the edge pass by, looks at a penguin, and is gone",
+  "see": "He hugs the suitcase, sees the edge pass by, looks at the penguin, and is gone",
   "size": "medium",
   "cut": "cut",
   "move": "still",
   "sound": "squeak 0.8 soft, whoosh 1.3",
-  "start": 90.45,
-  "end": 92.65,
+  "start": 93.35,
+  "end": 95.55,
   "scene": "s07"
  },
  {
@@ -367,8 +368,8 @@
   "cut": "match",
   "why": "the round hole becomes the round Earth",
   "sound": "swish 0.4",
-  "start": 92.65,
-  "end": 96.01,
+  "start": 95.55,
+  "end": 98.91,
   "scene": "s07"
  },
  {
@@ -378,19 +379,19 @@
   "at": 0,
   "cut": "action",
   "sound": "swish 0.1, pop 0.5",
-  "start": 96.01,
-  "end": 97.595,
+  "start": 98.91,
+  "end": 100.495,
   "scene": "s07"
  },
  {
   "name": "back3",
-  "see": "South Pole: up, now with a book. The penguins hold up scores",
+  "see": "South Pole: up, now with a book. The same penguin, the same place. It has brought a folding chair",
   "size": "medium",
   "at": 0,
   "cut": "action",
   "sound": "swish 0.1, pop 0.5",
-  "start": 97.595,
-  "end": 99.267,
+  "start": 100.495,
+  "end": 102.967,
   "scene": "s07"
  },
  {
@@ -398,8 +399,8 @@
   "see": "He rises again, tired, bearded. The edge. The suitcase",
   "size": "medium",
   "sound": "wind soft, breath 1.2",
-  "start": 99.267,
-  "end": 102.117,
+  "start": 102.967,
+  "end": 105.817,
   "scene": "s08"
  },
  {
@@ -409,30 +410,30 @@
   "cut": "action",
   "why": "the same grip as before, now it opens",
   "sound": "squeak 0.6 soft, swish 1.1",
-  "start": 102.117,
-  "end": 103.817,
+  "start": 105.817,
+  "end": 107.517,
   "scene": "s08"
  },
  {
   "name": "out",
-  "see": "He pulls himself over the edge and falls into the snow next to a penguin",
+  "see": "He pulls himself over the edge and falls into the snow in front of the penguin in its chair",
   "size": "wide",
   "cut": "action",
   "why": "the free hand lands on the edge",
   "sound": "thud 0.15, snow 0.8, snow 1.2",
-  "start": 103.817,
-  "end": 106.017,
+  "start": 107.517,
+  "end": 109.717,
   "scene": "s08"
  },
  {
   "name": "nowhere",
-  "see": "He sits in the snow. White nothing all around him, one penguin",
+  "see": "He sits in the snow. White nothing all around him, and the penguin in its chair",
   "size": "wide",
   "cut": "cut",
   "move": "pull",
   "sound": "wind",
-  "start": 106.017,
-  "end": 108.468,
+  "start": 109.717,
+  "end": 112.168,
   "scene": "s08"
  },
  {
@@ -440,19 +441,19 @@
   "see": "His hands hold the ticket, stuck together with tape",
   "size": "detail",
   "sound": "wind soft, rip 0.3 soft",
-  "start": 108.468,
-  "end": 110.868,
+  "start": 112.168,
+  "end": 114.568,
   "scene": "s08"
  },
  {
   "name": "queue",
-  "see": "A small plane on the ice. The penguins queue to go home, and Arthur queues with them. Behind them the suitcase pops out of the hole, hangs in the air, and falls back in",
+  "see": "A small plane on the ice. Arthur waits at the steps with his ticket. Behind him the suitcase pops out of the hole. The penguin takes it, walks past him without a look and boards. Arthur looks at us. Black",
   "size": "wide",
   "cut": "smash",
   "why": "from the ticket to the thing he never wanted",
-  "sound": "bell 0.4, motor soft, pop 2.4, swish 3.2",
-  "start": 110.868,
-  "end": 116.067,
+  "sound": "bell 0.4, motor soft, pop 1.25, clink 1.85, snow 2.3, snow 2.9, snow 3.5, snow 4.1, clank 5.2 soft",
+  "start": 114.568,
+  "end": 122.567,
   "scene": "s08"
  }
 ]

@@ -54,7 +54,7 @@
    }
   ],
   [
-   "And from here on, he falls up.",
+   "Now gravity pulls him back. But he's fast enough to make it to the other side.",
    1.0,
    {
     "shots": [
@@ -73,19 +73,20 @@
    }
   ],
   [
-   "Thirty-eight minutes, and he is at the South Pole. Penguins live by the sea, by the way, not here. These ones are tourists.",
-   0.8,
+   "Thirty-eight minutes. South Pole.",
+   4.4,
    {
     "shots": [
      {
       "name": "south",
-      "see": "South Pole, quiet. Penguins with cameras and sun hats around a hole. Arthur rises out of it, slower and slower",
+      "see": "South Pole, quiet. One penguin stands at the hole. Arthur rises out of it, slower and slower. They look at each other. For too long",
       "size": "wide",
       "cut": "sound",
-      "why": "wind and penguins before the picture",
+      "why": "wind before the picture",
       "at": 0,
       "move": "still",
-      "sound": "wind soft"
+      "sound": "wind soft",
+      "music": "stop"
      }
     ]
    }

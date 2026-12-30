@@ -42,7 +42,7 @@
     "shots": [
      {
       "name": "out",
-      "see": "He pulls himself over the edge and falls into the snow next to a penguin",
+      "see": "He pulls himself over the edge and falls into the snow in front of the penguin in its chair",
       "size": "wide",
       "cut": "action",
       "why": "the free hand lands on the edge",
@@ -58,7 +58,7 @@
     "shots": [
      {
       "name": "nowhere",
-      "see": "He sits in the snow. White nothing all around him, one penguin",
+      "see": "He sits in the snow. White nothing all around him, and the penguin in its chair",
       "size": "wide",
       "cut": "cut",
       "move": "pull",
@@ -83,16 +83,16 @@
   ],
   [
    "",
-   5.2,
+   8.0,
    {
     "shots": [
      {
       "name": "queue",
-      "see": "A small plane on the ice. The penguins queue to go home, and Arthur queues with them. Behind them the suitcase pops out of the hole, hangs in the air, and falls back in",
+      "see": "A small plane on the ice. Arthur waits at the steps with his ticket. Behind him the suitcase pops out of the hole. The penguin takes it, walks past him without a look and boards. Arthur looks at us. Black",
       "size": "wide",
       "cut": "smash",
       "why": "from the ticket to the thing he never wanted",
-      "sound": "bell 0.4, motor soft, pop 2.4, swish 3.2"
+      "sound": "bell 0.4, motor soft, pop 1.25, clink 1.85, snow 2.3, snow 2.9, snow 3.5, snow 4.1, clank 5.2 soft"
      }
     ]
    }

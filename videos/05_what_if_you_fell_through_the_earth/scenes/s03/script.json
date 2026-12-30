@@ -55,13 +55,13 @@
    }
   ],
   [
-   "But there's air in the pipe. And the deeper he falls, the thicker it gets.",
+   "But there's air in the pipe. And all the air above squeezes the air below.",
    0.3,
    {
     "shots": [
      {
       "name": "thick",
-      "see": "He falls slower. The streaks of wind get short, his face relaxes",
+      "see": "He falls slower. The air around him fills with dots, closer and closer together",
       "size": "medium",
       "move": "follow",
       "sound": "rush 0-2.6 soft, hum 1.5"
@@ -70,7 +70,7 @@
    }
   ],
   [
-   "Until it holds him up. Like water.",
+   "Down here, it's as thick as water. So he stops sinking, and floats.",
    2.2,
    {
     "shots": [

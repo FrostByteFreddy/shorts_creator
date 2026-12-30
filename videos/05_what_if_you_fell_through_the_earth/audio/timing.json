@@ -1,5 +1,5 @@
 {
- "total": 116.0667,
+ "total": 122.5667,
  "lines": [
   {
    "text": "",
@@ -68,177 +68,177 @@
    "scene": "s03"
   },
   {
-   "text": "But there's air in the pipe. And the deeper he falls, the thicker it gets.",
+   "text": "But there's air in the pipe. And all the air above squeezes the air below.",
    "start": 33.346,
-   "end": 37.356,
+   "end": 37.579,
    "scene": "s03"
   },
   {
-   "text": "Until it holds him up. Like water.",
-   "start": 37.656,
-   "end": 39.916,
+   "text": "Down here, it's as thick as water. So he stops sinking, and floats.",
+   "start": 37.879,
+   "end": 41.857,
    "scene": "s03"
   },
   {
    "text": "",
-   "start": 42.35,
-   "end": 42.35,
+   "start": 44.317,
+   "end": 44.317,
    "scene": "s04"
   },
   {
    "text": "",
-   "start": 43.15,
-   "end": 43.15,
+   "start": 45.117,
+   "end": 45.117,
    "scene": "s04"
   },
   {
    "text": "",
-   "start": 43.75,
-   "end": 43.75,
+   "start": 45.717,
+   "end": 45.717,
    "scene": "s04"
   },
   {
    "text": "",
-   "start": 44.35,
-   "end": 44.35,
+   "start": 46.317,
+   "end": 46.317,
    "scene": "s04"
   },
   {
    "text": "No air. No wind. Falling feels like nothing at all.",
-   "start": 45.05,
-   "end": 48.638,
+   "start": 47.017,
+   "end": 50.605,
    "scene": "s04"
   },
   {
    "text": "This is the most peaceful moment of his life.",
-   "start": 49.538,
-   "end": 52.029,
+   "start": 51.505,
+   "end": 53.996,
    "scene": "s04"
   },
   {
    "text": "",
-   "start": 52.283,
-   "end": 52.283,
+   "start": 54.25,
+   "end": 54.25,
    "scene": "s05"
   },
   {
    "text": "The ground up here turns faster than the rock down there. Nobody told Arthur.",
-   "start": 53.983,
-   "end": 58.623,
+   "start": 55.95,
+   "end": 60.59,
    "scene": "s05"
   },
   {
    "text": "Only one straight line works. Pole to pole.",
-   "start": 59.223,
-   "end": 62.166,
+   "start": 61.19,
+   "end": 64.133,
    "scene": "s05"
   },
   {
    "text": "",
-   "start": 62.866,
-   "end": 62.866,
+   "start": 64.833,
+   "end": 64.833,
    "scene": "s05"
   },
   {
    "text": "",
-   "start": 66.317,
-   "end": 66.317,
+   "start": 68.283,
+   "end": 68.283,
    "scene": "s06"
   },
   {
    "text": "",
-   "start": 68.117,
-   "end": 68.117,
+   "start": 70.083,
+   "end": 70.083,
    "scene": "s06"
   },
   {
    "text": "The middle of the Earth. About as hot as the surface of the sun.",
-   "start": 69.917,
-   "end": 73.665,
+   "start": 71.883,
+   "end": 75.631,
    "scene": "s06"
   },
   {
-   "text": "And from here on, he falls up.",
-   "start": 74.565,
-   "end": 76.356,
+   "text": "Now gravity pulls him back. But he's fast enough to make it to the other side.",
+   "start": 76.531,
+   "end": 81.008,
    "scene": "s06"
   },
   {
-   "text": "Thirty-eight minutes, and he is at the South Pole. Penguins live by the sea, by the way, not here. These ones are tourists.",
-   "start": 77.356,
-   "end": 84.705,
+   "text": "Thirty-eight minutes. South Pole.",
+   "start": 82.008,
+   "end": 84.006,
    "scene": "s06"
   },
   {
    "text": "",
-   "start": 85.75,
-   "end": 85.75,
+   "start": 88.65,
+   "end": 88.65,
    "scene": "s07"
   },
   {
    "text": "",
-   "start": 89.15,
-   "end": 89.15,
+   "start": 92.05,
+   "end": 92.05,
    "scene": "s07"
   },
   {
    "text": "",
-   "start": 90.45,
-   "end": 90.45,
+   "start": 93.35,
+   "end": 93.35,
    "scene": "s07"
   },
   {
    "text": "Miss the edge, and you fall all the way back.",
-   "start": 92.65,
-   "end": 95.31,
+   "start": 95.55,
+   "end": 98.21,
    "scene": "s07"
   },
   {
    "text": "And back.",
-   "start": 96.01,
-   "end": 96.795,
+   "start": 98.91,
+   "end": 99.695,
    "scene": "s07"
   },
   {
    "text": "And back.",
-   "start": 97.595,
-   "end": 98.379,
+   "start": 100.495,
+   "end": 101.279,
    "scene": "s07"
   },
   {
    "text": "",
-   "start": 99.517,
-   "end": 99.517,
+   "start": 103.217,
+   "end": 103.217,
    "scene": "s08"
   },
   {
    "text": "",
-   "start": 102.117,
-   "end": 102.117,
+   "start": 105.817,
+   "end": 105.817,
    "scene": "s08"
   },
   {
    "text": "",
-   "start": 103.817,
-   "end": 103.817,
+   "start": 107.517,
+   "end": 107.517,
    "scene": "s08"
   },
   {
    "text": "Almost.",
-   "start": 106.017,
-   "end": 106.868,
+   "start": 109.717,
+   "end": 110.568,
    "scene": "s08"
   },
   {
    "text": "",
-   "start": 108.468,
-   "end": 108.468,
+   "start": 112.168,
+   "end": 112.168,
    "scene": "s08"
   },
   {
    "text": "",
-   "start": 110.868,
-   "end": 110.868,
+   "start": 114.568,
+   "end": 114.568,
    "scene": "s08"
   }
  ],
@@ -258,38 +258,38 @@
   {
    "id": "s03",
    "start": 26.2667,
-   "end": 42.1,
-   "frames": 475
+   "end": 44.0667,
+   "frames": 534
   },
   {
    "id": "s04",
-   "start": 42.1,
-   "end": 52.0333,
+   "start": 44.0667,
+   "end": 54.0,
    "frames": 298
   },
   {
    "id": "s05",
-   "start": 52.0333,
-   "end": 66.0667,
+   "start": 54.0,
+   "end": 68.0333,
    "frames": 421
   },
   {
    "id": "s06",
-   "start": 66.0667,
-   "end": 85.5,
-   "frames": 583
+   "start": 68.0333,
+   "end": 88.4,
+   "frames": 611
   },
   {
    "id": "s07",
-   "start": 85.5,
-   "end": 99.2667,
-   "frames": 413
+   "start": 88.4,
+   "end": 102.9667,
+   "frames": 437
   },
   {
    "id": "s08",
-   "start": 99.2667,
-   "end": 116.0667,
-   "frames": 504
+   "start": 102.9667,
+   "end": 122.5667,
+   "frames": 588
   }
  ]
 }
