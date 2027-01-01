@@ -31,7 +31,7 @@
     "shots": [
      {
       "name": "lab",
-      "see": "A laboratory at night: wooden bench, lamp, two white coats on their hooks, notes by Nowell and Hungerford, a steaming mug. The camera moves in on the microscope, into the light on the slide and through it: chromosomes lie scattered, one is far too small",
+      "see": "A laboratory at night: wooden bench, lamp, two white coats on their hooks, notes by Nowell and Hungerford, a steaming mug. Beside it sits the narrator, a drop of water with a face. The camera moves in on the microscope, into the light on the slide and through it: chromosomes lie scattered, one is far too small",
       "size": "medium",
       "move": "push",
       "sound": "room, clink .6, whoosh 7.7"
@@ -111,7 +111,7 @@
     "shots": [
      {
       "name": "small",
-      "see": "The small chromosome alone, next to a normal one, in the dark",
+      "see": "The small chromosome next to a normal one, in the dark. The drop looks from one to the other",
       "size": "detail",
       "move": "push",
       "sound": "sub .1, tick 3"

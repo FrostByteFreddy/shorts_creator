@@ -87,3 +87,11 @@ PICTURES.update({
 PICTURES['swap_3'] = PICTURES['swap']; PICTURES['swap'] = pic(chrom(620, 560, 620, NINE, 0, 66), chrom(1300, 400, 300, TWO, 0, 66), bg=NIGHT)
 PICTURES['swap_2'] = pic(chrom(960, 250, 700, NINE, 0, 150), chrom(960, 860, 200, NINE[:1], 0, 150), *[C(960 + 260 * math.cos(i), 680 + 60 * math.sin(i * 2), 9, WHT) for i in range(14)], bg=NIGHT)
 PICTURES.update({'tap_2': zoom('tap', 2.2, 874, 760), 'flood_2': zoom('flood', 2.2, 960, 540), 'flood_3': PICTURES['flood'], 'field_2': pic(switch(on=False, k=1.5), bg=NIGHT), 'field_3': zoom('field', .8, 960, 540), 'tinker_2': zoom('tinker', 1.5, 960, 480), 'tinker_3': zoom('tinker', 2.2, 960, 480), 'green_2': zoom('green', 3.2, 1120, 800), 'green_3': PICTURES['green'], 'same_2': zoom('same', 1.5, 960, 480), 'same_3': zoom('same', 1.25, 960, 540)})
+
+# the narrator and the blood tubes (round 7)
+DROP = lambda x, y, k=1.: G(D('M0 -190 C20 -110 90 -60 90 10 A90 90 0 0 1 -90 10 C-90 -60 -20 -110 0 -190Z', WHT, 5, '#2f9fe0'), *[C(a * 32, -10, 24, WHT) + C(a * 32 + 5, -8, 12, DARK) for a in (-1, 1)], C(0, 48, 13, DARK), x=x, y=y, k=k)
+def add(name, *e): PICTURES[name] = PICTURES[name].replace('</svg>', ''.join(e) + '</svg>')
+def TUBE(x, y, sick, k=1.): a, b = (34, 32) if sick else (52, 4); return G(R(-20, -60, 40, 124 - a - b, '#e0b040', 0), R(-20, 64 - a - b, 40, b, '#f2e6d4', 0), R(-20, 64 - a, 40, a, '#8e0f1c', 8), R(-24, -84, 48, 26, '#6a4fa0', 5), x=x, y=y, k=k)
+PICTURES['people'] = pic(*grid(lambda i, x, y: TUBE(x, y, True)), bg=NIGHT); PICTURES['green'] = PICTURES['green_3'] = pic(*grid(lambda i, x, y: TUBE(x, y, i == 40)), T('53 of 54', 960, 84, 70), bg=NIGHT); PICTURES['green_2'] = zoom('green', 3.2, 962, 790)
+PICTURES['dark'] = pic(*[C(960 + sx * (26 + 26 * math.sin(i * 2.4)), y, 7, '#8fd8ff', o=.8) for i in range(34) for sx, y in ((1, 260 + i * 17), (-1, 265 + i * 17), (4.2 - i * .03, 380 + i * 11), (-4.2 + i * .03, 385 + i * 11))], *[C(960 + 62 * math.cos(i * .63), 200 + 74 * math.sin(i * .63), 7, '#8fd8ff') for i in range(10)], C(972, 440, 34, RED_, o=.8), P([(0, 900), (500, 900), (560, 760), (610, 960), (660, 900), (1920, 900)], GRN, 9), bg='#03070f')
+add('lab', DROP(1240, 740, .7)); add('small', DROP(1110, 860, .8)); add('basel', DROP(1580, 800, .8)); add('many', DROP(200, 800, .8)); add('drink', DROP(940, 840, .6))

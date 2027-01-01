@@ -31,3 +31,5 @@ Simplified on purpose: "switch" = tyrosine kinase, "fuel" = ATP, "tail" = N-term
 - BCR is one red lump, the SH2 and SH3 parts of ABL are left out. Off is drawn as "no light", the real switch changes its shape.
 - In scene 4 "blocked" and "too narrow" stand for differences of the off shape between kinases, they are not measured pockets.
 - "53 of 54" counts patients with 300 mg or more a day, blood counts (complete hematologic response), not a cure.
+
+- 54 tubes: blood that was spun, red cells below, plasma above, white cells as a pale layer between. Normal: a thin band (https://pressbooks-dev.oer.hawaii.edu/anatomyandphysiology/chapter/an-overview-of-blood/). Far too many white cells: a wide band (weak source: https://journal.medizzy.com/chronic-myeloid-leukemia/). How thick exactly is ours, and the tubes of these patients were not photographed.

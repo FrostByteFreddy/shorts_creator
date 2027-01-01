@@ -29,7 +29,7 @@
     "shots": [
      {
       "name": "people",
-      "see": "Fifty-four small figures in rows, all red",
+      "see": "Fifty-four tubes of blood in rows. In all of them the pale layer of white cells is far too thick",
       "size": "wide",
       "move": "push",
       "sound": "room, blip 1"
@@ -44,7 +44,7 @@
     "shots": [
      {
       "name": "green",
-      "see": "One row after the other turns white",
+      "see": "In one row after the other the pale layer shrinks to a thin line",
       "size": "wide",
       "move": "drift",
       "cut": "action",
@@ -53,7 +53,7 @@
      },
      {
       "name": "green_2",
-      "see": "Close: one single figure stays red among the white ones",
+      "see": "Close: in one single tube the pale layer stays thick",
       "size": "close",
       "move": "push",
       "sound": "sub .1",

@@ -64,7 +64,7 @@
     "shots": [
      {
       "name": "drink",
-      "see": "The pill is gone, the glass half empty. Newspaper, a steaming mug, morning light in the window",
+      "see": "The pill is gone, the glass half empty. Newspaper, a steaming mug, morning light in the window. The drop sits beside the glass and closes its eyes",
       "size": "medium",
       "move": "push",
       "sound": "clink .1, room"

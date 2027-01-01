@@ -31,7 +31,7 @@
     "shots": [
      {
       "name": "basel",
-      "see": "A test plate in front of a wide window. Drafts of the molecule appear above it and are crossed out one after the other. The wells turn red, one turns green",
+      "see": "A test plate in front of a wide window. Drafts of the molecule appear above it and are crossed out one after the other. The wells turn red, one turns green. The drop sits beside it and does not look convinced",
       "size": "wide",
       "move": "push",
       "sound": "room, water soft, clink 1.2"
@@ -79,7 +79,7 @@
     "shots": [
      {
       "name": "dark",
-      "see": "A body of glass, lights in all organs, a heartbeat as a line. The lights go out, the line goes flat",
+      "see": "A body made of thousands of small lights, every heartbeat runs through them. They go out from the hands and feet to the heart, the line goes flat",
       "size": "medium",
       "move": "push",
       "cut": "match",

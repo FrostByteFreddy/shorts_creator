@@ -2,7 +2,7 @@
 python3 pipeline/three_frames.py frames X.three OUTDIR PERCENT f,f,f | FIRST-LAST      pictures, resumable, REEL_SIZE and REEL_FORMAT as in frames.py
 python3 pipeline/three_frames.py look SCENE_DIR                                looks for blunders -> build/look.json (what a program finds), build/look.jpg (hands and faces enlarged), pipeline/look_over.js
 A browser without a window draws, on the graphics card. It gets an empty profile of its own and cannot reach the internet. The pixels are read straight from the card: some browsers put noise into pictures that leave a page the usual way."""
-import sys, os, json, hashlib, re, shutil, signal, subprocess, tempfile, threading, time, queue, secrets
+import sys, os, json, hashlib, re, shutil, signal, subprocess, tempfile, threading, time, queue, secrets, wave, array
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
@@ -27,6 +27,18 @@ if (Q.mode === 'build') {
 </script>'''
 
 
+def loudness(wav, fps):
+    """How loud the voice is, one number 0..1 per picture, for a mouth that follows it (kit/teller.js)"""
+    with wave.open(str(wav)) as w:
+        if w.getsampwidth() != 2: raise SystemExit(f'error: {wav} is not 16 bit')
+        rate, ch = w.getframerate(), w.getnchannels(); x = array.array('h', w.readframes(w.getnframes()))[::ch]
+    step = rate / fps; rms = []
+    for i in range(int(len(x) / step) + 1):
+        part = x[int(i * step):int((i + 1) * step)][::4]; rms.append((sum(v * v for v in part) / max(1, len(part))) ** .5)
+    top = sorted(rms)[int(len(rms) * .95)] or 1; soft = [max(rms[i], .5 * (rms[i - 1] if i else 0)) for i in range(len(rms))]
+    return [round(min(1, v / top), 2) for v in soft]
+
+
 def bundle(d):
     text = (d / 'scene.js').read_text(encoding='utf-8'); where = json.loads(os.environ.get('REEL_CAST') or '{}'); cast = {}; files = {'scene.js': text, **{p.name: p.read_text(encoding='utf-8') for p in (ROOT / 'kit').glob('*.js')}}
     if d.parent.name == 'scenes': files.update({f'film/{p.name}': p.read_text(encoding='utf-8') for p in d.parent.parent.glob('*.js')})      # things several scenes of one film share
@@ -35,6 +47,7 @@ def bundle(d):
         if not os.path.exists(f'{folder}/build.js'): raise SystemExit(f'error: cast/{i} has no build.js, so scenes in three.js cannot use it yet')
         files[f'cast/{i}.js'] = open(f'{folder}/build.js', encoding='utf-8').read()
     timing = json.load(open(d / 'audio/timing.json')); timing['shots'] = json.load(open(d / 'audio/shots.json', encoding='utf-8')) if (d / 'audio/shots.json').exists() and '"shots"' in (d / 'script.json').read_text(encoding='utf-8') else []
+    if 'teller.js' in text and (d / 'audio/voice.wav').exists(): timing['loud'] = loudness(d / 'audio/voice.wav', int(os.environ.get('REEL_FPS', 30)))
     return dict(fps=int(os.environ.get('REEL_FPS', 30)), timing=timing, cast=cast, files=files)
 
 

@@ -51,6 +51,13 @@ Write the list first. Pill film: green glow = switched on, yellow = brake and ev
 - Every room gets the things of its time and place (1960: wood, green lamp, slide box; 1990: glass board with formulas). Never the same shelf twice.
 - People DO the thing the voice talks about. No joke falls (somebody tipping over) in serious films: show what stops, such as organs as lights and a heartbeat line going flat.
 
+## A narrator on screen
+- `teller` from `kit/teller.js`: a drop of water with eyes, brows, hands, and a mouth that follows the voice. ALWAYS think of it when the voice has a thought and nothing happens in the picture: a question, a doubt, "nobody knows". It looks at the thing, then at the viewer.
+- Four or five short appearances in four minutes. Small, beside the thing, in an empty part of the picture, whole body inside the frame to the last picture of the shot.
+- NEVER where somebody is ill or dies, or next to patient numbers.
+- Give it a reason in the story (here: it began with tap water and ends with a glass of water). Another film may need another figure, built the same way.
+- Show the thing that is measured instead of a crowd of figures: 54 tubes of blood say "blood counts", 54 small people do not.
+
 ## 8. No captions in films
 Off for films. Put a word in the picture only if the voice needs it: names of things, years, 9 and 22. `label` draws on layer 1, which stays sharp and in front. Keep it inside the picture to the last frame of the shot. ALWAYS use `hud` for dates, places and names: fixed place of the picture, the same corner for all dates. Two things that are compared stand side by side, each with its word.
 

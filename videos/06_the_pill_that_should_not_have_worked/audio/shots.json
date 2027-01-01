@@ -12,7 +12,7 @@
  },
  {
   "name": "lab",
-  "see": "A laboratory at night: wooden bench, lamp, two white coats on their hooks, notes by Nowell and Hungerford, a steaming mug. The camera moves in on the microscope, into the light on the slide and through it: chromosomes lie scattered, one is far too small",
+  "see": "A laboratory at night: wooden bench, lamp, two white coats on their hooks, notes by Nowell and Hungerford, a steaming mug. Beside it sits the narrator, a drop of water with a face. The camera moves in on the microscope, into the light on the slide and through it: chromosomes lie scattered, one is far too small",
   "size": "medium",
   "move": "push",
   "sound": "room, clink .6, whoosh 7.7",
@@ -78,7 +78,7 @@
  },
  {
   "name": "small",
-  "see": "The small chromosome alone, next to a normal one, in the dark",
+  "see": "The small chromosome next to a normal one, in the dark. The drop looks from one to the other",
   "size": "detail",
   "move": "push",
   "sound": "sub .1, tick 3",
@@ -261,7 +261,7 @@
  },
  {
   "name": "basel",
-  "see": "A test plate in front of a wide window. Drafts of the molecule appear above it and are crossed out one after the other. The wells turn red, one turns green",
+  "see": "A test plate in front of a wide window. Drafts of the molecule appear above it and are crossed out one after the other. The wells turn red, one turns green. The drop sits beside it and does not look convinced",
   "size": "wide",
   "move": "push",
   "sound": "room, water soft, clink 1.2",
@@ -305,7 +305,7 @@
  },
  {
   "name": "dark",
-  "see": "A body of glass, lights in all organs, a heartbeat as a line. The lights go out, the line goes flat",
+  "see": "A body made of thousands of small lights, every heartbeat runs through them. They go out from the hands and feet to the heart, the line goes flat",
   "size": "medium",
   "move": "push",
   "cut": "match",
@@ -371,7 +371,7 @@
  },
  {
   "name": "people",
-  "see": "Fifty-four small figures in rows, all red",
+  "see": "Fifty-four tubes of blood in rows. In all of them the pale layer of white cells is far too thick",
   "size": "wide",
   "move": "push",
   "sound": "room, blip 1",
@@ -381,7 +381,7 @@
  },
  {
   "name": "green",
-  "see": "One row after the other turns white",
+  "see": "In one row after the other the pale layer shrinks to a thin line",
   "size": "wide",
   "move": "drift",
   "cut": "action",
@@ -393,7 +393,7 @@
  },
  {
   "name": "green_2",
-  "see": "Close: one single figure stays red among the white ones",
+  "see": "Close: in one single tube the pale layer stays thick",
   "size": "close",
   "move": "push",
   "sound": "sub .1",
@@ -555,7 +555,7 @@
  },
  {
   "name": "drink",
-  "see": "The pill is gone, the glass half empty. Newspaper, a steaming mug, morning light in the window",
+  "see": "The pill is gone, the glass half empty. Newspaper, a steaming mug, morning light in the window. The drop sits beside the glass and closes its eyes",
   "size": "medium",
   "move": "push",
   "sound": "clink .1, room",
