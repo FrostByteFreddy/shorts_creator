@@ -48,7 +48,7 @@ A shot: `name, see, size (wide medium close detail), move, cut, why, at, sound, 
 6. Cold reader by `codex` or `agy`, prompt in `story-structure`: which questions stay open, where would they stop watching? Take what is right, not everything.
 
 ## Storyboard pictures
-`board.py`: `from draw import *` and `PICTURES = {'ticket': pic(...)}`, by the name of the shot. Film with equal names in two scenes: `'s02.ticket'`.
+`board.py`: `from draw import *` and `PICTURES = {'ticket': pic(...)}`, by the name of the shot. Film with equal names in two scenes: `'s02.ticket'`. Upright videos: `tall(...)` instead of `pic(...)`, 1080 x 1920.
 
 ## Scenes
 - three.js: `export default ({ cut }) => ...` returns `shots: { ticket: [from, to, look from, look to, lens] }`; `cut.ticket.start / .end / .t(now)`.

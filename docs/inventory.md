@@ -68,5 +68,8 @@ Last full pass: 30 December 2026. Update this when a part is added, or when a ch
 | Script editor, asks what to keep when someone else changed the file | unit, click |
 | Cleaning up old frames, log | unit, click |
 | Zoom, hand, timeline, keyboard, menus, panels, tabs | click |
+| Changing the engine of an explainer adds the starter scene it needs, never overwrites one | unit |
+| The page starts itself again after changes in `app/` | by hand |
+| Sources as a table with links, tabs come back after a reload, engine in the New Video window | click |
 | Terminal commands | unit |
 | Only this PC and this page may use the server | unit |

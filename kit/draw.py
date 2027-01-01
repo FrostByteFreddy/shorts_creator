@@ -1,8 +1,9 @@
-"""kit/draw.py   simple flat pictures for storyboards, 1920 x 1080, as SVG text. In a film's board.py: from draw import *"""
+"""kit/draw.py   simple flat pictures for storyboards, 1920 x 1080 (tall() = 1080 x 1920), as SVG text. In a film's board.py: from draw import *"""
 import math
 from html import escape
 BG, INK, DIM, YEL, RED, BLU, GRN, DARK, PALE = '#1b2130', '#e6ebf5', '#8b98b3', '#f2b632', '#e2604f', '#6d9be0', '#79c08d', '#10141f', '#b9c4d8'
-def pic(*e, bg=BG): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" stroke-linecap="round" stroke-linejoin="round"><rect width="1920" height="1080" fill="{bg}"/>' + ''.join(e) + '</svg>'
+def pic(*e, bg=BG, w=1920, h=1080): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" stroke-linecap="round" stroke-linejoin="round"><rect width="{w}" height="{h}" fill="{bg}"/>' + ''.join(e) + '</svg>'
+def tall(*e, bg=BG): return pic(*e, bg=bg, w=1080, h=1920)   # for upright videos
 def T(s, x, y, size=60, c=INK, a='middle', w=400, o=1): return f'<text x="{x}" y="{y}" font-family="sans-serif" font-size="{size}" font-weight="{w}" text-anchor="{a}" fill="{c}" opacity="{o}">{escape(str(s))}</text>'
 def R(x, y, w, h, c, r=8, s='none', sw=4, o=1): return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{c}" stroke="{s}" stroke-width="{sw}" opacity="{o}"/>'
 def C(x, y, r, c='none', s='none', sw=6, o=1): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}" stroke="{s}" stroke-width="{sw}" opacity="{o}"/>'

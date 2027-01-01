@@ -12,6 +12,7 @@ Makes vertical videos (1080x1920, 30 fps) by script: car reels cut to music, and
 - Car reels run in `videos/ID/work/`, which looks like the project root to the scripts (own `build/` and `scripts/`, shared assets). Change `videos/ID/scripts/`, never the template in `scripts/`, unless the user wants every new reel to have it.
 - Scripts read `REEL_FPS`, `REEL_BPM`, `REEL_SONG`, `REEL_SIZE` instead of fixed numbers. A setting a script mentions counts as its input.
 - Work on the user's comments: skill `studio-feedback`. While the user works on a video, ALWAYS keep `./studio wait VIDEO` running in the background and start it again after every answer: the page shows whether somebody is listening. Approving is ALWAYS the user's job, never use `--force` or `approval` settings to get around it.
+- The studio page starts itself again when a file in `app/*.py` changed and has no syntax error, so it never shows old code. Running renders go on.
 - Changes in `app/`: run `python3 -m unittest discover tests`. Changes in `pipeline/`, `kit/` or `app/jobs.py`: also `python3 tests/real_cubes.py` (real Blender with tiny cubes). `docs/inventory.md` lists what is checked how.
 - A change renders only the frames where it shows: `pipeline/prints.py` takes a fingerprint of everything in each frame. Things outside the view count too, because of shadows. So shrink to 0 or hide what a shot does not need, then later changes to it stay cheap.
 - "Test" also means using the page like the user does, and looking at it while jobs run.

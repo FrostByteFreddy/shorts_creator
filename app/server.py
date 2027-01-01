@@ -287,6 +287,12 @@ class Actions:
             s = {**(d.get('settings') or {}), **values}
             d['settings'] = {k: v for k, v in s.items() if v is not None}
         save_reel(p, go)
+        p = Project(b['project'])
+        if 'engine' in values and p.kind == 'explainer':                   # the chosen engine needs a scene it can draw, else the other one would take over without a word
+            wish = values['engine'] or st.merged(p.kind, p.data.get('settings'))[0]['engine']      # not p.set: that one already gave in to the scene files
+            name = 'scene.js' if wish == 'three' else 'scene.py'
+            if not p.film and not (p.dir / name).exists():
+                shutil.copy2(ROOT / 'app' / f'starter_{name}', p.dir / name)
 
     def video(self, b):
         """Title, song, tempo, voice, plate, skipped steps."""
@@ -680,7 +686,30 @@ def make_server(port):
     s = Server(('127.0.0.1', port), Handler)
     port = s.server_address[1]
     s.key, s.cookie, s.names, s.closing, s.monitor = load_key(), f'studio_{port}', {f'127.0.0.1:{port}', f'localhost:{port}'}, False, Monitor()
+    s.renew = False
     return s
+
+
+def renewed(s):
+    """Waits until the code of the studio changed, then ends the server so that serve() can start the new code. A half-written file does not count."""
+    def state():
+        return {f: f.stat().st_mtime_ns for f in (ROOT / 'app').glob('*.py')}
+    old = state()
+    while not s.closing:
+        time.sleep(2)
+        try:
+            new = state()
+            if new == old:
+                continue
+            time.sleep(1)
+            if state() != new:                                             # still being written
+                continue
+            for f in new:
+                compile(f.read_text(encoding='utf-8'), str(f), 'exec')
+        except (OSError, SyntaxError, ValueError):
+            continue
+        s.renew = s.closing = True
+        s.shutdown()
 
 
 def serve(port, browser):
@@ -703,6 +732,7 @@ def serve(port, browser):
     print(f'\n  Shorts Studio\n  {url}\n\n  Ctrl+C closes the page. Renders keep running.\n', flush=True)
     if browser:
         threading.Timer(.4, webbrowser.open, [url]).start()
+    threading.Thread(target=renewed, args=(s,), daemon=True).start()
     try:
         s.serve_forever()
     except KeyboardInterrupt:
@@ -711,4 +741,7 @@ def serve(port, browser):
         s.closing = True
         s.server_close()
         info.unlink(missing_ok=True)
+    if s.renew:
+        print('  The code of the studio changed, starting again.\n', flush=True)
+        os.execv(sys.executable, [sys.executable, '-m', 'app', 'serve', '--port', str(s.server_address[1]), '--no-browser'])
     return 0

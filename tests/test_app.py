@@ -340,6 +340,23 @@ class Api(unittest.TestCase):
     def step(self, id, step):
         return next(s for s in self.view(id)['steps'] if s['id'] == step)
 
+    def test_engine_brings_its_scene(self):
+        a = self.new('explainer')
+        d = TMP / 'videos' / a
+        for engine, name in (('three', 'scene.js'), ('blender', 'scene.py')):
+            (d / name).unlink(missing_ok=True)
+            self.do('settings', project=a, values={'engine': engine})
+            self.assertTrue((d / name).exists(), name)
+            (d / name).write_text('mine')
+            self.do('settings', project=a, values={'engine': engine})
+            self.assertEqual((d / name).read_text(), 'mine')
+
+    def test_upright_storyboard(self):
+        sys.path.insert(0, str(REPO / 'kit'))
+        import draw
+        self.assertIn('viewBox="0 0 1080 1920"', draw.tall())
+        self.assertIn('viewBox="0 0 1920 1080"', draw.pic())
+
     def make(self, id, step, **b):
         j = wait(self.do('run', project=id, step=step, **b)['job'])
         self.assertEqual(j['status'], 'done', j.get('error'))
