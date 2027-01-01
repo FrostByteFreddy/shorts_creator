@@ -48,7 +48,7 @@
     "shots": [
      {
       "name": "pill",
-      "see": "The orange pill lies on a table, a hand takes it",
+      "see": "The orange pill on a kitchen table, beside it the glass",
       "size": "detail",
       "move": "push",
       "sound": "clink 1",
@@ -64,10 +64,10 @@
     "shots": [
      {
       "name": "drink",
-      "see": "The patient at home at the kitchen table drinks, puts the glass down, goes on reading the paper",
+      "see": "The pill is gone, the glass half empty. Newspaper, a steaming mug, morning light in the window",
       "size": "medium",
       "move": "push",
-      "sound": "clink 2.2, room"
+      "sound": "clink .1, room"
      }
     ]
    }

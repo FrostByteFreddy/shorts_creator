@@ -45,18 +45,20 @@ Write the list first. Pill film: green glow = switched on, yellow = brake and ev
 - Turn the sun with the camera when it goes round to the back (`W.key(camera)`).
 
 ## 7. Rooms
-- ALWAYS use `person` (pill film's `parts.js`) for people in serious films: hands, clothes, hair, face. White balls on cones got 2 of 10. Clothes fit the moment: gown in hospital, jacket in the park, cardigan at home.
+- ALWAYS try to tell it with things first: a bench with two coats on their hooks, cut-outs sliding over a table, a capsule on a sill, a glass half empty. Figures built from code got 2 of 10 in four reviews, whatever their faces looked like. If somebody has to be there: small, far away, dark against the light (`person` from the pill film's `parts.js`).
+- Things have a history too. Look up what it looked like THEN: the pill of the film was a capsule at first, tablets came later. An expert sees that at once.
 - ALWAYS light rooms with `W.mood`: dark room, light from a window or lamp behind or beside, bright edge on people. A bare bright box looks like a toy.
 - Every room gets the things of its time and place (1960: wood, green lamp, slide box; 1990: glass board with formulas). Never the same shelf twice.
 - People DO the thing the voice talks about. No joke falls (somebody tipping over) in serious films: show what stops, such as organs as lights and a heartbeat line going flat.
 
 ## 8. No captions in films
-Off for films. Put a word in the picture only if the voice needs it: names of things, years, 9 and 22. `label` draws on layer 1, which stays sharp and in front. Keep it inside the picture to the last frame of the shot.
+Off for films. Put a word in the picture only if the voice needs it: names of things, years, 9 and 22. `label` draws on layer 1, which stays sharp and in front. Keep it inside the picture to the last frame of the shot. ALWAYS use `hud` for dates, places and names: fixed place of the picture, the same corner for all dates. Two things that are compared stand side by side, each with its word.
 
 ## Toolkit `kit/micro.js` (`import { ... } from '/files/micro.js'`)
 `deep` background · `dust` · `skin` edge light, glass · `halo` · `blob` · `cell` · `chrom`, `plain` · `threads` · `dna` · `protein` (`lamp`, `pocket`, `dim`) · `lumpOf` · `beads` · `Mol`, `imatinib`, `asciminib`, `atp`, `molecule` (`part(i, k)` grows a part) · `burst` · `jitter`. Camera as a function of time: `go` in the pill film's `parts.js`. Example with everything: `videos/06_the_pill_that_should_not_have_worked`.
 
 ## Traps
+- Chromosomes: the two halves close together, or one chromosome looks like two.
 - Glass does not count for depth of field: it is blurred like what is behind it. Lower `look.blur`, or make it opaque (water drops).
 - Signs need `depthTest` and `depthWrite`, or they are blurred too.
 - `draw(t)` must set light and `look` again in EVERY shot, otherwise a frame depends on the one before.

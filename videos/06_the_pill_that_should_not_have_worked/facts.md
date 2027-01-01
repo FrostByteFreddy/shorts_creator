@@ -11,6 +11,7 @@
 | About five hundred switches of this kind (protein kinases) | 518, Manning et al., Science 2002;298:1912. FROM MEMORY, not opened |
 | The molecule grips the switch in its off position, there the slots differ more | Schindler et al., Science 2000;289:1938. FROM MEMORY, not opened |
 | First patients June 1998, Brian Druker, earlier treatment (interferon) had failed | https://www.tandfonline.com/doi/pdf/10.2147/BLCTT.S58845 , https://www.onclive.com/view/making-oncology-history-imatinib-pioneer-created-his-own-opportunities |
+| First approved as capsules (May 2001), tablets on a second application (2003): so a capsule in the 1998 shot, a tablet today. What the capsules of 1998 looked like was not found, colour and shape are ours | https://www.accessdata.fda.gov/drugsatfda_docs/nda/2001/21335_Gleevec.cfm , https://www.accessdata.fda.gov/drugsatfda_docs/appletter/2003/21588ltr.pdf |
 | 53 of 54 with at least 300 mg a day: normal blood counts (complete hematologic response, not a cure) | Druker et al., NEJM 2001;344:1031, seen in https://www.cancertherapyadvisor.com/features/imatinib-and-small-molecule-inhibitors-25-years-of-evolution/ |
 | Before: most died within a few years | median about 3 to 5 years, https://pmc.ncbi.nlm.nih.gov/articles/PMC13297317/ |
 | Today many live almost as long as others | Bower et al., JCO 2016, https://www.medscape.com/viewarticle/865466 |

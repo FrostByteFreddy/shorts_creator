@@ -31,7 +31,7 @@
     "shots": [
      {
       "name": "basel",
-      "see": "A bright laboratory, ring formulas on a glass board. A chemist works, three experts shake their heads",
+      "see": "A test plate in front of a wide window. Drafts of the molecule appear above it and are crossed out one after the other. The wells turn red, one turns green",
       "size": "wide",
       "move": "push",
       "sound": "room, water soft, clink 1.2"
