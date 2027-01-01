@@ -175,7 +175,7 @@
   "see": "A cell with a small machine inside. Its lamp goes on, the cell becomes two, the lamp goes off",
   "size": "medium",
   "move": "push",
-  "sound": "click 2.2, pop 4, click 5.4",
+  "sound": "click 2.2, pop 4, click 4.7",
   "start": 85.477,
   "end": 90.878,
   "scene": "s03"
@@ -285,7 +285,7 @@
   "size": "close",
   "move": "push",
   "cut": "action",
-  "sound": "click .25",
+  "sound": "click .5",
   "at": 5.9,
   "start": 139.749,
   "end": 140.849,
@@ -428,7 +428,7 @@
   "see": "A walk along a path between trees. The seasons change: green, gold, white, green again. The years go by",
   "size": "wide",
   "move": "follow",
-  "sound": "birds",
+  "sound": "wind soft",
   "start": 188.042,
   "end": 197.567,
   "scene": "s05"

@@ -32,7 +32,7 @@
       "see": "A cell with a small machine inside. Its lamp goes on, the cell becomes two, the lamp goes off",
       "size": "medium",
       "move": "push",
-      "sound": "click 2.2, pop 4, click 5.4"
+      "sound": "click 2.2, pop 4, click 4.7"
      }
     ]
    }

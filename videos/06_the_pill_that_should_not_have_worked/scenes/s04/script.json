@@ -57,7 +57,7 @@
       "size": "close",
       "move": "push",
       "cut": "action",
-      "sound": "click .25",
+      "sound": "click .5",
       "at": 5.9
      },
      {
