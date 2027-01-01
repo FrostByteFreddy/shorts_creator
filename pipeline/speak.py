@@ -1,9 +1,15 @@
 """tools/voice/bin/python pipeline/speak.py SCENE_DIR      like voice.py, for lines with silent moments and a pace of their own -> audio/voice.wav, audio/timing.json
 python3 pipeline/speak.py SCENE_DIR --silent             without a voice: only the times
 Spoken lines are kept in .studio/said, so only new sentences are spoken again."""
-import hashlib, json, os, sys, wave
+import hashlib, json, os, re, sys, wave
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent)); from shots import guess, more
+TENS, ONES = 'twenty thirty forty fifty sixty seventy eighty ninety'.split(), 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
+def two(n): return ONES[n] if n < 20 else TENS[n // 10 - 2] + (' ' + ONES[n % 10] if n % 10 else '')
+def spoken(text, say={}):
+    """What the voice reads. Years: 1990 = nineteen ninety (the voice itself says nineteen hundred ninety). "say" in script.json: {"written": "as it sounds"}"""
+    for a, b in (say or {}).items(): text = text.replace(a, b)
+    return re.sub(r'\b(1[1-9])(\d\d)\b(?![.,]\d)', lambda m: two(int(m[1])) + ' ' + ('hundred' if m[2] == '00' else ('oh ' if m[2][0] == '0' else '') + two(int(m[2]))), text)
 D = Path(sys.argv[1]); S = json.loads((D / 'script.json').read_text(encoding='utf-8')); A = D / 'audio'; A.mkdir(exist_ok=True); SR = 24000
 if '--silent' in sys.argv: T = guess(S['lines']); T['lines'] = [{**l, 'start': round(l['start'], 3), 'end': round(l['end'], 3)} for l in T['lines']]
 else:
@@ -21,7 +27,7 @@ else:
         w = w[max(0, on[0] - 600):on[-1] + 1500]; n = min(480, len(w)); w[-n:] *= np.linspace(1, 0, n); np.save(f, w); return w
     t, out, L = .25, [np.zeros(int(.25 * SR), 'f4')], []
     for l in S['lines']:
-        w = say(l[0], round(S.get('speed', 1) * more(l).get('pace', 1), 3)) if l[0].strip() else np.zeros(0, 'f4'); gap = np.zeros(int(l[1] * SR), 'f4'); d = len(w) / SR; L.append(dict(text=l[0], start=round(t, 3), end=round(t + d, 3))); out += [w, gap]; t += d + len(gap) / SR
+        w = say(spoken(l[0], S.get('say')), round(S.get('speed', 1) * more(l).get('pace', 1), 3)) if l[0].strip() else np.zeros(0, 'f4'); gap = np.zeros(int(l[1] * SR), 'f4'); d = len(w) / SR; L.append(dict(text=l[0], start=round(t, 3), end=round(t + d, 3))); out += [w, gap]; t += d + len(gap) / SR
     w = np.concatenate(out); T = dict(total=t, lines=L); w = w / max(abs(w).max(), 1e-6) * .9 if any(l['text'].strip() for l in L) else w
     with wave.open(str(A / 'voice.wav'), 'wb') as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((w * 32767).astype('<i2').tobytes())
     for f in keep.iterdir():

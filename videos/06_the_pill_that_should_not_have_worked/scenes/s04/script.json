@@ -3,6 +3,9 @@
  "voice": "am_michael",
  "speed": 1.1,
  "key_words": [],
+ "say": {
+  "Ciba-Geigy": "Seeba Guy-ghee"
+ },
  "lines": [
   [
    "So the obvious idea was to block the switch. It runs on fuel, which drops into a slot. Put something else in the slot, and it stops.",
@@ -28,7 +31,7 @@
     "shots": [
      {
       "name": "basel",
-      "see": "A chemist at a bench with flasks. Three older gentlemen stand there and shake their heads",
+      "see": "A bright laboratory, ring formulas on a glass board. A chemist works, three experts shake their heads",
       "size": "wide",
       "move": "push",
       "sound": "room, water soft, clink 1.2"
@@ -58,12 +61,12 @@
     "shots": [
      {
       "name": "dark",
-      "see": "A man stands there. The light goes out. He tips over stiffly",
+      "see": "A body of glass, lights in all organs, a heartbeat as a line. The lights go out, the line goes flat",
       "size": "medium",
       "move": "push",
-      "cut": "smash",
-      "sound": "click 2.3, thud 3.5",
-      "why": "The last lamp goes out, and so does he"
+      "cut": "match",
+      "sound": "sub .3, sub 1.2, click 1.7, click 2.1, click 2.5, drone 2.9",
+      "why": "The switches went out in the field, now they go out in the body"
      }
     ]
    }

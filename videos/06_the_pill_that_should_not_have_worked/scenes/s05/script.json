@@ -3,6 +3,9 @@
  "voice": "am_michael",
  "speed": 1.1,
  "key_words": [],
+ "say": {
+  "Ciba-Geigy": "Seeba Guy-ghee"
+ },
  "lines": [
   [
    "In 1998, the doctor Brian Druker gave it to the first patients. Their usual treatment no longer worked.",
@@ -11,7 +14,7 @@
     "shots": [
      {
       "name": "doctor",
-      "see": "A doctor in a white coat hands a small orange pill to a patient who sits on a bed",
+      "see": "A doctor hands a small pill to a patient who sits on a bed in the morning light",
       "size": "medium",
       "move": "push",
       "sound": "room, step .4, clink 3.5"

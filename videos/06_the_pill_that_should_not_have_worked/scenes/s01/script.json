@@ -3,6 +3,9 @@
  "voice": "am_michael",
  "speed": 1.1,
  "key_words": [],
+ "say": {
+  "Ciba-Geigy": "Seeba Guy-ghee"
+ },
  "lines": [
   [
    "",
@@ -12,10 +15,10 @@
     "shots": [
      {
       "name": "scope",
-      "see": "A laboratory at night. Two researchers at a bench, one looks into a microscope",
+      "see": "The chromosomes of one cell fall into their rows, pair by pair. One in the last row is red and far too small",
       "size": "wide",
       "move": "push",
-      "sound": "room, tick 1.9",
+      "sound": "hum soft, tick 1.9",
       "music": "low"
      }
     ]
@@ -28,7 +31,7 @@
     "shots": [
      {
       "name": "lab",
-      "see": "The camera moves in on the microscope, down into the light on the slide and through it: chromosomes lie scattered, one is far too small",
+      "see": "A laboratory at night, two researchers at a wooden bench. The camera moves in on the microscope, into the light on the slide and through it: chromosomes lie scattered, one is far too small",
       "size": "medium",
       "move": "push",
       "sound": "room, clink .6, whoosh 7.7"
@@ -73,7 +76,7 @@
     "shots": [
      {
       "name": "tap",
-      "see": "A tap over a small glass slide. Drops fall on it",
+      "see": "A tap in a tiled sink, under it a small glass slide. Drops fall on it",
       "size": "close",
       "move": "push",
       "sound": "squeak .2, drop 1.2, drop 2.1, drop 3"

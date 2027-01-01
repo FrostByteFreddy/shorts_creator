@@ -3,6 +3,9 @@
  "voice": "am_michael",
  "speed": 1.1,
  "key_words": [],
+ "say": {
+  "Ciba-Geigy": "Seeba Guy-ghee"
+ },
  "lines": [
   [
    "But in some patients, the cancer came back.",
@@ -28,7 +31,7 @@
     "shots": [
      {
       "name": "bump",
-      "see": "Inside the slot a small block is replaced by a thicker one. The white piece bumps against it and falls away",
+      "see": "One rung of the DNA changes its colour. Then, in the slot, a small block grows thicker, and the white piece bumps against it",
       "size": "detail",
       "move": "push",
       "sound": "click 5, bonk 6.6, bonk 7.3"
@@ -43,7 +46,7 @@
     "shots": [
      {
       "name": "same",
-      "see": "Three different pieces try the slot one after the other, each bumps against the thick block",
+      "see": "Three newer molecules try the slot one after the other, each bumps against the thick block",
       "size": "close",
       "move": "push",
       "sound": "bonk .9, bonk 2, bonk 3.1"

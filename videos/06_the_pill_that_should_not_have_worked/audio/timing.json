@@ -1,5 +1,5 @@
 {
- "total": 256.7667,
+ "total": 255.6,
  "lines": [
   {
    "text": "",
@@ -10,223 +10,223 @@
   {
    "text": "Philadelphia, 1960. Peter Nowell and David Hungerford look at cells from people with chronic myeloid leukemia, a cancer of the blood.",
    "start": 2.65,
-   "end": 12.344,
+   "end": 11.898,
    "scene": "s01"
   },
   {
    "text": "Chromosomes carry the instructions for the body. And in these patients, one was far too small.",
-   "start": 12.844,
-   "end": 18.724,
+   "start": 12.398,
+   "end": 18.278,
    "scene": "s01"
   },
   {
    "text": "Normally, nobody could have seen that. Inside a cell, they lie tangled up like a ball of wool.",
-   "start": 19.624,
-   "end": 25.149,
+   "start": 19.178,
+   "end": 24.704,
    "scene": "s01"
   },
   {
    "text": "But a few years earlier, Nowell had rinsed his cells with tap water. The water made them swell, and the chromosomes drifted apart. Now they could be counted.",
-   "start": 25.549,
-   "end": 34.619,
+   "start": 25.104,
+   "end": 34.173,
    "scene": "s01"
   },
   {
    "text": "The small one turned up in patient after patient. So was it the cause of the disease, or only damage it had left behind?",
-   "start": 35.319,
-   "end": 43.267,
+   "start": 34.873,
+   "end": 42.821,
    "scene": "s01"
   },
   {
    "text": "For more than ten years, it looked as if a piece had simply been lost.",
-   "start": 45.117,
-   "end": 48.975,
+   "start": 44.683,
+   "end": 48.541,
    "scene": "s02"
   },
   {
    "text": "In Chicago, Janet Rowley studied photographs of the chromosomes at home, in her dining room.",
-   "start": 49.475,
-   "end": 55.355,
+   "start": 49.041,
+   "end": 54.921,
    "scene": "s02"
   },
   {
    "text": "A new dye gave every chromosome its own stripes, like a barcode. So she could see which piece belonged where.",
-   "start": 55.855,
-   "end": 62.622,
+   "start": 55.421,
+   "end": 62.188,
    "scene": "s02"
   },
   {
    "text": "Number twenty-two had lost its end. But number nine was too long, and its last stripes were wrong.",
-   "start": 63.122,
-   "end": 68.987,
+   "start": 62.688,
+   "end": 68.553,
    "scene": "s02"
   },
   {
    "text": "Nothing was lost. Two chromosomes had broken, and swapped their ends.",
-   "start": 69.987,
-   "end": 74.134,
+   "start": 69.553,
+   "end": 73.7,
    "scene": "s02"
   },
   {
    "text": "Why would that cause cancer? Because each break went through a gene. And two halves that never belonged together became one new gene.",
-   "start": 75.883,
-   "end": 83.61,
+   "start": 75.45,
+   "end": 83.177,
    "scene": "s03"
   },
   {
    "text": "One half came from a switch. It tells the cell to divide. Then it goes off again.",
-   "start": 84.21,
-   "end": 89.111,
+   "start": 83.777,
+   "end": 88.678,
    "scene": "s03"
   },
   {
    "text": "Its brake is a short tail. It tucks into a pocket at the back, and holds the switch off.",
-   "start": 89.611,
-   "end": 94.561,
+   "start": 89.178,
+   "end": 94.128,
    "scene": "s03"
   },
   {
    "text": "But the tail sits at the very beginning. And the beginning was cut away in the swap.",
-   "start": 95.061,
-   "end": 99.747,
+   "start": 94.628,
+   "end": 99.314,
    "scene": "s03"
   },
   {
    "text": "So the switch is stuck on. The cell divides, and divides, and the order to stop never comes.",
-   "start": 100.647,
-   "end": 105.979,
+   "start": 100.214,
+   "end": 105.546,
    "scene": "s03"
   },
   {
    "text": "In 1990, researchers put this one new gene into mice, and the mice got leukemia. It was the cause.",
-   "start": 106.979,
-   "end": 114.595,
+   "start": 106.546,
+   "end": 113.691,
    "scene": "s03"
   },
   {
    "text": "So the obvious idea was to block the switch. It runs on fuel, which drops into a slot. Put something else in the slot, and it stops.",
-   "start": 116.05,
-   "end": 124.583,
+   "start": 115.15,
+   "end": 123.683,
    "scene": "s04"
   },
   {
    "text": "In Basel, a small team at Ciba-Geigy tried exactly that. Many experts said it could not work.",
-   "start": 125.083,
-   "end": 131.349,
+   "start": 124.183,
+   "end": 130.449,
    "scene": "s04"
   },
   {
    "text": "Their reason was good. The body has about five hundred such switches, and they all run on the same fuel. So their slots look almost the same. Block one, and you might block them all.",
-   "start": 131.849,
-   "end": 143.183,
+   "start": 130.949,
+   "end": 142.283,
    "scene": "s04"
   },
   {
    "text": "And a body with everything switched off is not cured.",
-   "start": 143.783,
-   "end": 146.748,
+   "start": 142.883,
+   "end": 145.848,
    "scene": "s04"
   },
   {
    "text": "The team changed its molecule, piece by piece, until it blocked this switch and left nearly all the others alone.",
-   "start": 148.048,
-   "end": 154.876,
+   "start": 147.148,
+   "end": 153.976,
    "scene": "s04"
   },
   {
    "text": "Later it became clear why. The molecule grips the switch while it is off. And in that position, the slots do differ.",
-   "start": 155.376,
-   "end": 162.49,
+   "start": 154.476,
+   "end": 161.59,
    "scene": "s04"
   },
   {
    "text": "In 1998, the doctor Brian Druker gave it to the first patients. Their usual treatment no longer worked.",
-   "start": 163.55,
-   "end": 170.976,
+   "start": 162.65,
+   "end": 169.797,
    "scene": "s05"
   },
   {
    "text": "Fifty-four of them got one of the higher doses.",
-   "start": 171.576,
-   "end": 174.444,
+   "start": 170.397,
+   "end": 173.264,
    "scene": "s05"
   },
   {
    "text": "In fifty-three, the blood counts went back to normal.",
-   "start": 176.044,
-   "end": 179.065,
+   "start": 174.864,
+   "end": 177.886,
    "scene": "s05"
   },
   {
    "text": "Most healthy cells can do without this switch. The cancer cells depended on it.",
-   "start": 181.465,
-   "end": 186.107,
+   "start": 180.286,
+   "end": 184.927,
    "scene": "s05"
   },
   {
    "text": "The drug is called imatinib. Before it, most patients died within a few years. Today, many live almost as long as everybody else.",
-   "start": 186.707,
-   "end": 195.234,
+   "start": 185.527,
+   "end": 194.054,
    "scene": "s05"
   },
   {
    "text": "But in some patients, the cancer came back.",
-   "start": 196.483,
-   "end": 198.927,
+   "start": 195.317,
+   "end": 197.761,
    "scene": "s06"
   },
   {
    "text": "Cells make copying mistakes when they divide. In a few cancer cells, one block in the slot had become bigger. The pill no longer fitted, and those cells grew on.",
-   "start": 199.527,
-   "end": 209.648,
+   "start": 198.361,
+   "end": 208.482,
    "scene": "s06"
   },
   {
    "text": "Most newer pills failed here too, because they used the same slot.",
-   "start": 210.148,
-   "end": 214.037,
+   "start": 208.982,
+   "end": 212.871,
    "scene": "s06"
   },
   {
    "text": "So researchers looked for another way in. And at the back of the switch, there was still an empty pocket.",
-   "start": 214.637,
-   "end": 220.344,
+   "start": 213.471,
+   "end": 219.178,
    "scene": "s06"
   },
   {
    "text": "The pocket for the brake. The one that was lost when the chromosomes broke.",
-   "start": 222.144,
-   "end": 226.172,
+   "start": 220.978,
+   "end": 225.006,
    "scene": "s06"
   },
   {
    "text": "So they built a molecule that sits exactly there, and does what the tail used to do.",
-   "start": 227.172,
-   "end": 232.114,
+   "start": 226.006,
+   "end": 230.948,
    "scene": "s06"
   },
   {
    "text": "Most cancers are not like this. They have many broken parts at once, and no single switch. And why these two chromosomes break, in most patients nobody knows.",
-   "start": 233.95,
-   "end": 243.953,
+   "start": 232.783,
+   "end": 242.786,
    "scene": "s07"
   },
   {
    "text": "But this one can be treated. And it began with cells rinsed in tap water.",
-   "start": 244.853,
-   "end": 249.079,
+   "start": 243.686,
+   "end": 247.912,
    "scene": "s07"
   },
   {
    "text": "Most patients take the pill once a day.",
-   "start": 250.079,
-   "end": 252.201,
+   "start": 248.912,
+   "end": 251.034,
    "scene": "s07"
   },
   {
    "text": "With a glass of water.",
-   "start": 252.801,
-   "end": 254.166,
+   "start": 251.634,
+   "end": 252.999,
    "scene": "s07"
   }
  ],
@@ -234,43 +234,43 @@
   {
    "id": "s01",
    "start": 0.0,
-   "end": 44.8667,
-   "frames": 1346
+   "end": 44.4333,
+   "frames": 1333
   },
   {
    "id": "s02",
-   "start": 44.8667,
-   "end": 75.6333,
+   "start": 44.4333,
+   "end": 75.2,
    "frames": 923
   },
   {
    "id": "s03",
-   "start": 75.6333,
-   "end": 115.8,
-   "frames": 1205
+   "start": 75.2,
+   "end": 114.9,
+   "frames": 1191
   },
   {
    "id": "s04",
-   "start": 115.8,
-   "end": 163.3,
+   "start": 114.9,
+   "end": 162.4,
    "frames": 1425
   },
   {
    "id": "s05",
-   "start": 163.3,
-   "end": 196.2333,
-   "frames": 988
+   "start": 162.4,
+   "end": 195.0667,
+   "frames": 980
   },
   {
    "id": "s06",
-   "start": 196.2333,
-   "end": 233.7,
+   "start": 195.0667,
+   "end": 232.5333,
    "frames": 1124
   },
   {
    "id": "s07",
-   "start": 233.7,
-   "end": 256.7667,
+   "start": 232.5333,
+   "end": 255.6,
    "frames": 692
   }
  ]

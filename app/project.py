@@ -426,7 +426,7 @@ class Project:
         plain = all(isinstance(l, list) and l and str(l[0]).strip() and not (len(l) > 2 and isinstance(l[2], dict)) for l in S.get('lines') or [])
         said = {'Script: spoken lines': data_hash(story.spoken(S.get('lines')))}
         if not plain:
-            own = {**said, **code('pipeline/speak.py'), **({'Script: voice': str(S.get('voice')), 'Script: speed': str(S.get('speed'))} if self.voice_on else {'Voice': 'off'})}
+            own = {**said, **({'Script: how names sound': data_hash(S['say'])} if S.get('say') else {}), **code('pipeline/speak.py'), **({'Script: voice': str(S.get('voice')), 'Script: speed': str(S.get('speed'))} if self.voice_on else {'Voice': 'off'})}
             out.append(Stage('voice', 'Speech' if self.voice_on else 'Timing', [], own, [*(['audio/voice.wav'] if self.voice_on else []), 'audio/timing.json'], [py if self.voice_on else 'python3', 'pipeline/speak.py', v, *([] if self.voice_on else ['--silent'])]))
         elif self.voice_on:
             out.append(Stage('voice', 'Speech', [], {**said, 'Script: voice': str(S.get('voice')), 'Script: speed': str(S.get('speed')), **code('pipeline/voice.py')}, ['audio/voice.wav', 'audio/timing.json'], [py, 'pipeline/voice.py', v]))

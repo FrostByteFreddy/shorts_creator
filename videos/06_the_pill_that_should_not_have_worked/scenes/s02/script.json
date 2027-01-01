@@ -3,6 +3,9 @@
  "voice": "am_michael",
  "speed": 1.1,
  "key_words": [],
+ "say": {
+  "Ciba-Geigy": "Seeba Guy-ghee"
+ },
  "lines": [
   [
    "For more than ten years, it looked as if a piece had simply been lost.",
@@ -27,7 +30,7 @@
     "shots": [
      {
       "name": "dining",
-      "see": "Evening, a dining table under a lamp. Janet Rowley sorts small photographs of chromosomes",
+      "see": "Evening, a dining table under a lamp. Janet Rowley has cut chromosomes out of photographs and slides two of them side by side",
       "size": "wide",
       "move": "push",
       "sound": "crickets soft, swish 2"
@@ -42,7 +45,7 @@
     "shots": [
      {
       "name": "stripes",
-      "see": "On the table: plain grey chromosomes get coloured stripes, one after the other",
+      "see": "In the dark: grey chromosomes light up in stripes, every pair in a pattern of its own",
       "size": "detail",
       "move": "pan",
       "sound": "blip .8, blip 1.5, blip 2.2"

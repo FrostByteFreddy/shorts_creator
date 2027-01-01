@@ -21,4 +21,12 @@ Simplified on purpose: "switch" = tyrosine kinase, "fuel" = ATP, "tail" = N-term
 
 ## How the molecule in the picture was built (scene 4, "piece by piece")
 - Order shown: phenylaminopyrimidine core, 3'-pyridyl ring, benzamide, one methyl group, N-methylpiperazine. Deininger, Buchdunger, Druker, Blood 2005, 105(7):2640 https://ashpublications.org/blood/article/105/7/2640/20208 and the 2002 Nature Reviews Drug Discovery review https://bionmr.ustc.edu.cn/courses/imatinib_NRDD2002.pdf (read through a search summary, not in full)
-- Imatinib, asciminib and ATP are drawn from their structural formulas, FROM MEMORY. The proteins are only shaped like a kinase (two lobes, slot between them, pocket in the lower lobe), not taken from a measured structure. Sizes are not to scale with each other.
+- Imatinib, nilotinib, dasatinib, bosutinib, asciminib and ATP: atoms and bonds checked one by one against PubChem (https://pubchem.ncbi.nlm.nih.gov, `python3 tests/molecules.py`), without hydrogen, drawn flat. The proteins are only shaped like a kinase (two lobes, slot between them, pocket in the lower lobe), not taken from a measured structure. Sizes are not to scale with each other.
+
+## What the pictures simplify (for people who know the field)
+- T315I: one letter of the DNA, ACT to ATT, makes isoleucine out of threonine at place 315 (scene 6). FROM MEMORY, not opened.
+- Stripes in scene 2: Rowley used quinacrine, the bands shine under ultraviolet light (FROM MEMORY, not opened). The patterns shown are made up. Lengths of 9 and 22 to each other are about right.
+- The mouse study of 1990 used one form of the gene (p210) in bone marrow of mice; not every mouse fell ill, and some had other blood diseases (FROM MEMORY, not opened).
+- BCR is one red lump, the SH2 and SH3 parts of ABL are left out. Off is drawn as "no light", the real switch changes its shape.
+- In scene 4 "blocked" and "too narrow" stand for differences of the off shape between kinases, they are not measured pockets.
+- "53 of 54" counts patients with 300 mg or more a day, blood counts (complete hematologic response), not a cure.

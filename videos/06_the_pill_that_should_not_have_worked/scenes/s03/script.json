@@ -3,6 +3,9 @@
  "voice": "am_michael",
  "speed": 1.1,
  "key_words": [],
+ "say": {
+  "Ciba-Geigy": "Seeba Guy-ghee"
+ },
  "lines": [
   [
    "Why would that cause cancer? Because each break went through a gene. And two halves that never belonged together became one new gene.",
@@ -11,7 +14,7 @@
     "shots": [
      {
       "name": "gene",
-      "see": "Close to the seam: a red half and a blue half stand end to end and are joined",
+      "see": "A red and a blue strand of DNA are joined. Out of the seam comes a thread, and it folds into a machine",
       "size": "detail",
       "move": "push",
       "sound": "hum soft, clunk 5.5"
@@ -56,7 +59,7 @@
     "shots": [
      {
       "name": "cut",
-      "see": "The yellow tail is cut off and falls. A blue block takes its place. The lamp goes on and stays on",
+      "see": "The yellow tail is cut off and falls. A red block takes its place. The lamp goes on and stays on",
       "size": "close",
       "move": "push",
       "cut": "action",
@@ -87,7 +90,7 @@
     "shots": [
      {
       "name": "mouse",
-      "see": "A white mouse in the dark, a small red light glows inside it",
+      "see": "Two white mice in the dark. In one of them a red light glows, from the bones",
       "size": "medium",
       "move": "push",
       "cut": "smash",

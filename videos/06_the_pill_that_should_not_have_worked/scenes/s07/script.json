@@ -3,6 +3,9 @@
  "voice": "am_michael",
  "speed": 1.1,
  "key_words": [],
+ "say": {
+  "Ciba-Geigy": "Seeba Guy-ghee"
+ },
  "lines": [
   [
    "Most cancers are not like this. They have many broken parts at once, and no single switch. And why these two chromosomes break, in most patients nobody knows.",
@@ -12,7 +15,7 @@
     "shots": [
      {
       "name": "many",
-      "see": "Many machines, half of them with a red lamp, in different colours and broken in different ways",
+      "see": "Many machines, half of them with a red lamp, of quite different shapes and broken in different ways",
       "size": "wide",
       "move": "pull",
       "sound": "hum soft",
@@ -61,7 +64,7 @@
     "shots": [
      {
       "name": "drink",
-      "see": "The patient at the kitchen table drinks, puts the glass down, goes on reading the paper",
+      "see": "The patient at home at the kitchen table drinks, puts the glass down, goes on reading the paper",
       "size": "medium",
       "move": "push",
       "sound": "clink 2.2, room"
