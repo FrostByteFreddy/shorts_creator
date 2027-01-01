@@ -1,0 +1,101 @@
+{
+ "title": "The other pocket",
+ "voice": "am_michael",
+ "speed": 1.1,
+ "key_words": [],
+ "lines": [
+  [
+   "But in some patients, the cancer came back.",
+   0.6,
+   {
+    "beat": "twist",
+    "shots": [
+     {
+      "name": "back",
+      "see": "A dark red cell grows again between white ones",
+      "size": "medium",
+      "move": "push",
+      "sound": "drone soft, pop 2.2",
+      "music": "stop"
+     }
+    ]
+   }
+  ],
+  [
+   "Cells make copying mistakes when they divide. In a few cancer cells, one block in the slot had become bigger. The pill no longer fitted, and those cells grew on.",
+   0.5,
+   {
+    "shots": [
+     {
+      "name": "bump",
+      "see": "Inside the slot a small block is replaced by a thicker one. The white piece bumps against it and falls away",
+      "size": "detail",
+      "move": "push",
+      "sound": "click 5, bonk 6.6, bonk 7.3"
+     }
+    ]
+   }
+  ],
+  [
+   "Most newer pills failed here too, because they used the same slot.",
+   0.6,
+   {
+    "shots": [
+     {
+      "name": "same",
+      "see": "Three different pieces try the slot one after the other, each bumps against the thick block",
+      "size": "close",
+      "move": "push",
+      "sound": "bonk .9, bonk 2, bonk 3.1"
+     }
+    ]
+   }
+  ],
+  [
+   "So researchers looked for another way in. And at the back of the switch, there was still an empty pocket.",
+   1.8,
+   {
+    "shots": [
+     {
+      "name": "around",
+      "see": "The view travels round the machine. At the back: an empty pocket with a soft glow",
+      "size": "close",
+      "move": "follow",
+      "sound": "swish 1, sub 5"
+     }
+    ]
+   }
+  ],
+  [
+   "The pocket for the brake. The one that was lost when the chromosomes broke.",
+   1.0,
+   {
+    "shots": [
+     {
+      "name": "ghost",
+      "see": "The yellow tail appears in the pocket like a ghost, then it fades",
+      "size": "close",
+      "move": "push",
+      "sound": "blip .6"
+     }
+    ]
+   }
+  ],
+  [
+   "So they built a molecule that sits exactly there, and does what the tail used to do.",
+   1.6,
+   {
+    "shots": [
+     {
+      "name": "tuck",
+      "see": "A small yellow piece flies in and sits in the pocket. The lamp goes out",
+      "size": "close",
+      "move": "push",
+      "cut": "action",
+      "sound": "swish 2, clunk 3.6, click 4.1"
+     }
+    ]
+   }
+  ]
+ ]
+}

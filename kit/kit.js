@@ -8,6 +8,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 export { THREE }
 const { PI, sin, cos, min, max, abs, round } = Math, B = globalThis.BUNDLE
@@ -52,9 +53,17 @@ export function light({ sun = '#fff1dc', power = 3, from = [6, -8, 12], centre =
   Object.assign(s.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: .1, far: 200 }); s.shadow.mapSize.set(4096, 4096); s.shadow.radius = soft; s.shadow.bias = -.0004; s.shadow.normalBias = .02; return { sun: s, sky: h }
 }
 export const lamp = (n, c, power, p, loc, far = 0) => add(new THREE.PointLight(color(c), power, far, 1.6), n, p, loc)
-export const look = { background: '#1b2130', bloom: .35, bloomFrom: .85, exposure: 1, fog: null }          // a scene changes it with Object.assign(look, {...}), also in draw()
+export const look = { background: '#1b2130', bloom: .35, bloomFrom: .85, exposure: 1, fog: null, blur: 0, focus: 0 }          // a scene changes it with Object.assign(look, {...}), also in draw(). blur = depth of field (0 off, 1 like a close camera), focus = metres, 0 = what the camera looks at
 // ---- characters from cast/
 export async function use(id) { const c = B.cast[id]; if (!c) throw Error(`cast: ${id} is not known here. Write use('${id}') with the name in quotes and render through ./studio`); return (await import(`/files/cast/${id}.js`)).default(c.values) }
+
+// depth of field: every point gathers its neighbours, as wide as it is out of focus. Glass and glowing dust count as what is behind them
+const LENS = { uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, near: { value: .05 }, far: { value: 4000 }, focus: { value: 5 }, amount: { value: 1 }, aspect: { value: 1.78 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `
+varying vec2 u; uniform sampler2D tDiffuse, tDepth; uniform float near, far, focus, amount, aspect; const float R = .016;
+float deep(vec2 p){ float n = texture2D(tDepth, p).x * 2. - 1.; return 2. * near * far / (far + near - n * (far - near)); }
+float wide(float z){ return R * clamp(abs(1. - focus / z) * amount, 0., 1.); }
+void main(){ float z = deep(u), c = wide(z), n = 1.; vec3 s = texture2D(tDiffuse, u).rgb; for (int i = 0; i < 72; i++) { float r = R * sqrt((float(i) + .5) / 72.), a = float(i) * 2.39996; vec2 p = u + r * vec2(cos(a), sin(a) * aspect); float q = deep(p), w = wide(q); if (q > z) w = min(w, c * 1.5); w = smoothstep(r - .0012, r + .0012, w); s += texture2D(tDiffuse, p).rgb * w; n += w; }
+  s /= n; s *= 1. - .3 * smoothstep(.35, .85, length((u - .5) * vec2(1.1, .9)) * 1.25); gl_FragColor = vec4(s, 1.); }` }
 
 // ---- what the studio calls
 function listed(cams, list) {                                              // cameras by the name of the shot, times from the shot list
@@ -66,12 +75,12 @@ export async function open(canvas, W, H, scale = 1) {
   r.setPixelRatio(1); r.setSize(w, h, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.VSMShadowMap; r.toneMapping = THREE.NeutralToneMapping; r.localClippingEnabled = true
   const list = B.timing.shots || [], cut = Object.fromEntries(list.map(s => [s.name, { ...s, long: s.end - s.start, t: now => clamp((now - s.start) / (s.end - s.start)) }]))
   const made = await (await import('/files/scene.js')).default({ TM: B.timing, T: B.timing.total, lines: B.timing.lines, cut }), total = round(B.timing.total * FPS), S = Array.isArray(made.shots) ? made.shots : listed(made.shots, list), cam = new THREE.PerspectiveCamera(40, W / H, .05, 4000); cam.up.set(0, 0, 1)
-  const first = S.map(s => round(s[0] * FPS) + 1), comp = new EffectComposer(r, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 })), glowing = new UnrealBloomPass(new THREE.Vector2(w, h), .3, .6, .85); comp.addPass(new RenderPass(scene, cam)); comp.addPass(glowing); comp.addPass(new OutputPass())
+  const first = S.map(s => round(s[0] * FPS) + 1), comp = new EffectComposer(r, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(w, h, THREE.FloatType) })), glowing = new UnrealBloomPass(new THREE.Vector2(w, h), .3, .6, .85); comp.addPass(new RenderPass(scene, cam)); const lens_ = new ShaderPass(LENS), pass = lens_.render.bind(lens_); lens_.render = (a, to, from, ...x) => { lens_.uniforms.tDepth.value = from.depthTexture; pass(a, to, from, ...x) }; comp.addPass(lens_); comp.addPass(glowing); comp.addPass(new OutputPass())
   function frame(f) {
     const i = max(0, first.findLastIndex(x => x <= f)), [, p0, p1, l0, l1, lens = 35] = S[i], last = i + 1 < S.length ? first[i + 1] - 1 : total, k = (f - first[i]) / max(1, last - first[i]), t = (f - 1) / FPS
     made.draw(t, { shot: i, k }); const p = typeof p0 === 'function' ? V3(p0(t, k)) : V3(p0).clone().lerp(V3(p1), k), q = typeof l0 === 'function' ? V3(l0(t, k)) : V3(l0).clone().lerp(V3(l1), k); cam.position.copy(p); cam.lookAt(q)
     const mm = 36 / 2 / lens; cam.fov = 2 * Math.atan(W >= H ? mm * H / W : mm) * 180 / PI; cam.updateProjectionMatrix()
-    scene.background = look.background?.isTexture ? look.background : color(look.background); scene.fog = look.fog ? new THREE.Fog(color(look.fog[0]), look.fog[1], look.fog[2]) : null; r.toneMappingExposure = look.exposure; glowing.strength = look.bloom; glowing.threshold = look.bloomFrom; glowing.enabled = look.bloom > 0; comp.render()
+    scene.background = look.background?.isTexture ? look.background : color(look.background); scene.fog = look.fog ? new THREE.Fog(color(look.fog[0]), look.fog[1], look.fog[2]) : null; r.toneMappingExposure = look.exposure; lens_.enabled = look.blur > 0; lens_.uniforms.amount.value = look.blur * 1.6; lens_.uniforms.aspect.value = W / H; lens_.uniforms.focus.value = look.focus || p.distanceTo(q); glowing.strength = look.bloom; glowing.threshold = look.bloomFrom; glowing.enabled = look.bloom > 0; comp.render()
   }
   return { r, frame, total, info: { first: 1, last: total, fps: FPS, shots: S.map((s, i) => ({ name: s[6] || `S${i}`, first: first[i], last: i + 1 < S.length ? first[i + 1] - 1 : total })).filter(s => s.last >= s.first) }, events: { shots: S.map(s => s[0]), sound: made.sound || [] } }
 }

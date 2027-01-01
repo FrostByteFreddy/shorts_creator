@@ -1,0 +1,102 @@
+{
+ "title": "Everybody has one",
+ "voice": "am_michael",
+ "speed": 1.1,
+ "key_words": [],
+ "lines": [
+  [
+   "So the obvious idea was to block the switch. It runs on fuel, which drops into a slot. Put something else in the slot, and it stops.",
+   0.5,
+   {
+    "beat": "test",
+    "shots": [
+     {
+      "name": "slot",
+      "see": "The machine from the front: a yellow fuel ball drops into the slot, lamp on. Then a white piece sits there, the fuel bounces off, lamp off",
+      "size": "close",
+      "move": "push",
+      "sound": "drop 3.2, click 3.5, clunk 6.4, bonk 7.4",
+      "music": "low"
+     }
+    ]
+   }
+  ],
+  [
+   "In Basel, a small team at Ciba-Geigy tried exactly that. Many experts said it could not work.",
+   0.5,
+   {
+    "shots": [
+     {
+      "name": "basel",
+      "see": "A chemist at a bench with flasks. Three older gentlemen stand there and shake their heads",
+      "size": "wide",
+      "move": "push",
+      "sound": "room, water soft, clink 1.2"
+     }
+    ]
+   }
+  ],
+  [
+   "Their reason was good. The body has about five hundred such switches, and they all run on the same fuel. So their slots look almost the same. Block one, and you might block them all.",
+   0.6,
+   {
+    "shots": [
+     {
+      "name": "field",
+      "see": "The machine is one of hundreds, in rows to the horizon, all lamps on. Then the lamps go out, row after row",
+      "size": "wide",
+      "move": "pull",
+      "sound": "hum, click 8.6, click 8.9, click 9.2, sub 9.6"
+     }
+    ]
+   }
+  ],
+  [
+   "And a body with everything switched off is not cured.",
+   1.3,
+   {
+    "shots": [
+     {
+      "name": "dark",
+      "see": "A man stands there. The light goes out. He tips over stiffly",
+      "size": "medium",
+      "move": "push",
+      "cut": "smash",
+      "sound": "click 2.3, thud 3.5",
+      "why": "The last lamp goes out, and so does he"
+     }
+    ]
+   }
+  ],
+  [
+   "The team changed its molecule, piece by piece, until it blocked this switch and left nearly all the others alone.",
+   0.5,
+   {
+    "shots": [
+     {
+      "name": "tinker",
+      "see": "The white piece changes shape: a knob more, a corner less, three times too big or crooked, then it fits",
+      "size": "detail",
+      "move": "push",
+      "sound": "clink 1, bonk 1.8, clink 2.9, bonk 3.7, clink 4.9, clunk 6"
+     }
+    ]
+   }
+  ],
+  [
+   "Later it became clear why. The molecule grips the switch while it is off. And in that position, the slots do differ.",
+   0.8,
+   {
+    "shots": [
+     {
+      "name": "differ",
+      "see": "Three machines side by side with their lamps off. Their slots have different shapes. The piece fits only the middle one",
+      "size": "medium",
+      "move": "push",
+      "sound": "blip 2, blip 4.6, clunk 6.4"
+     }
+    ]
+   }
+  ]
+ ]
+}

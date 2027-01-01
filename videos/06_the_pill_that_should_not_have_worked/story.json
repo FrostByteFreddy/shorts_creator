@@ -1,0 +1,53 @@
+{
+ "type": "mystery",
+ "seconds": 240,
+ "brief": {
+  "thing": "One chromosome in the blood cells of leukemia patients is far too small. One can see it under the microscope.",
+  "obvious": "Block the broken switch. Against it: the body has about 500 switches with nearly the same slot.",
+  "witness": "Nowell and Hungerford 1960, Janet Rowley 1972, the mouse experiment 1990, the first trial 1998 to 2001. Papers and reviews in facts.md.",
+  "verdict": "The small chromosome was the cause. Open: why it breaks. Most cancers do not have one single switch."
+ },
+ "ideas": [
+  "A chromosome that is too small leads over a dining table in Chicago to a pill from Basel that most experts thought impossible, and when it fails, the lost piece shows the way to the next one.",
+  "Elephants have far more cells than we do, so they should get far more cancer. Why do they not?",
+  "A tumour that has outlived its dog by thousands of years, because it jumps from dog to dog."
+ ],
+ "beats": [
+  {
+   "id": "thing",
+   "link": "",
+   "what": "1960: one chromosome in the cells of leukemia patients is far too small.",
+   "why": "Tap water had made the cells swell, so chromosomes could be counted for the first time.",
+   "change": "The question is there: cause or only damage?"
+  },
+  {
+   "id": "story",
+   "link": "therefore",
+   "what": "Rowley finds that two chromosomes swapped their ends. This glues two genes together, and a growth switch is stuck on.",
+   "why": "The break cut away the beginning of the switch, and that is where its brake was.",
+   "change": "It is the cause. And one knows what has to be blocked."
+  },
+  {
+   "id": "test",
+   "link": "but",
+   "what": "Experts say a blocker would hit all 500 switches. The team in Basel finds one that does not. 53 of 54 patients have normal blood counts.",
+   "why": "It grips the switch in the off position, and there the slots differ. Cancer cells depend on this one switch, healthy cells do not.",
+   "change": "A pill works where nobody expected it."
+  },
+  {
+   "id": "twist",
+   "link": "but",
+   "what": "In some patients the cancer comes back. The next drug uses another pocket, at the back.",
+   "why": "A copying mistake made the slot narrower. The pocket at the back belonged to the brake that was lost in the beginning.",
+   "change": "The lost piece is replaced."
+  },
+  {
+   "id": "verdict",
+   "link": "therefore",
+   "what": "What is known and what is not. The patient takes the pill, with a glass of tap water.",
+   "why": "Most cancers have many faults at once, this one has a single one.",
+   "change": "The water from the beginning comes back."
+  }
+ ],
+ "idea": "A chromosome that is too small leads over a dining table in Chicago to a pill from Basel that most experts thought impossible, and when it fails, the lost piece shows the way to the next one."
+}

@@ -1,0 +1,413 @@
+[
+ {
+  "name": "scope",
+  "see": "A laboratory at night. Two researchers at a bench, one looks into a microscope",
+  "size": "wide",
+  "move": "push",
+  "sound": "room, tick 1.9",
+  "music": "low",
+  "start": 0.0,
+  "end": 2.65,
+  "scene": "s01"
+ },
+ {
+  "name": "lab",
+  "see": "The camera moves in on the microscope, down into the light on the slide and through it: chromosomes lie scattered, one is far too small",
+  "size": "medium",
+  "move": "push",
+  "sound": "room, clink .6, whoosh 7.7",
+  "start": 2.65,
+  "end": 12.844,
+  "scene": "s01"
+ },
+ {
+  "name": "pairs",
+  "see": "The scattered chromosomes sort themselves into pairs. In the last pair one partner is only a stump",
+  "size": "medium",
+  "move": "pan",
+  "sound": "blip 1.2",
+  "start": 12.844,
+  "end": 19.624,
+  "scene": "s01"
+ },
+ {
+  "name": "wool",
+  "see": "A cell like a glass ball, inside it a tangle of pale threads",
+  "size": "close",
+  "move": "push",
+  "sound": "hum soft",
+  "start": 19.624,
+  "end": 25.549,
+  "scene": "s01"
+ },
+ {
+  "name": "tap",
+  "see": "A tap over a small glass slide. Drops fall on it",
+  "size": "close",
+  "move": "push",
+  "sound": "squeak .2, drop 1.2, drop 2.1, drop 3",
+  "start": 25.549,
+  "end": 29.487,
+  "scene": "s01"
+ },
+ {
+  "name": "swell",
+  "see": "The cell swells up. The tangle comes apart into single chromosomes",
+  "size": "close",
+  "move": "push",
+  "cut": "match",
+  "sound": "water soft, pop 2.2",
+  "at": "The water made",
+  "why": "The falling drop becomes the round cell",
+  "start": 29.487,
+  "end": 35.319,
+  "scene": "s01"
+ },
+ {
+  "name": "small",
+  "see": "The small chromosome alone, next to a normal one, in the dark",
+  "size": "detail",
+  "move": "push",
+  "sound": "sub .1, tick 3",
+  "start": 35.319,
+  "end": 44.867,
+  "scene": "s01"
+ },
+ {
+  "name": "lost",
+  "see": "The end of a chromosome breaks off and drifts away into the dark",
+  "size": "medium",
+  "move": "drift",
+  "sound": "snap 1.8",
+  "start": 44.867,
+  "end": 49.475,
+  "scene": "s02"
+ },
+ {
+  "name": "dining",
+  "see": "Evening, a dining table under a lamp. Janet Rowley sorts small photographs of chromosomes",
+  "size": "wide",
+  "move": "push",
+  "sound": "crickets soft, swish 2",
+  "start": 49.475,
+  "end": 55.855,
+  "scene": "s02"
+ },
+ {
+  "name": "stripes",
+  "see": "On the table: plain grey chromosomes get coloured stripes, one after the other",
+  "size": "detail",
+  "move": "pan",
+  "sound": "blip .8, blip 1.5, blip 2.2",
+  "start": 55.855,
+  "end": 63.122,
+  "scene": "s02"
+ },
+ {
+  "name": "compare",
+  "see": "Number 22 is short, number 9 is too long. Its last piece has the colours of 22",
+  "size": "medium",
+  "move": "push",
+  "sound": "tick 1, blip 3",
+  "start": 63.122,
+  "end": 69.987,
+  "scene": "s02"
+ },
+ {
+  "name": "swap",
+  "see": "Both chromosomes whole again. Both snap. The ends cross over and click into the wrong place",
+  "size": "medium",
+  "move": "push",
+  "cut": "action",
+  "sound": "snap 2, snap 2.15, swish 2.6, clunk 3.7",
+  "start": 69.987,
+  "end": 75.633,
+  "scene": "s02"
+ },
+ {
+  "name": "gene",
+  "see": "Close to the seam: a red half and a blue half stand end to end and are joined",
+  "size": "detail",
+  "move": "push",
+  "sound": "hum soft, clunk 5.5",
+  "start": 75.633,
+  "end": 84.21,
+  "scene": "s03"
+ },
+ {
+  "name": "divide",
+  "see": "A cell with a small machine inside. Its lamp goes on, the cell becomes two, the lamp goes off",
+  "size": "medium",
+  "move": "push",
+  "sound": "click 2.2, pop 4, click 5.4",
+  "start": 84.21,
+  "end": 89.611,
+  "scene": "s03"
+ },
+ {
+  "name": "brake",
+  "see": "The machine close: a yellow tail bends round and slips into a pocket at its back. The lamp goes out",
+  "size": "close",
+  "move": "push",
+  "sound": "creak 1.6, click 3.9",
+  "start": 89.611,
+  "end": 95.061,
+  "scene": "s03"
+ },
+ {
+  "name": "cut",
+  "see": "The yellow tail is cut off and falls. A blue block takes its place. The lamp goes on and stays on",
+  "size": "close",
+  "move": "push",
+  "cut": "action",
+  "sound": "snap 3.4, clunk 4.3, click 4.8",
+  "start": 95.061,
+  "end": 100.647,
+  "scene": "s03"
+ },
+ {
+  "name": "flood",
+  "see": "One red cell becomes two, four, eight, until they fill the picture",
+  "size": "wide",
+  "move": "pull",
+  "sound": "pop .8, pop 1.6, pop 2.3, pop 2.8, pop 3.2, pop 3.5, riser 5.4",
+  "start": 100.647,
+  "end": 106.979,
+  "scene": "s03"
+ },
+ {
+  "name": "mouse",
+  "see": "A white mouse in the dark, a small red light glows inside it",
+  "size": "medium",
+  "move": "push",
+  "cut": "smash",
+  "sound": "sub .1, breath 1",
+  "why": "Full noisy picture against one quiet animal",
+  "music": "stop",
+  "start": 106.979,
+  "end": 115.795,
+  "scene": "s03"
+ },
+ {
+  "name": "slot",
+  "see": "The machine from the front: a yellow fuel ball drops into the slot, lamp on. Then a white piece sits there, the fuel bounces off, lamp off",
+  "size": "close",
+  "move": "push",
+  "sound": "drop 3.2, click 3.5, clunk 6.4, bonk 7.4",
+  "music": "low",
+  "start": 115.8,
+  "end": 125.083,
+  "scene": "s04"
+ },
+ {
+  "name": "basel",
+  "see": "A chemist at a bench with flasks. Three older gentlemen stand there and shake their heads",
+  "size": "wide",
+  "move": "push",
+  "sound": "room, water soft, clink 1.2",
+  "start": 125.083,
+  "end": 131.849,
+  "scene": "s04"
+ },
+ {
+  "name": "field",
+  "see": "The machine is one of hundreds, in rows to the horizon, all lamps on. Then the lamps go out, row after row",
+  "size": "wide",
+  "move": "pull",
+  "sound": "hum, click 8.6, click 8.9, click 9.2, sub 9.6",
+  "start": 131.849,
+  "end": 143.783,
+  "scene": "s04"
+ },
+ {
+  "name": "dark",
+  "see": "A man stands there. The light goes out. He tips over stiffly",
+  "size": "medium",
+  "move": "push",
+  "cut": "smash",
+  "sound": "click 2.3, thud 3.5",
+  "why": "The last lamp goes out, and so does he",
+  "start": 143.783,
+  "end": 148.048,
+  "scene": "s04"
+ },
+ {
+  "name": "tinker",
+  "see": "The white piece changes shape: a knob more, a corner less, three times too big or crooked, then it fits",
+  "size": "detail",
+  "move": "push",
+  "sound": "clink 1, bonk 1.8, clink 2.9, bonk 3.7, clink 4.9, clunk 6",
+  "start": 148.048,
+  "end": 155.376,
+  "scene": "s04"
+ },
+ {
+  "name": "differ",
+  "see": "Three machines side by side with their lamps off. Their slots have different shapes. The piece fits only the middle one",
+  "size": "medium",
+  "move": "push",
+  "sound": "blip 2, blip 4.6, clunk 6.4",
+  "start": 155.376,
+  "end": 163.29,
+  "scene": "s04"
+ },
+ {
+  "name": "doctor",
+  "see": "A doctor in a white coat hands a small orange pill to a patient who sits on a bed",
+  "size": "medium",
+  "move": "push",
+  "sound": "room, step .4, clink 3.5",
+  "start": 163.3,
+  "end": 171.576,
+  "scene": "s05"
+ },
+ {
+  "name": "people",
+  "see": "Fifty-four small figures in rows, all red",
+  "size": "wide",
+  "move": "push",
+  "sound": "room, blip 1",
+  "start": 171.576,
+  "end": 176.044,
+  "scene": "s05"
+ },
+ {
+  "name": "green",
+  "see": "One row after the other turns white. One single figure stays red",
+  "size": "wide",
+  "move": "drift",
+  "cut": "action",
+  "sound": "blip .5, blip .8, blip 1.1, blip 1.4, blip 1.7, blip 2, sub 3.1",
+  "music": "stop",
+  "start": 176.044,
+  "end": 181.465,
+  "scene": "s05"
+ },
+ {
+  "name": "alone",
+  "see": "Between calm white cells, a red one: its lamp goes out, it shrinks and is gone",
+  "size": "medium",
+  "move": "push",
+  "sound": "click 3.4, psh 4",
+  "music": "low",
+  "start": 181.465,
+  "end": 186.707,
+  "scene": "s05"
+ },
+ {
+  "name": "walk",
+  "see": "The patient from before walks along a path in the evening sun, past trees",
+  "size": "wide",
+  "move": "follow",
+  "sound": "birds, step 1, step 1.5, step 2, step 2.5",
+  "start": 186.707,
+  "end": 196.233,
+  "scene": "s05"
+ },
+ {
+  "name": "back",
+  "see": "A dark red cell grows again between white ones",
+  "size": "medium",
+  "move": "push",
+  "sound": "drone soft, pop 2.2",
+  "music": "stop",
+  "start": 196.233,
+  "end": 199.527,
+  "scene": "s06"
+ },
+ {
+  "name": "bump",
+  "see": "Inside the slot a small block is replaced by a thicker one. The white piece bumps against it and falls away",
+  "size": "detail",
+  "move": "push",
+  "sound": "click 5, bonk 6.6, bonk 7.3",
+  "start": 199.527,
+  "end": 210.148,
+  "scene": "s06"
+ },
+ {
+  "name": "same",
+  "see": "Three different pieces try the slot one after the other, each bumps against the thick block",
+  "size": "close",
+  "move": "push",
+  "sound": "bonk .9, bonk 2, bonk 3.1",
+  "start": 210.148,
+  "end": 214.637,
+  "scene": "s06"
+ },
+ {
+  "name": "around",
+  "see": "The view travels round the machine. At the back: an empty pocket with a soft glow",
+  "size": "close",
+  "move": "follow",
+  "sound": "swish 1, sub 5",
+  "start": 214.637,
+  "end": 222.144,
+  "scene": "s06"
+ },
+ {
+  "name": "ghost",
+  "see": "The yellow tail appears in the pocket like a ghost, then it fades",
+  "size": "close",
+  "move": "push",
+  "sound": "blip .6",
+  "start": 222.144,
+  "end": 227.172,
+  "scene": "s06"
+ },
+ {
+  "name": "tuck",
+  "see": "A small yellow piece flies in and sits in the pocket. The lamp goes out",
+  "size": "close",
+  "move": "push",
+  "cut": "action",
+  "sound": "swish 2, clunk 3.6, click 4.1",
+  "start": 227.172,
+  "end": 233.7,
+  "scene": "s06"
+ },
+ {
+  "name": "many",
+  "see": "Many machines, half of them with a red lamp, in different colours and broken in different ways",
+  "size": "wide",
+  "move": "pull",
+  "sound": "hum soft",
+  "music": "low",
+  "start": 233.7,
+  "end": 244.853,
+  "scene": "s07"
+ },
+ {
+  "name": "tap2",
+  "see": "The tap from the beginning. This time a glass stands under it",
+  "size": "close",
+  "move": "push",
+  "cut": "match",
+  "sound": "squeak .2, water",
+  "why": "The same tap in the same place as at the beginning",
+  "start": 244.853,
+  "end": 250.079,
+  "scene": "s07"
+ },
+ {
+  "name": "pill",
+  "see": "The orange pill lies on a table, a hand takes it",
+  "size": "detail",
+  "move": "push",
+  "sound": "clink 1",
+  "music": "stop",
+  "start": 250.079,
+  "end": 252.801,
+  "scene": "s07"
+ },
+ {
+  "name": "drink",
+  "see": "The patient at the kitchen table drinks, puts the glass down, goes on reading the paper",
+  "size": "medium",
+  "move": "push",
+  "sound": "clink 2.2, room",
+  "start": 252.801,
+  "end": 256.766,
+  "scene": "s07"
+ }
+]

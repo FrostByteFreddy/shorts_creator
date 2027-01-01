@@ -1,0 +1,85 @@
+{
+ "title": "The missing piece",
+ "voice": "am_michael",
+ "speed": 1.1,
+ "key_words": [],
+ "lines": [
+  [
+   "For more than ten years, it looked as if a piece had simply been lost.",
+   0.5,
+   {
+    "beat": "story",
+    "shots": [
+     {
+      "name": "lost",
+      "see": "The end of a chromosome breaks off and drifts away into the dark",
+      "size": "medium",
+      "move": "drift",
+      "sound": "snap 1.8"
+     }
+    ]
+   }
+  ],
+  [
+   "In Chicago, Janet Rowley studied photographs of the chromosomes at home, in her dining room.",
+   0.5,
+   {
+    "shots": [
+     {
+      "name": "dining",
+      "see": "Evening, a dining table under a lamp. Janet Rowley sorts small photographs of chromosomes",
+      "size": "wide",
+      "move": "push",
+      "sound": "crickets soft, swish 2"
+     }
+    ]
+   }
+  ],
+  [
+   "A new dye gave every chromosome its own stripes, like a barcode. So she could see which piece belonged where.",
+   0.5,
+   {
+    "shots": [
+     {
+      "name": "stripes",
+      "see": "On the table: plain grey chromosomes get coloured stripes, one after the other",
+      "size": "detail",
+      "move": "pan",
+      "sound": "blip .8, blip 1.5, blip 2.2"
+     }
+    ]
+   }
+  ],
+  [
+   "Number twenty-two had lost its end. But number nine was too long, and its last stripes were wrong.",
+   1.0,
+   {
+    "shots": [
+     {
+      "name": "compare",
+      "see": "Number 22 is short, number 9 is too long. Its last piece has the colours of 22",
+      "size": "medium",
+      "move": "push",
+      "sound": "tick 1, blip 3"
+     }
+    ]
+   }
+  ],
+  [
+   "Nothing was lost. Two chromosomes had broken, and swapped their ends.",
+   1.5,
+   {
+    "shots": [
+     {
+      "name": "swap",
+      "see": "Both chromosomes whole again. Both snap. The ends cross over and click into the wrong place",
+      "size": "medium",
+      "move": "push",
+      "cut": "action",
+      "sound": "snap 2, snap 2.15, swish 2.6, clunk 3.7"
+     }
+    ]
+   }
+  ]
+ ]
+}

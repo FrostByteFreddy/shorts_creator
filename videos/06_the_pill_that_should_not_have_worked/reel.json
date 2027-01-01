@@ -1,0 +1,16 @@
+{
+ "kind": "film",
+ "scenes": [
+  "s01",
+  "s02",
+  "s03",
+  "s04",
+  "s05",
+  "s06",
+  "s07"
+ ],
+ "title": "The pill that should not have worked",
+ "settings": {
+  "engine": "three"
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "title": "Fifty-four people",
+ "voice": "am_michael",
+ "speed": 1.1,
+ "key_words": [],
+ "lines": [
+  [
+   "In 1998, the doctor Brian Druker gave it to the first patients. Their usual treatment no longer worked.",
+   0.6,
+   {
+    "shots": [
+     {
+      "name": "doctor",
+      "see": "A doctor in a white coat hands a small orange pill to a patient who sits on a bed",
+      "size": "medium",
+      "move": "push",
+      "sound": "room, step .4, clink 3.5"
+     }
+    ]
+   }
+  ],
+  [
+   "Fifty-four of them got one of the higher doses.",
+   1.6,
+   {
+    "shots": [
+     {
+      "name": "people",
+      "see": "Fifty-four small figures in rows, all red",
+      "size": "wide",
+      "move": "push",
+      "sound": "room, blip 1"
+     }
+    ]
+   }
+  ],
+  [
+   "In fifty-three, the blood counts went back to normal.",
+   2.4,
+   {
+    "shots": [
+     {
+      "name": "green",
+      "see": "One row after the other turns white. One single figure stays red",
+      "size": "wide",
+      "move": "drift",
+      "cut": "action",
+      "sound": "blip .5, blip .8, blip 1.1, blip 1.4, blip 1.7, blip 2, sub 3.1",
+      "music": "stop"
+     }
+    ]
+   }
+  ],
+  [
+   "Most healthy cells can do without this switch. The cancer cells depended on it.",
+   0.6,
+   {
+    "shots": [
+     {
+      "name": "alone",
+      "see": "Between calm white cells, a red one: its lamp goes out, it shrinks and is gone",
+      "size": "medium",
+      "move": "push",
+      "sound": "click 3.4, psh 4",
+      "music": "low"
+     }
+    ]
+   }
+  ],
+  [
+   "The drug is called imatinib. Before it, most patients died within a few years. Today, many live almost as long as everybody else.",
+   1.0,
+   {
+    "shots": [
+     {
+      "name": "walk",
+      "see": "The patient from before walks along a path in the evening sun, past trees",
+      "size": "wide",
+      "move": "follow",
+      "sound": "birds, step 1, step 1.5, step 2, step 2.5"
+     }
+    ]
+   }
+  ]
+ ]
+}

@@ -1,0 +1,102 @@
+{
+ "title": "The switch",
+ "voice": "am_michael",
+ "speed": 1.1,
+ "key_words": [],
+ "lines": [
+  [
+   "Why would that cause cancer? Because each break went through a gene. And two halves that never belonged together became one new gene.",
+   0.6,
+   {
+    "shots": [
+     {
+      "name": "gene",
+      "see": "Close to the seam: a red half and a blue half stand end to end and are joined",
+      "size": "detail",
+      "move": "push",
+      "sound": "hum soft, clunk 5.5"
+     }
+    ]
+   }
+  ],
+  [
+   "One half came from a switch. It tells the cell to divide. Then it goes off again.",
+   0.5,
+   {
+    "shots": [
+     {
+      "name": "divide",
+      "see": "A cell with a small machine inside. Its lamp goes on, the cell becomes two, the lamp goes off",
+      "size": "medium",
+      "move": "push",
+      "sound": "click 2.2, pop 4, click 5.4"
+     }
+    ]
+   }
+  ],
+  [
+   "Its brake is a short tail. It tucks into a pocket at the back, and holds the switch off.",
+   0.5,
+   {
+    "shots": [
+     {
+      "name": "brake",
+      "see": "The machine close: a yellow tail bends round and slips into a pocket at its back. The lamp goes out",
+      "size": "close",
+      "move": "push",
+      "sound": "creak 1.6, click 3.9"
+     }
+    ]
+   }
+  ],
+  [
+   "But the tail sits at the very beginning. And the beginning was cut away in the swap.",
+   0.9,
+   {
+    "shots": [
+     {
+      "name": "cut",
+      "see": "The yellow tail is cut off and falls. A blue block takes its place. The lamp goes on and stays on",
+      "size": "close",
+      "move": "push",
+      "cut": "action",
+      "sound": "snap 3.4, clunk 4.3, click 4.8"
+     }
+    ]
+   }
+  ],
+  [
+   "So the switch is stuck on. The cell divides, and divides, and the order to stop never comes.",
+   1.0,
+   {
+    "shots": [
+     {
+      "name": "flood",
+      "see": "One red cell becomes two, four, eight, until they fill the picture",
+      "size": "wide",
+      "move": "pull",
+      "sound": "pop .8, pop 1.6, pop 2.3, pop 2.8, pop 3.2, pop 3.5, riser 5.4"
+     }
+    ]
+   }
+  ],
+  [
+   "In 1990, researchers put this one new gene into mice, and the mice got leukemia. It was the cause.",
+   1.2,
+   {
+    "shots": [
+     {
+      "name": "mouse",
+      "see": "A white mouse in the dark, a small red light glows inside it",
+      "size": "medium",
+      "move": "push",
+      "cut": "smash",
+      "sound": "sub .1, breath 1",
+      "why": "Full noisy picture against one quiet animal",
+      "music": "stop"
+     }
+    ]
+   }
+  ]
+ ]
+}

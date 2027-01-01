@@ -130,7 +130,7 @@ def story_hints(s):
     return out
 
 
-length = lambda s: f'{s:g} s' if s < 90 else f'{s / 60:g} min'
+length = lambda s: f'{s:g} s' if s < 90 else f'{round(s / 60, 1):g} min'
 words = lambda s: [w for w in re.findall(r"[a-z']+", s.lower()) if w not in SMALL and len(w) > 2]
 quote = lambda s: f'"{s[:48].rstrip()}{"…" if len(s) > 48 else ""}"'
 

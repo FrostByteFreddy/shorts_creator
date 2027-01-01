@@ -1,0 +1,7 @@
+{
+ "kind": "explainer",
+ "title": "A glass of water",
+ "settings": {
+  "engine": "three"
+ }
+}

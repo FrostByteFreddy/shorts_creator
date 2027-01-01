@@ -1,0 +1,73 @@
+{
+ "title": "A glass of water",
+ "voice": "am_michael",
+ "speed": 1.1,
+ "key_words": [],
+ "lines": [
+  [
+   "Most cancers are not like this. They have many broken parts at once, and no single switch. And why these two chromosomes break, in most patients nobody knows.",
+   0.9,
+   {
+    "beat": "verdict",
+    "shots": [
+     {
+      "name": "many",
+      "see": "Many machines, half of them with a red lamp, in different colours and broken in different ways",
+      "size": "wide",
+      "move": "pull",
+      "sound": "hum soft",
+      "music": "low"
+     }
+    ]
+   }
+  ],
+  [
+   "But this one can be treated. And it began with cells rinsed in tap water.",
+   1.0,
+   {
+    "shots": [
+     {
+      "name": "tap2",
+      "see": "The tap from the beginning. This time a glass stands under it",
+      "size": "close",
+      "move": "push",
+      "cut": "match",
+      "sound": "squeak .2, water",
+      "why": "The same tap in the same place as at the beginning"
+     }
+    ]
+   }
+  ],
+  [
+   "Most patients take the pill once a day.",
+   0.6,
+   {
+    "shots": [
+     {
+      "name": "pill",
+      "see": "The orange pill lies on a table, a hand takes it",
+      "size": "detail",
+      "move": "push",
+      "sound": "clink 1",
+      "music": "stop"
+     }
+    ]
+   }
+  ],
+  [
+   "With a glass of water.",
+   2.6,
+   {
+    "shots": [
+     {
+      "name": "drink",
+      "see": "The patient at the kitchen table drinks, puts the glass down, goes on reading the paper",
+      "size": "medium",
+      "move": "push",
+      "sound": "clink 2.2, room"
+     }
+    ]
+   }
+  ]
+ ]
+}

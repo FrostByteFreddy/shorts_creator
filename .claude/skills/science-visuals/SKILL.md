@@ -1,0 +1,61 @@
+---
+name: science-visuals
+description: ALWAYS use `science-visuals` for the pictures of every explainer and film made with three.js: cells, chromosomes, proteins, molecules, microscopes, laboratories, rooms with people. ALWAYS use it before writing or changing a `scene.js`, and when the user says visuals look bad, flat, simple, cheap or boring, or that a film is confusing to watch. Covers zooming into things, depth, light, crowds, movement, colour roles and the toolkit `kit/micro.js`. Story first: `story-structure`. Shot list: `video-script`.
+---
+
+# Pictures that carry an explanation
+
+The first version of the pill film had single plastic capsules in front of a flat dark wall. The user: "these animations suck". Every rule here fixes something that was wrong there.
+
+## 1. One journey, not a row of slides
+- **Go INTO things.** Room → microscope → light on the slide → chromosomes → cell → protein → molecule. The viewer then always knows where they are and how small it is. Cut to a smaller world only if the picture before showed the door to it.
+- A zoom through: the camera speeds up towards a bright or plain spot, the spot fills the picture, the next world starts out of focus and gets sharp. About one second. Keep position, direction and colour over the join.
+- The thing of the last shot is the start of the next one: scattered chromosomes SORT THEMSELVES into pairs, no cut to a finished row.
+- Zooms are for changes of scale. Everything else stays a hard cut.
+
+## 2. Every picture has three depths
+1. In front: dust or something large and blurred.
+2. The one thing it is about: sharp, brightest, warmest or most saturated.
+3. Behind: more of the same world, duller, darker, blurred.
+Never a flat wall. `look.blur` .3 in rooms, .6 to .9 in small worlds. Depth of field shows where to look, so no arrows are needed.
+
+## 3. Small things behave like small things
+From "Design principles for molecular animation" (sources below):
+- Nothing ever stands still. Everything jitters and drifts.
+- Many copies, not one. Most of them do nothing.
+- Most meetings fail. Show a miss before the hit.
+- Molecules do not fly in from far away like rockets. Short ways, wandering.
+- Crowded, not empty.
+- Two surfaces never pass through each other where something binds.
+
+## 4. Real shapes
+- Chromosome: two arms, pinched, ridged. Protein: lumpy, with lobes and a real slot. Drug: its real structural formula. An expert sees it at once, everybody else feels it.
+- Say in `facts.md` what is drawn from memory and what is not to scale.
+
+## 5. One colour = one role, for the whole film
+Write the list first. Pill film: green glow = switched on, yellow = brake and everything that fits its pocket, red = ill or foreign, blue = the protein. Background always less saturated than the roles.
+
+## 6. Light
+- Edges catch light (`skin`), so things stand out from the dark.
+- Glow only where it means something. White faces or benches that bloom = lamp too strong.
+- Turn the sun with the camera when it goes round to the back (`W.key(camera)`).
+
+## 7. Rooms
+Shelves, window, lamp, things on the table. People have coats and hair and DO something. Start closer than feels right: people fill at least half the height.
+
+## 8. No captions in films
+Off for films. Put a word in the picture only if the voice needs it, such as the numbers 9 and 22.
+
+## Toolkit `kit/micro.js` (`import { ... } from '/files/micro.js'`)
+`deep` background · `dust` · `skin` edge light, glass · `halo` · `blob` · `cell` · `chrom`, `plain` · `threads` · `dna` · `protein` (`lamp`, `pocket`, `dim`) · `lumpOf` · `beads` · `Mol`, `imatinib`, `asciminib`, `atp`, `molecule` (`part(i, k)` grows a part) · `burst` · `jitter`. Camera as a function of time: `go` in the pill film's `parts.js`. Example with everything: `videos/06_the_pill_that_should_not_have_worked`.
+
+## Traps
+- Glass does not count for depth of field: it is blurred like what is behind it. Lower `look.blur`, or make it opaque (water drops).
+- Signs need `depthTest` and `depthWrite`, or they are blurred too.
+- `draw(t)` must set light and `look` again in EVERY shot, otherwise a frame depends on the one before.
+- The camera goes in close: check that no head is cut off and nothing stands in the way.
+
+## Before showing it
+Five pictures of every shot on one sheet, look at all of them: Is it clear within a second what to look at? Is anything flat, empty, cut off, overexposed? Does a face have both eyes? Then `build/look.jpg`.
+
+Sources: [Design principles for molecular animation, Frontiers in Bioinformatics 2024](https://www.frontiersin.org/journals/bioinformatics/articles/10.3389/fbinf.2024.1353807/full). Only read as search summaries: [colour in molecular pictures, 2022](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9377702/), [Drew Berry on camera and colour](https://www.wehi.edu.au/about/history/drew-berry/), [six motion design transitions](https://schoolofmotion.com/blog/six-essential-motion-design-transitions-tutorial). The numbers for blur and timing are our own.

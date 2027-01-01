@@ -1,0 +1,7 @@
+{
+ "kind": "explainer",
+ "title": "The switch",
+ "settings": {
+  "engine": "three"
+ }
+}

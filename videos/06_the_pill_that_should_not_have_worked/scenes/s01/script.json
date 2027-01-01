@@ -1,0 +1,110 @@
+{
+ "title": "The tiny chromosome",
+ "voice": "am_michael",
+ "speed": 1.1,
+ "key_words": [],
+ "lines": [
+  [
+   "",
+   2.4,
+   {
+    "beat": "thing",
+    "shots": [
+     {
+      "name": "scope",
+      "see": "A laboratory at night. Two researchers at a bench, one looks into a microscope",
+      "size": "wide",
+      "move": "push",
+      "sound": "room, tick 1.9",
+      "music": "low"
+     }
+    ]
+   }
+  ],
+  [
+   "Philadelphia, 1960. Peter Nowell and David Hungerford look at cells from people with chronic myeloid leukemia, a cancer of the blood.",
+   0.5,
+   {
+    "shots": [
+     {
+      "name": "lab",
+      "see": "The camera moves in on the microscope, down into the light on the slide and through it: chromosomes lie scattered, one is far too small",
+      "size": "medium",
+      "move": "push",
+      "sound": "room, clink .6, whoosh 7.7"
+     }
+    ]
+   }
+  ],
+  [
+   "Chromosomes carry the instructions for the body. And in these patients, one was far too small.",
+   0.9,
+   {
+    "shots": [
+     {
+      "name": "pairs",
+      "see": "The scattered chromosomes sort themselves into pairs. In the last pair one partner is only a stump",
+      "size": "medium",
+      "move": "pan",
+      "sound": "blip 1.2"
+     }
+    ]
+   }
+  ],
+  [
+   "Normally, nobody could have seen that. Inside a cell, they lie tangled up like a ball of wool.",
+   0.4,
+   {
+    "shots": [
+     {
+      "name": "wool",
+      "see": "A cell like a glass ball, inside it a tangle of pale threads",
+      "size": "close",
+      "move": "push",
+      "sound": "hum soft"
+     }
+    ]
+   }
+  ],
+  [
+   "But a few years earlier, Nowell had rinsed his cells with tap water. The water made them swell, and the chromosomes drifted apart. Now they could be counted.",
+   0.7,
+   {
+    "shots": [
+     {
+      "name": "tap",
+      "see": "A tap over a small glass slide. Drops fall on it",
+      "size": "close",
+      "move": "push",
+      "sound": "squeak .2, drop 1.2, drop 2.1, drop 3"
+     },
+     {
+      "name": "swell",
+      "see": "The cell swells up. The tangle comes apart into single chromosomes",
+      "size": "close",
+      "move": "push",
+      "cut": "match",
+      "sound": "water soft, pop 2.2",
+      "at": "The water made",
+      "why": "The falling drop becomes the round cell"
+     }
+    ]
+   }
+  ],
+  [
+   "The small one turned up in patient after patient. So was it the cause of the disease, or only damage it had left behind?",
+   1.6,
+   {
+    "shots": [
+     {
+      "name": "small",
+      "see": "The small chromosome alone, next to a normal one, in the dark",
+      "size": "detail",
+      "move": "push",
+      "sound": "sub .1, tick 3"
+     }
+    ]
+   }
+  ]
+ ]
+}
