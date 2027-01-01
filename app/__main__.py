@@ -10,7 +10,7 @@
 ./studio reply VIDEO NOTE "what you changed"
 ./studio save VIDEO ["name"]  save the current files as a version
 ./studio versions VIDEO       |   ./studio restore VIDEO N
-./studio new VIDEO car|reel|explainer|film [--title T] [--from OTHER] [--no-voice] [--type story|explainer|documentary|eerie|product|reel] [--seconds N]      car = the RS6, reel = small starter with cubes
+./studio new VIDEO car|reel|explainer|film [--title T] [--from OTHER] [--no-voice] [--type story|experiment|mystery|explainer|documentary|eerie|product|reel] [--seconds N]      car = the RS6, reel = small starter with cubes
 ./studio check VIDEO          what a program can say about story and script: silence, rhythm, cuts, sounds, numbers
 ./studio sounds               sounds a shot can have
 ./studio delete VIDEO         moves it to .studio/trash"""

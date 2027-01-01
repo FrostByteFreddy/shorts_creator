@@ -138,7 +138,7 @@ Drafts and finals of both engines are kept apart, so you can compare them.
 Everything also works in the terminal: `./studio help`.
 
 ### Story first
-A new video starts with what it should become: a story, an explainer, a documentary, something eerie, a product video or a reel. Each type asks other questions and has its own order of events. You approve three things: the story, the storyboard (real voice, cuts and sounds with simple pictures) and the draft. On the right the page says what probably drags, such as too much talk without a pause.
+A new video starts with what it should become: a story, an experiment, a mystery, an explainer, a documentary, something eerie, a product video or a reel. Each type asks other questions and has its own order of events. You approve three things: the story, the storyboard (real voice, cuts and sounds with simple pictures) and the draft. On the right the page says what probably drags, such as too much talk without a pause.
 
 In the script every line can have pictures, a kind of cut and sounds next to it. A line without text is silence. Your own recordings replace the made-up sounds when you put them into `assets/sounds/`, for example `assets/sounds/whoosh.wav`.
 

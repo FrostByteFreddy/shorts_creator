@@ -26,10 +26,28 @@ Measured on "What if you fell through the Earth", first version: the voice talks
 | Shorts: hook in 1.5 to 3 s, one idea, payoff, last frame leads back to the first; write the payoff first | blog | base of the short beats | [short.now](https://short.now/academy/short-video-structure/), [OnlyMov](https://onlymov.com/guides/how-to-write-a-youtube-shorts-script) |
 | Effects about 6 dB below the voice, rooms and wind 20 to 30, music under voice 12 to 16, whole film -14 LUFS | blog, but they agree | levels are measured, not guessed | [web2ds](https://web2ds.net/m08.html), [isolate.audio](https://isolate.audio/articles/film-sound-design) |
 
+## What ten videos do (1 January 2027)
+The user asked for the way LEMMiNO and NileRed build a video. Nobody has written it down, so we read the spoken text with its times. Words a minute count the whole video, pauses and sponsor included, from YouTube's transcripts. The reasons are our reading.
+
+| Video | Words a minute | What we took |
+|---|---|---|
+| [LEMMiNO, Extraordinary Until Proven Otherwise](https://www.youtube.com/watch?v=SpeSpA3e56A) | 136 | thing first, question after; accounts whole, judgement later; claims have owners; chapters get shorter |
+| [NileRed, gloves into grape soda](https://www.youtube.com/watch?v=zFZ5jQ0yuNA) | 153 | goal in 19 s; every action followed by what it does; honest result |
+| [NileRed, transparent wood](https://www.youtube.com/watch?v=uUU3jW7Y9Ak) | | failure, explanation, one change, again; small first, then big |
+| [Kurzgesagt, nuke the Moon](https://www.youtube.com/watch?v=qEfPBt9dU60) | 164 | one imaginary thing, then only physics; one cause ("no air") for everything |
+| [CGP Grey, traffic](https://www.youtube.com/watch?v=iHzzSao6ypE) | 214 | one cause explains more and more; the obvious fix fails |
+| [Mark Rober, squirrel maze](https://www.youtube.com/watch?v=hFZFjoX2cGg) (parts) | 181 | result first, then "why would anybody do this" |
+| [Veritasium, speed of light](https://www.youtube.com/watch?v=pTn6Ewhb27k) (parts) | 179 | each obvious solution tried and ruled out |
+| [Tom Scott, this video has ... views](https://www.youtube.com/watch?v=BxV14h0kFs0) (parts) | 196 | says early what it will connect; the last sentence answers the first |
+| [MinutePhysics, fall through the Earth](https://www.youtube.com/watch?v=urQCmMiHKQk) | 195 | says every simplification aloud |
+| [What If You Fell Through the Earth?](https://www.youtube.com/watch?v=c1zAvvsjuqU) | 176 | how not to: true facts in a row, nothing causes the next |
+
+Derek Muller adds from his research: a clear explanation alone leaves wrong beliefs in place, and a demonstration teaches little unless people guess first ([interview](https://topfluencers.co/blog/derek-muller-interview), second-hand). Our second Earth film had 76 words a minute and no reasons left. Built from this: the skills `story-structure` and `script-voice`, the types experiment and mystery, the field "Why it happens", two hints.
+
 No proof found for: cutting every X seconds, loops helping the algorithm, exact hook seconds. We use them as habits, not as laws.
 
 ## What we built from it
-- **Types**, not one recipe: story, explainer, documentary, eerie, product, reel (`app/formats.json`). "Short" is a length: under 60 seconds each type has its own shorter list of beats. codex wanted it as a length, agy as a type of its own because six beats in 35 seconds turn to mush. Both are right this way.
+- **Types**, not one recipe: story, experiment, mystery, explainer, documentary, eerie, product, reel (`app/formats.json`). "Short" is a length: under 60 seconds each type has its own shorter list of beats. codex wanted it as a length, agy as a type of its own because six beats in 35 seconds turn to mush. Both are right this way.
 - **Three approvals**: story, storyboard, draft. A film is cheap to change until the scenes are built.
 - **Silence, cuts and sounds are written**, next to the text, not added afterwards.
 - **Sound is measured against the voice**, so it can be heard.

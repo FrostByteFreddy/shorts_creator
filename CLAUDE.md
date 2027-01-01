@@ -28,7 +28,7 @@ Makes vertical videos (1080x1920, 30 fps) by script: car reels cut to music, and
 - For photoreal car scenes recommend Blender: their look depends on exactly those lost things.
 
 ## Story, script, sound
-- A new video begins with a type of script (`app/formats.json`: story, explainer, documentary, eerie, product, reel) and `story.json`. ALWAYS use the skill `video-script` before writing anything.
+- A new video begins with a type of script (`app/formats.json`: story, experiment, mystery, explainer, documentary, eerie, product, reel) and `story.json`. Before writing anything: ALWAYS use `story-structure` for what happens and why. ALWAYS use `script-voice` for every spoken sentence. ALWAYS use `video-script` for the files, shots and storyboard. No story goes to the user before the cold-reader test.
 - Three approvals by the user: Story, Storyboard, Draft. They are locked in that order. Older videos without `story.json` work as before (menu Image, Begin with a Story).
 - Lines of the script can carry shots: picture, size, cut, sound. Times come from `pipeline/shots.py`, so storyboard, scene and sound always fit. Silence is a line without text.
 - `./studio check VIDEO` = what a program can say about the script. `./studio sounds` = all sounds. `pipeline/sound.py` makes them, loudness in dB against the voice in `pipeline/sounds.json`. Own recordings go to `assets/sounds/NAME.wav`.

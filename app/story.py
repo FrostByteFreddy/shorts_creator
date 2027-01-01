@@ -89,7 +89,7 @@ def check_story(s):
         raise StudioError('A video lasts 5 seconds to 60 minutes.')
     if not text(s.get('idea', '')) or not isinstance(s.get('brief', {}), dict) or not all(text(k, 40) and text(v) for k, v in s.get('brief', {}).items()) or not isinstance(s.get('ideas', []), list) or len(s.get('ideas', [])) > 12 or not all(text(i) for i in s.get('ideas', [])):
         raise StudioError('The answers must be text.')
-    if not isinstance(s.get('beats', []), list) or not all(isinstance(b, dict) and set(b) <= {'id', 'what', 'change', 'link'} and all(text(v) for v in b.values()) and b.get('link', '') in LINKS for b in s.get('beats', [])):
+    if not isinstance(s.get('beats', []), list) or not all(isinstance(b, dict) and set(b) <= {'id', 'what', 'why', 'change', 'link'} and all(text(v) for v in b.values()) and b.get('link', '') in LINKS for b in s.get('beats', [])):
         raise StudioError('Something is wrong with the beats.')
     return {k: s.get(k, d) for k, d in new_story(s['type'], s['seconds']).items()}
 
@@ -120,6 +120,10 @@ def story_hints(s):
         gaps = [n for i, n, *_ in have if not B.get(i, {}).get('what', '').strip()]
         if gaps:
             out.append(f'Empty: {", ".join(gaps)}.')
+        if s['type'] not in ('reel', 'product'):
+            bare = [n for i, n, *_ in have if B.get(i, {}).get('what', '').strip() and not B[i].get('why', '').strip()]
+            if bare:
+                out.append(f'No reason given in {", ".join(bare)}. Why does it happen? Without that the story jumps.')
         same = [n for i, n, *_ in have if B.get(i, {}).get('what', '').strip() and not B[i].get('change', '').strip()]
         if same:
             out.append(f'Nothing changes in {", ".join(same)}. A beat after which everything is as before can go.')
@@ -151,6 +155,9 @@ def script_hints(story, parts, timing=None):
         out.append(f'The voice talks {share:.0%} of the time. For this type {lo:.0%} to {hi:.0%} is good: cut sentences the picture already tells.' if hi > .1 else f'A {t["label"].lower()} has no voice, but there are {len(said)} spoken lines.')
     elif share < lo - .05 and said:
         out.append(f'The voice talks only {share:.0%} of the time, usual are {lo:.0%} to {hi:.0%}. Fine if the pictures carry it.')
+    pace = len(text.split()) / max(1, total) * 60
+    if said and t.get('pace') and pace < t['pace']:
+        out.append(f'Only {pace:.0f} words a minute. Films that explain something well have 130 to 200. Are all the reasons in it?')
     runs, start = [], None                                                 # stretches without a real pause
     for i, (a, b, s) in enumerate(said):
         start = start or (a, s)
