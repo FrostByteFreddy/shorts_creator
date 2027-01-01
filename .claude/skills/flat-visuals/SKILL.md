@@ -84,6 +84,7 @@ Example: `videos/08_the_lake_that_vanished`. `look.blur` and `look.bloom` 0.
 - Every pose, rotation and light that one shot changes must be set in every shot that shows the thing. The build says "looks different when it is drawn a second time".
 - State that goes on over several shots (water level, what is broken, what has sunk) is written down per shot and compared. Gemini saw a flooded level dry again twelve seconds later, we did not.
 - A thing fixed to another tilts with it: the drill stood upright in a falling tower.
+- Things that pass by again and again (pillars in a drive) must come back far outside the picture, else they jump in the middle of it.
 - Holes of a `sheet` must not touch each other.
 - Yellow light over blue glass turns green: colour the glass towards blue.
 - The font for `text` comes from the PC, `head` (Anton) from the project. On another PC the text may look slightly different.

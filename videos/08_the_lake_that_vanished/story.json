@@ -1,0 +1,53 @@
+{
+ "type": "mystery",
+ "seconds": 180,
+ "brief": {
+  "thing": "An oil rig sinks in a lake hardly deeper than a bus is high. Within three hours the whole lake is gone.",
+  "obvious": "The drill hit the salt mine under the lake. But the mine had been called unstable nine years before, and the drill may only have stood too close.",
+  "witness": "The federal mine safety report of 1981, with the times, the people and the maps of that day.",
+  "verdict": "Known: where the water went and that all 51 people got out. Not known: what broke first. The drilling records and the flooded mine would settle it, and both are at the bottom of the lake."
+ },
+ "ideas": [
+  "Follow the water: a lake disappears downwards, into rooms people were working in, and comes back two days later with its barges.",
+  "Follow the electrician who met a stream where no stream could be, and the light switch that saved fifty-one people.",
+  "Two maps that nobody laid on top of each other: one of the lake, one of the mine."
+ ],
+ "idea": "Follow the water: a lake disappears downwards, into rooms people were working in, and comes back two days later with its barges, but without the proof of who made the hole.",
+ "beats": [
+  {
+   "id": "thing",
+   "link": "",
+   "what": "In November 1980 an oil rig sinks in a lake that is far too shallow for it. Then the whole lake disappears within three hours.",
+   "why": "The ground under the rig gives way, nobody on the surface knows why.",
+   "change": "The question is open: where does a whole lake go?"
+  },
+  {
+   "id": "story",
+   "link": "therefore",
+   "what": "We go down: under the lake is a salt mine with 51 people in it, beside it a drill that got stuck. The rig falls, nobody is known to have warned the mine, an electrician meets a stream, all 51 get out. The hole grows and swallows platform, barges and shore, then the canal runs backwards and fills the lake again.",
+   "why": "Fresh water dissolves salt, so the water makes its own drain wider.",
+   "change": "We know where the lake went, and it is back. Who made the hole is open."
+  },
+  {
+   "id": "test",
+   "link": "therefore",
+   "what": "The obvious answer: the drill hit the mine. On the map the drill hole falls just inside a hollow part.",
+   "why": "The two maps were laid on each other that same day.",
+   "change": "It looks like a clear case."
+  },
+  {
+   "id": "twist",
+   "link": "but",
+   "what": "Nine years before, an expert had called the salt above that level unstable, and the ground was already sinking. The mine may have been breaking on its own.",
+   "why": "Two weaknesses stood next to each other, each could have been enough.",
+   "change": "The clear case is open again."
+  },
+  {
+   "id": "verdict",
+   "link": "but",
+   "what": "The drilling records and the mine are both at the bottom of the lake. The report cannot name the cause, but it recommends to compare maps first.",
+   "why": "The accident swallowed its own proof.",
+   "change": "The lake is calm as in the beginning, and we know what is under it."
+  }
+ ]
+}

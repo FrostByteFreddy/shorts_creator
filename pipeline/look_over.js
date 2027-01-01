@@ -53,7 +53,7 @@ export function scan(s) {
 /** close-ups: [{ shot, frame, x, y, size }] in pixels of a canvas W x H, y from below */
 export function places(s, f, W, H) {
   s.frame(f); scene.updateMatrixWorld(true); const A = meshes(), P = [], rest = []
-  for (const o of A) if (/^elb[LR] rod$/.test(o.name)) P.push([limb(o)[1], .2]); else if (o.name === 'head') (o.parent.name === 'neck' ? P : rest).push([o.getWorldPosition(V()), .24])
+  for (const o of A) if (/^elb[LR] rod$/.test(o.name)) P.push([limb(o)[1], .2]); else if (o.name === 'head' && o.parent.parent?.parent?.name === 'who') { if (!P.some(q => q[2] === o.parent.parent)) { const w = o.parent.parent.parent; P.push([w.localToWorld(V(0, 0, 1)), .95 * w.scale.y, o.parent.parent]) } } else if (o.name === 'head') (o.parent.name === 'neck' ? P : rest).push([o.getWorldPosition(V()), .24])
   for (const h of hands(A)) P.push([h.localToWorld(V(0, 0, .06)), .3])
   if (!P.length && rest.length) P.push(rest[0])                              // guests only when nobody else is there
   const ray = new THREE.Raycaster(), all = A.filter(o => !o.material.transparent && !o.isPoints), hidden = (p, r) => { const d = p.clone().sub(cam.position), n = d.length(); ray.set(cam.position, d.normalize()); ray.far = Math.max(.1, n - r * 1.2); return ray.intersectObjects(all, false).length > 0 }

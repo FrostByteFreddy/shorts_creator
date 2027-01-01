@@ -1,0 +1,10 @@
+{
+ "kind": "explainer",
+ "title": "The lake that vanished in three hours",
+ "settings": {
+  "engine": "three",
+  "captions": false,
+  "width": 1920,
+  "height": 1080
+ }
+}
