@@ -49,7 +49,25 @@
       "see": "Three newer molecules try the slot one after the other, each bumps against the thick block",
       "size": "close",
       "move": "push",
-      "sound": "bonk .9, bonk 2, bonk 3.1"
+      "sound": "bonk .9"
+     },
+     {
+      "name": "same_2",
+      "see": "The second one, from the other side",
+      "size": "detail",
+      "move": "push",
+      "cut": "action",
+      "sound": "bonk .85",
+      "at": 1.15
+     },
+     {
+      "name": "same_3",
+      "see": "The third one, from above",
+      "size": "close",
+      "move": "push",
+      "cut": "action",
+      "sound": "bonk .85",
+      "at": 2.25
      }
     ]
    }
@@ -86,7 +104,7 @@
   ],
   [
    "So they built a molecule that sits exactly there, and does what the tail used to do.",
-   1.6,
+   2.4,
    {
     "shots": [
      {

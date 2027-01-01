@@ -7,17 +7,17 @@
   "sound": "hum soft, tick 1.9",
   "music": "low",
   "start": 0.0,
-  "end": 2.65,
+  "end": 4.05,
   "scene": "s01"
  },
  {
   "name": "lab",
-  "see": "A laboratory at night, two researchers at a wooden bench. The camera moves in on the microscope, into the light on the slide and through it: chromosomes lie scattered, one is far too small",
+  "see": "A laboratory at night: wooden bench, lamp, two white coats on their hooks, notes by Nowell and Hungerford, a steaming mug. The camera moves in on the microscope, into the light on the slide and through it: chromosomes lie scattered, one is far too small",
   "size": "medium",
   "move": "push",
   "sound": "room, clink .6, whoosh 7.7",
-  "start": 2.65,
-  "end": 12.398,
+  "start": 4.05,
+  "end": 13.798,
   "scene": "s01"
  },
  {
@@ -26,8 +26,8 @@
   "size": "medium",
   "move": "pan",
   "sound": "blip 1.2",
-  "start": 12.398,
-  "end": 19.178,
+  "start": 13.798,
+  "end": 20.578,
   "scene": "s01"
  },
  {
@@ -36,8 +36,8 @@
   "size": "close",
   "move": "push",
   "sound": "hum soft",
-  "start": 19.178,
-  "end": 25.104,
+  "start": 20.578,
+  "end": 26.504,
   "scene": "s01"
  },
  {
@@ -45,9 +45,22 @@
   "see": "A tap in a tiled sink, under it a small glass slide. Drops fall on it",
   "size": "close",
   "move": "push",
-  "sound": "squeak .2, drop 1.2, drop 2.1, drop 3",
-  "start": 25.104,
-  "end": 29.042,
+  "sound": "squeak .2, drop 1.2",
+  "start": 26.504,
+  "end": 28.354,
+  "scene": "s01"
+ },
+ {
+  "name": "tap_2",
+  "see": "Close: the drops hit the glass slide in its dish",
+  "size": "detail",
+  "move": "push",
+  "cut": "action",
+  "sound": "drop .25, drop 1.15",
+  "at": 1.85,
+  "why": "The falling drop leads down to the slide",
+  "start": 28.354,
+  "end": 30.442,
   "scene": "s01"
  },
  {
@@ -59,8 +72,8 @@
   "sound": "water soft, pop 2.2",
   "at": "The water made",
   "why": "The falling drop becomes the round cell",
-  "start": 29.042,
-  "end": 34.873,
+  "start": 30.442,
+  "end": 36.273,
   "scene": "s01"
  },
  {
@@ -69,8 +82,8 @@
   "size": "detail",
   "move": "push",
   "sound": "sub .1, tick 3",
-  "start": 34.873,
-  "end": 44.421,
+  "start": 36.273,
+  "end": 45.821,
   "scene": "s01"
  },
  {
@@ -79,18 +92,18 @@
   "size": "medium",
   "move": "drift",
   "sound": "snap 1.8",
-  "start": 44.433,
-  "end": 49.041,
+  "start": 45.833,
+  "end": 50.441,
   "scene": "s02"
  },
  {
   "name": "dining",
-  "see": "Evening, a dining table under a lamp. Janet Rowley has cut chromosomes out of photographs and slides two of them side by side",
+  "see": "Evening, a dining table under a lamp, on it a chart of cut-out chromosomes. Two of them leave their places, 9 and 22, and slide side by side",
   "size": "wide",
   "move": "push",
   "sound": "crickets soft, swish 2",
-  "start": 49.041,
-  "end": 55.421,
+  "start": 50.441,
+  "end": 56.821,
   "scene": "s02"
  },
  {
@@ -99,8 +112,8 @@
   "size": "detail",
   "move": "pan",
   "sound": "blip .8, blip 1.5, blip 2.2",
-  "start": 55.421,
-  "end": 62.688,
+  "start": 56.821,
+  "end": 64.088,
   "scene": "s02"
  },
  {
@@ -109,19 +122,42 @@
   "size": "medium",
   "move": "push",
   "sound": "tick 1, blip 3",
-  "start": 62.688,
-  "end": 69.553,
+  "start": 64.088,
+  "end": 70.953,
   "scene": "s02"
  },
  {
   "name": "swap",
-  "see": "Both chromosomes whole again. Both snap. The ends cross over and click into the wrong place",
+  "see": "Both chromosomes whole again",
   "size": "medium",
   "move": "push",
   "cut": "action",
-  "sound": "snap 2, snap 2.15, swish 2.6, clunk 3.7",
-  "start": 69.553,
-  "end": 75.2,
+  "start": 70.953,
+  "end": 72.703,
+  "scene": "s02"
+ },
+ {
+  "name": "swap_2",
+  "see": "Close: number 9 snaps",
+  "size": "detail",
+  "move": "push",
+  "cut": "action",
+  "sound": "snap .25",
+  "at": 1.75,
+  "start": 72.703,
+  "end": 73.453,
+  "scene": "s02"
+ },
+ {
+  "name": "swap_3",
+  "see": "The ends cross over and click into the wrong place",
+  "size": "medium",
+  "move": "push",
+  "cut": "action",
+  "sound": "swish .1, clunk 1.2",
+  "at": 2.5,
+  "start": 73.453,
+  "end": 76.9,
   "scene": "s02"
  },
  {
@@ -130,8 +166,8 @@
   "size": "detail",
   "move": "push",
   "sound": "hum soft, clunk 5.5",
-  "start": 75.2,
-  "end": 83.777,
+  "start": 76.9,
+  "end": 85.477,
   "scene": "s03"
  },
  {
@@ -140,8 +176,8 @@
   "size": "medium",
   "move": "push",
   "sound": "click 2.2, pop 4, click 5.4",
-  "start": 83.777,
-  "end": 89.178,
+  "start": 85.477,
+  "end": 90.878,
   "scene": "s03"
  },
  {
@@ -150,8 +186,8 @@
   "size": "close",
   "move": "push",
   "sound": "creak 1.6, click 3.9",
-  "start": 89.178,
-  "end": 94.628,
+  "start": 90.878,
+  "end": 96.328,
   "scene": "s03"
  },
  {
@@ -161,8 +197,8 @@
   "move": "push",
   "cut": "action",
   "sound": "snap 3.4, clunk 4.3, click 4.8",
-  "start": 94.628,
-  "end": 100.214,
+  "start": 96.328,
+  "end": 101.914,
   "scene": "s03"
  },
  {
@@ -170,22 +206,46 @@
   "see": "One red cell becomes two, four, eight, until they fill the picture",
   "size": "wide",
   "move": "pull",
-  "sound": "pop .8, pop 1.6, pop 2.3, pop 2.8, pop 3.2, pop 3.5, riser 5.4",
-  "start": 100.214,
-  "end": 106.546,
+  "sound": "pop .8, pop 1.6",
+  "start": 101.914,
+  "end": 104.164,
+  "scene": "s03"
+ },
+ {
+  "name": "flood_2",
+  "see": "Closer: the cells burst into two, and again",
+  "size": "detail",
+  "move": "push",
+  "cut": "action",
+  "sound": "pop .05, pop .55, pop .95",
+  "at": 2.25,
+  "start": 104.164,
+  "end": 105.364,
+  "scene": "s03"
+ },
+ {
+  "name": "flood_3",
+  "see": "Far away: the picture is full of them",
+  "size": "wide",
+  "move": "pull",
+  "cut": "action",
+  "sound": "pop .05, riser 1.9",
+  "at": 3.45,
+  "start": 105.364,
+  "end": 108.246,
   "scene": "s03"
  },
  {
   "name": "mouse",
-  "see": "Two white mice in the dark. In one of them a red light glows, from the bones",
+  "see": "Two mice side by side as in an X-ray picture, without and with the gene. In the second one a red glow spreads from the bones",
   "size": "medium",
   "move": "push",
   "cut": "smash",
   "sound": "sub .1, breath 1",
   "why": "Full noisy picture against one quiet animal",
   "music": "stop",
-  "start": 106.546,
-  "end": 114.891,
+  "start": 108.246,
+  "end": 117.191,
   "scene": "s03"
  },
  {
@@ -195,18 +255,18 @@
   "move": "push",
   "sound": "drop 3.2, click 3.5, clunk 6.4, bonk 7.4",
   "music": "low",
-  "start": 114.9,
-  "end": 124.183,
+  "start": 117.2,
+  "end": 127.083,
   "scene": "s04"
  },
  {
   "name": "basel",
-  "see": "A bright laboratory, ring formulas on a glass board. A chemist works, three experts shake their heads",
+  "see": "A test plate in front of a wide window. Drafts of the molecule appear above it and are crossed out one after the other. The wells turn red, one turns green",
   "size": "wide",
   "move": "push",
   "sound": "room, water soft, clink 1.2",
-  "start": 124.183,
-  "end": 130.949,
+  "start": 127.083,
+  "end": 133.849,
   "scene": "s04"
  },
  {
@@ -214,9 +274,33 @@
   "see": "The machine is one of hundreds, in rows to the horizon, all lamps on. Then the lamps go out, row after row",
   "size": "wide",
   "move": "pull",
-  "sound": "hum, click 8.6, click 8.9, click 9.2, sub 9.6",
-  "start": 130.949,
-  "end": 142.883,
+  "sound": "hum",
+  "start": 133.849,
+  "end": 139.749,
+  "scene": "s04"
+ },
+ {
+  "name": "field_2",
+  "see": "Close: one machine goes dark",
+  "size": "close",
+  "move": "push",
+  "cut": "action",
+  "sound": "click .25",
+  "at": 5.9,
+  "start": 139.749,
+  "end": 140.849,
+  "scene": "s04"
+ },
+ {
+  "name": "field_3",
+  "see": "From above: row after row goes dark",
+  "size": "wide",
+  "move": "push",
+  "cut": "action",
+  "sound": "click .1, click .4, sub .8",
+  "at": 7.0,
+  "start": 140.849,
+  "end": 143.158,
   "scene": "s04"
  },
  {
@@ -227,8 +311,8 @@
   "cut": "match",
   "sound": "sub .3, sub 1.2, click 1.7, click 2.1, click 2.5, drone 2.9",
   "why": "The switches went out in the field, now they go out in the body",
-  "start": 142.883,
-  "end": 147.148,
+  "start": 143.158,
+  "end": 148.023,
   "scene": "s04"
  },
  {
@@ -236,9 +320,33 @@
   "see": "The white piece changes shape: a knob more, a corner less, three times too big or crooked, then it fits",
   "size": "detail",
   "move": "push",
-  "sound": "clink 1, bonk 1.8, clink 2.9, bonk 3.7, clink 4.9, clunk 6",
-  "start": 147.148,
-  "end": 154.476,
+  "sound": "clink 1, bonk 1.8",
+  "start": 148.023,
+  "end": 150.623,
+  "scene": "s04"
+ },
+ {
+  "name": "tinker_2",
+  "see": "From the other side: another shape, it bumps again",
+  "size": "close",
+  "move": "push",
+  "cut": "action",
+  "sound": "clink .3, bonk 1.1",
+  "at": 2.6,
+  "start": 150.623,
+  "end": 152.423,
+  "scene": "s04"
+ },
+ {
+  "name": "tinker_3",
+  "see": "Very close: the last piece is added, and it slides in",
+  "size": "detail",
+  "move": "push",
+  "cut": "action",
+  "sound": "clink .5, clunk 1.6",
+  "at": 4.4,
+  "start": 152.423,
+  "end": 155.351,
   "scene": "s04"
  },
  {
@@ -247,18 +355,18 @@
   "size": "medium",
   "move": "push",
   "sound": "blip 2, blip 4.6, clunk 6.4",
-  "start": 154.476,
-  "end": 162.39,
+  "start": 155.351,
+  "end": 163.265,
   "scene": "s04"
  },
  {
   "name": "doctor",
-  "see": "A doctor hands a small pill to a patient who sits on a bed in the morning light",
+  "see": "A window sill in a hospital, morning: a bottle, a paper cup, a glass of water. A single capsule drops onto the sill",
   "size": "medium",
   "move": "push",
-  "sound": "room, step .4, clink 3.5",
-  "start": 162.4,
-  "end": 170.397,
+  "sound": "room, clink 3.5",
+  "start": 163.267,
+  "end": 171.712,
   "scene": "s05"
  },
  {
@@ -267,20 +375,41 @@
   "size": "wide",
   "move": "push",
   "sound": "room, blip 1",
-  "start": 170.397,
-  "end": 174.864,
+  "start": 171.712,
+  "end": 176.179,
   "scene": "s05"
  },
  {
   "name": "green",
-  "see": "One row after the other turns white. One single figure stays red",
+  "see": "One row after the other turns white",
   "size": "wide",
   "move": "drift",
   "cut": "action",
-  "sound": "blip .5, blip .8, blip 1.1, blip 1.4, blip 1.7, blip 2, sub 3.1",
+  "sound": "blip .5, blip .8, blip 1.1, blip 1.4, blip 1.7, blip 2",
   "music": "stop",
-  "start": 174.864,
-  "end": 180.286,
+  "start": 176.179,
+  "end": 178.879,
+  "scene": "s05"
+ },
+ {
+  "name": "green_2",
+  "see": "Close: one single figure stays red among the white ones",
+  "size": "close",
+  "move": "push",
+  "sound": "sub .1",
+  "at": 2.7,
+  "start": 178.879,
+  "end": 180.679,
+  "scene": "s05"
+ },
+ {
+  "name": "green_3",
+  "see": "All of them from further away: 53 of 54, blood counts back to normal",
+  "size": "wide",
+  "move": "push",
+  "at": 4.5,
+  "start": 180.679,
+  "end": 182.801,
   "scene": "s05"
  },
  {
@@ -290,18 +419,18 @@
   "move": "push",
   "sound": "click 3.4, psh 4",
   "music": "low",
-  "start": 180.286,
-  "end": 185.527,
+  "start": 182.801,
+  "end": 188.042,
   "scene": "s05"
  },
  {
   "name": "walk",
-  "see": "The patient from before walks along a path in the evening sun, past trees",
+  "see": "A walk along a path between trees. The seasons change: green, gold, white, green again. The years go by",
   "size": "wide",
   "move": "follow",
-  "sound": "birds, step 1, step 1.5, step 2, step 2.5",
-  "start": 185.527,
-  "end": 195.054,
+  "sound": "birds",
+  "start": 188.042,
+  "end": 197.567,
   "scene": "s05"
  },
  {
@@ -311,8 +440,8 @@
   "move": "push",
   "sound": "drone soft, pop 2.2",
   "music": "stop",
-  "start": 195.067,
-  "end": 198.361,
+  "start": 197.567,
+  "end": 200.861,
   "scene": "s06"
  },
  {
@@ -321,8 +450,8 @@
   "size": "detail",
   "move": "push",
   "sound": "click 5, bonk 6.6, bonk 7.3",
-  "start": 198.361,
-  "end": 208.982,
+  "start": 200.861,
+  "end": 211.482,
   "scene": "s06"
  },
  {
@@ -330,9 +459,33 @@
   "see": "Three newer molecules try the slot one after the other, each bumps against the thick block",
   "size": "close",
   "move": "push",
-  "sound": "bonk .9, bonk 2, bonk 3.1",
-  "start": 208.982,
-  "end": 213.471,
+  "sound": "bonk .9",
+  "start": 211.482,
+  "end": 212.632,
+  "scene": "s06"
+ },
+ {
+  "name": "same_2",
+  "see": "The second one, from the other side",
+  "size": "detail",
+  "move": "push",
+  "cut": "action",
+  "sound": "bonk .85",
+  "at": 1.15,
+  "start": 212.632,
+  "end": 213.732,
+  "scene": "s06"
+ },
+ {
+  "name": "same_3",
+  "see": "The third one, from above",
+  "size": "close",
+  "move": "push",
+  "cut": "action",
+  "sound": "bonk .85",
+  "at": 2.25,
+  "start": 213.732,
+  "end": 215.971,
   "scene": "s06"
  },
  {
@@ -341,8 +494,8 @@
   "size": "close",
   "move": "follow",
   "sound": "swish 1, sub 5",
-  "start": 213.471,
-  "end": 220.978,
+  "start": 215.971,
+  "end": 223.478,
   "scene": "s06"
  },
  {
@@ -351,8 +504,8 @@
   "size": "close",
   "move": "push",
   "sound": "blip .6",
-  "start": 220.978,
-  "end": 226.006,
+  "start": 223.478,
+  "end": 228.506,
   "scene": "s06"
  },
  {
@@ -362,8 +515,8 @@
   "move": "push",
   "cut": "action",
   "sound": "swish 2, clunk 3.6, click 4.1",
-  "start": 226.006,
-  "end": 232.533,
+  "start": 228.506,
+  "end": 235.833,
   "scene": "s06"
  },
  {
@@ -373,8 +526,8 @@
   "move": "pull",
   "sound": "hum soft",
   "music": "low",
-  "start": 232.533,
-  "end": 243.686,
+  "start": 235.833,
+  "end": 246.986,
   "scene": "s07"
  },
  {
@@ -385,29 +538,29 @@
   "cut": "match",
   "sound": "squeak .2, water",
   "why": "The same tap in the same place as at the beginning",
-  "start": 243.686,
-  "end": 248.912,
+  "start": 246.986,
+  "end": 252.212,
   "scene": "s07"
  },
  {
   "name": "pill",
-  "see": "The orange pill lies on a table, a hand takes it",
+  "see": "The orange pill on a kitchen table, beside it the glass",
   "size": "detail",
   "move": "push",
   "sound": "clink 1",
   "music": "stop",
-  "start": 248.912,
-  "end": 251.634,
+  "start": 252.212,
+  "end": 254.934,
   "scene": "s07"
  },
  {
   "name": "drink",
-  "see": "The patient at home at the kitchen table drinks, puts the glass down, goes on reading the paper",
+  "see": "The pill is gone, the glass half empty. Newspaper, a steaming mug, morning light in the window",
   "size": "medium",
   "move": "push",
-  "sound": "clink 2.2, room",
-  "start": 251.634,
-  "end": 255.599,
+  "sound": "clink .1, room",
+  "start": 254.934,
+  "end": 259.699,
   "scene": "s07"
  }
 ]

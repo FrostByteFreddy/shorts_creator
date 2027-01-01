@@ -8,7 +8,7 @@
  },
  "lines": [
   [
-   "In 1998, the doctor Brian Druker gave it to the first patients. Their usual treatment no longer worked.",
+   "In 1998, a doctor named Brian Druker gave it to the first patients. Their usual treatment no longer worked.",
    0.6,
    {
     "shots": [
@@ -39,17 +39,32 @@
   ],
   [
    "In fifty-three, the blood counts went back to normal.",
-   2.4,
+   3.6,
    {
     "shots": [
      {
       "name": "green",
-      "see": "One row after the other turns white. One single figure stays red",
+      "see": "One row after the other turns white",
       "size": "wide",
       "move": "drift",
       "cut": "action",
-      "sound": "blip .5, blip .8, blip 1.1, blip 1.4, blip 1.7, blip 2, sub 3.1",
+      "sound": "blip .5, blip .8, blip 1.1, blip 1.4, blip 1.7, blip 2",
       "music": "stop"
+     },
+     {
+      "name": "green_2",
+      "see": "Close: one single figure stays red among the white ones",
+      "size": "close",
+      "move": "push",
+      "sound": "sub .1",
+      "at": 2.7
+     },
+     {
+      "name": "green_3",
+      "see": "All of them from further away: 53 of 54, blood counts back to normal",
+      "size": "wide",
+      "move": "push",
+      "at": 4.5
      }
     ]
    }
@@ -77,10 +92,10 @@
     "shots": [
      {
       "name": "walk",
-      "see": "A path between trees in the evening sun. Far ahead somebody walks, and keeps walking",
+      "see": "A walk along a path between trees. The seasons change: green, gold, white, green again. The years go by",
       "size": "wide",
       "move": "follow",
-      "sound": "birds, step 1, step 1.5, step 2, step 2.5"
+      "sound": "birds"
      }
     ]
    }

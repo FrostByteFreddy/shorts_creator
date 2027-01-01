@@ -70,16 +70,33 @@
   ],
   [
    "Nothing was lost. Two chromosomes had broken, and swapped their ends.",
-   1.5,
+   1.8,
    {
     "shots": [
      {
       "name": "swap",
-      "see": "Both chromosomes whole again. Both snap. The ends cross over and click into the wrong place",
+      "see": "Both chromosomes whole again",
+      "size": "medium",
+      "move": "push",
+      "cut": "action"
+     },
+     {
+      "name": "swap_2",
+      "see": "Close: number 9 snaps",
+      "size": "detail",
+      "move": "push",
+      "cut": "action",
+      "sound": "snap .25",
+      "at": 1.75
+     },
+     {
+      "name": "swap_3",
+      "see": "The ends cross over and click into the wrong place",
       "size": "medium",
       "move": "push",
       "cut": "action",
-      "sound": "snap 2, snap 2.15, swish 2.6, clunk 3.7"
+      "sound": "swish .1, clunk 1.2",
+      "at": 2.5
      }
     ]
    }

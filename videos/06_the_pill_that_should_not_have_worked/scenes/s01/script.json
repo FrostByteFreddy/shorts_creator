@@ -9,7 +9,7 @@
  "lines": [
   [
    "",
-   2.4,
+   3.8,
    {
     "beat": "thing",
     "shots": [
@@ -79,7 +79,17 @@
       "see": "A tap in a tiled sink, under it a small glass slide. Drops fall on it",
       "size": "close",
       "move": "push",
-      "sound": "squeak .2, drop 1.2, drop 2.1, drop 3"
+      "sound": "squeak .2, drop 1.2"
+     },
+     {
+      "name": "tap_2",
+      "see": "Close: the drops hit the glass slide in its dish",
+      "size": "detail",
+      "move": "push",
+      "cut": "action",
+      "sound": "drop .25, drop 1.15",
+      "at": 1.85,
+      "why": "The falling drop leads down to the slide"
      },
      {
       "name": "swell",

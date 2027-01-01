@@ -78,14 +78,32 @@
       "see": "One red cell becomes two, four, eight, until they fill the picture",
       "size": "wide",
       "move": "pull",
-      "sound": "pop .8, pop 1.6, pop 2.3, pop 2.8, pop 3.2, pop 3.5, riser 5.4"
+      "sound": "pop .8, pop 1.6"
+     },
+     {
+      "name": "flood_2",
+      "see": "Closer: the cells burst into two, and again",
+      "size": "detail",
+      "move": "push",
+      "cut": "action",
+      "sound": "pop .05, pop .55, pop .95",
+      "at": 2.25
+     },
+     {
+      "name": "flood_3",
+      "see": "Far away: the picture is full of them",
+      "size": "wide",
+      "move": "pull",
+      "cut": "action",
+      "sound": "pop .05, riser 1.9",
+      "at": 3.45
      }
     ]
    }
   ],
   [
    "In 1990, researchers put this one new gene into mice, and the mice got leukemia. It was the cause.",
-   1.2,
+   1.8,
    {
     "shots": [
      {

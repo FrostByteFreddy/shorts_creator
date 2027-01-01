@@ -9,7 +9,7 @@
  "lines": [
   [
    "So the obvious idea was to block the switch. It runs on fuel, which drops into a slot. Put something else in the slot, and it stops.",
-   0.5,
+   1.1,
    {
     "beat": "test",
     "shots": [
@@ -40,7 +40,7 @@
    }
   ],
   [
-   "Their reason was good. The body has about five hundred such switches, and they all run on the same fuel. So their slots look almost the same. Block one, and you might block them all.",
+   "Their reason was good. The body has about five hundred such switches, all with nearly the same slot. Block one, and you might block them all.",
    0.6,
    {
     "shots": [
@@ -49,14 +49,32 @@
       "see": "The machine is one of hundreds, in rows to the horizon, all lamps on. Then the lamps go out, row after row",
       "size": "wide",
       "move": "pull",
-      "sound": "hum, click 8.6, click 8.9, click 9.2, sub 9.6"
+      "sound": "hum"
+     },
+     {
+      "name": "field_2",
+      "see": "Close: one machine goes dark",
+      "size": "close",
+      "move": "push",
+      "cut": "action",
+      "sound": "click .25",
+      "at": 5.9
+     },
+     {
+      "name": "field_3",
+      "see": "From above: row after row goes dark",
+      "size": "wide",
+      "move": "push",
+      "cut": "action",
+      "sound": "click .1, click .4, sub .8",
+      "at": 7.0
      }
     ]
    }
   ],
   [
    "And a body with everything switched off is not cured.",
-   1.3,
+   1.9,
    {
     "shots": [
      {
@@ -81,7 +99,25 @@
       "see": "The white piece changes shape: a knob more, a corner less, three times too big or crooked, then it fits",
       "size": "detail",
       "move": "push",
-      "sound": "clink 1, bonk 1.8, clink 2.9, bonk 3.7, clink 4.9, clunk 6"
+      "sound": "clink 1, bonk 1.8"
+     },
+     {
+      "name": "tinker_2",
+      "see": "From the other side: another shape, it bumps again",
+      "size": "close",
+      "move": "push",
+      "cut": "action",
+      "sound": "clink .3, bonk 1.1",
+      "at": 2.6
+     },
+     {
+      "name": "tinker_3",
+      "see": "Very close: the last piece is added, and it slides in",
+      "size": "detail",
+      "move": "push",
+      "cut": "action",
+      "sound": "clink .5, clunk 1.6",
+      "at": 4.4
      }
     ]
    }
