@@ -1,0 +1,185 @@
+{
+ "title": "Why toast lands on the butter",
+ "voice": "am_michael",
+ "speed": 1.05,
+ "key_words": [],
+ "lines": [
+  [
+   "",
+   2.8,
+   {
+    "beat": "question",
+    "shots": [
+     {
+      "name": "slip",
+      "see": "A slice of toast with butter slides over the edge of a kitchen table, turns slowly in the air and lands on the butter",
+      "size": "medium",
+      "move": "still",
+      "sound": "room, drag .1, swish .9, thud 2.10"
+     }
+    ]
+   }
+  ],
+  [
+   "Toast lands on its butter side more often than not. Schoolchildren once dropped nearly ten thousand slices. Six out of ten landed on the butter.",
+   1.1,
+   {
+    "beat": "question",
+    "shots": [
+     {
+      "name": "count",
+      "see": "From above: ten slices fall flat on a tiled floor one after the other. Six with the butter down, four with the butter up",
+      "size": "wide",
+      "move": "pull",
+      "cut": "smash",
+      "sound": "thud .3, thud .9, thud 1.5, thud 2.1, thud 2.7",
+      "why": "The thud of the first slice becomes ten thuds"
+     }
+    ]
+   }
+  ],
+  [
+   "The obvious suspect is the butter, because it makes one side heavier.",
+   1.0,
+   {
+    "beat": "wrong",
+    "shots": [
+     {
+      "name": "suspect",
+      "see": "The slice stands upright on the table, a thick piece of butter melts on it",
+      "size": "close",
+      "move": "push",
+      "sound": "hum soft"
+     }
+    ]
+   }
+  ],
+  [
+   "So they also dropped slices without butter, only with a letter B on top. Those landed on the B more often, too.",
+   1.2,
+   {
+    "beat": "break",
+    "shots": [
+     {
+      "name": "letter",
+      "see": "A dry slice with a big black B is nudged off the same table and lands on the B",
+      "size": "medium",
+      "move": "push",
+      "cut": "match",
+      "sound": "drag 2.3, swish 3.5, thud 4.40",
+      "why": "Same slice, same place, the butter is gone"
+     }
+    ]
+   }
+  ],
+  [
+   "So it isn't mainly the butter. It's the table. When a slice slides off, one half hangs over the edge first. So it tips, and keeps turning.",
+   1.0,
+   {
+    "beat": "how",
+    "shots": [
+     {
+      "name": "tip",
+      "see": "Exactly from the side, very close: half of the slice hangs over the edge and it starts to tip, very slowly",
+      "size": "detail",
+      "move": "push",
+      "sound": "creak 3.2, swish 6.6"
+     }
+    ]
+   }
+  ],
+  [
+   "But from a normal table, there's only time for about half a turn. And half a turn puts the top at the bottom.",
+   1.3,
+   {
+    "beat": "how",
+    "shots": [
+     {
+      "name": "half",
+      "see": "From the side: the fall as a row of frozen slices from the edge to the floor, half a turn in all",
+      "size": "wide",
+      "move": "follow",
+      "sound": "click 1.2, click 1.7, click 2.2, click 2.7, thud 3.1"
+     }
+    ]
+   }
+  ],
+  [
+   "From far above a door, it had time to turn further. And the butter side lost its lead.",
+   0.9,
+   {
+    "beat": "so",
+    "shots": [
+     {
+      "name": "high",
+      "see": "A door, above it a slice. It falls a long way, turns further and lands with the butter up",
+      "size": "wide",
+      "move": "follow",
+      "cut": "action",
+      "sound": "swish .8, thud 2.89"
+     }
+    ]
+   }
+  ],
+  [
+   "For a full turn, you would need a table about three metres high.",
+   1.6,
+   {
+    "beat": "so",
+    "shots": [
+     {
+      "name": "tall",
+      "see": "A breakfast table on legs as long as a street lamp, a normal chair beside it. Far up there is the toast",
+      "size": "wide",
+      "move": "rise",
+      "sound": "wind soft"
+     }
+    ]
+   }
+  ],
+  [
+   "Or you could start with the butter down.",
+   0.5,
+   {
+    "beat": "answer",
+    "shots": [
+     {
+      "name": "plan",
+      "see": "The normal table. The slice lies on it upside down, butter against the wood",
+      "size": "close",
+      "move": "still",
+      "cut": "smash",
+      "sound": "room",
+      "why": "From far up straight down to the wood"
+     }
+    ]
+   }
+  ],
+  [
+   "",
+   3.8,
+   {
+    "beat": "answer",
+    "shots": [
+     {
+      "name": "works",
+      "see": "The slice slides off, turns half round and lands with the butter up. Perfect",
+      "size": "medium",
+      "move": "still",
+      "sound": "drag .1, swish .9, thud 2.10"
+     },
+     {
+      "name": "smear",
+      "see": "The table: a long smear of butter to the edge, a crumb falls off",
+      "size": "close",
+      "move": "still",
+      "cut": "smash",
+      "sound": "tick .9",
+      "at": 2.5,
+      "why": "The good news stands still, then the bill"
+     }
+    ]
+   }
+  ]
+ ]
+}

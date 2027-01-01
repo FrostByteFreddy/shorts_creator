@@ -1,0 +1,60 @@
+{
+ "type": "explainer",
+ "seconds": 60,
+ "brief": {
+  "question": "Why does toast land on its butter side more often than not?",
+  "wrong": "The butter makes that side heavier. Or it is just bad luck.",
+  "test": "Toast without any butter, only marked with a letter B on top. It lands on the B more often too.",
+  "after": "How high a table must be so that it lands the right way up, and what else one could turn round."
+ },
+ "ideas": [
+  "A piece of toast slides off the table and always gets half a turn, because tables are as high as they are. The only fix that works at home makes a mess.",
+  "A family wants to eat breakfast without ever losing a toast again and raises the table, leg by leg, until it is three metres high.",
+  "The toast tells it itself: one fall of less than half a second, in slow motion, from the edge to the floor."
+ ],
+ "idea": "A piece of toast slides off the table and always gets half a turn, because tables are as high as they are. The only fix that works at home makes a mess.",
+ "beats": [
+  {
+   "id": "question",
+   "link": "",
+   "what": "Toast slides off a kitchen table and lands on the butter. Schoolchildren tried it almost ten thousand times: six out of ten on the butter.",
+   "why": "It was nudged over the edge, as it happens at breakfast.",
+   "change": "It is not just bad luck. Something does it."
+  },
+  {
+   "id": "wrong",
+   "link": "therefore",
+   "what": "The obvious suspect is the butter, because it makes one side heavier.",
+   "why": "People see the butter on the floor and blame the butter.",
+   "change": "There is an idea that can be tested."
+  },
+  {
+   "id": "break",
+   "link": "but",
+   "what": "The same test without butter, only with a letter B on top. It lands on the B more often too.",
+   "why": "Without butter there is no heavier side, and still the same side loses.",
+   "change": "The butter is innocent."
+  },
+  {
+   "id": "how",
+   "link": "therefore",
+   "what": "The toast tips over the edge and keeps turning. From the height of a table there is time for about half a turn.",
+   "why": "One half hangs over the edge first, so it tips and starts to spin. The table decides how long it can spin.",
+   "change": "Top side becomes bottom side. It is the height of the table."
+  },
+  {
+   "id": "so",
+   "link": "therefore",
+   "what": "Dropped from higher than a door, the butter side no longer loses. For a whole turn the table would have to be three metres high.",
+   "why": "A longer fall leaves time for more than half a turn.",
+   "change": "One can fix it, but nobody wants that table."
+  },
+  {
+   "id": "answer",
+   "link": "but",
+   "what": "So the toast is put on the table upside down. It slides off and lands with the butter up. The butter is on the table.",
+   "why": "Half a turn works in both directions.",
+   "change": "It worked, and breakfast is ruined anyway."
+  }
+ ]
+}
