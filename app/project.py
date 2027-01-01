@@ -365,7 +365,7 @@ class Project:
         """What a video with a shot list has: the list with real times, storyboard with sound, and the mix."""
         v, m = str(self.dir), self.music()
         code = lambda *f: {x: file_hash(ROOT / x) for x in f}
-        song = {'Song': f'{m["file"]} {big_file_sign(self.path(m["file"]))}' if m else 'none', 'Own sounds': data_hash([[f.name, big_file_sign(f)] for f in sorted((ROOT / 'assets/sounds').glob('*.*'))]), **code('pipeline/sound.py', 'pipeline/sounds.json')}
+        song = {'Song': f'{m["file"]} {big_file_sign(self.path(m["file"]))}' if m else 'none', 'Own sounds': data_hash([[f.name, big_file_sign(f)] for f in sorted((ROOT / 'assets/sounds').glob('*.*'))]), **({'Script: music of the studio': data_hash(self.script['bed']), **code('pipeline/bed.py')} if self.script.get('bed') and not m else {}), **code('pipeline/sound.py', 'pipeline/sounds.json')}
         pics = {'Pictures': file_hash(self.dir / 'board.py') if (self.dir / 'board.py').is_file() else 'text only', 'Resolution': self.env()['REEL_SIZE'], **code('pipeline/animatic.py', 'kit/draw.py')}
         return [Stage('shots', 'Shot list', deps, {**lists, **code('pipeline/shots.py')}, ['audio/shots.json'], ['python3', 'pipeline/shots.py', *args]),
                 Stage('guide', 'Sound for the storyboard', ['shots'], song, ['audio/guide.wav'], ['python3', 'pipeline/sound.py', v, '--guide']),

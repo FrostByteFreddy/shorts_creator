@@ -38,3 +38,17 @@ def brain(x, y, k=1., c='#c9a6ae', hole=None): return G(D('M-250 40 C-300 -60 -2
 def wave(x, y, w, amp, n, c=YEL, sw=8, jag=0): return P([(x + w * i / 400, y - amp * (math.sin(2 * math.pi * n * i / 400) + jag * math.sin(2 * math.pi * n * 2.7 * i / 400 + 1) + jag * .7 * math.sin(2 * math.pi * n * 6.1 * i / 400))) for i in range(401)], c, sw)
 def fold(x, y, k=1., bad=False): return G(D('M-90 20 C-90 -60 -20 -80 0 -20 C20 40 80 10 60 -40 C40 -90 100 -90 110 -30 C120 40 40 90 -20 70 C-60 60 -90 60 -90 20', BLU, 20) if not bad else P([(-90, 70), (-50, -70), (-20, 70), (20, -70), (50, 70), (90, -70)], RED, 20), x=x, y=y, k=k)
 def tag(s, x, y, size=50, c=YEL): w = len(s) * size * .56 + 50; return R(x - w / 2, y - size * .95, w, size * 1.4, 'none', 12, c, 5) + T(s, x, y + size * .08, size, c)
+
+def from_scene(folder, at=.62, width=960):
+    """Storyboard from the real pictures of scene.js, one per shot. For flat three.js videos, where the scene is quick to draw: PICTURES = from_scene(Path(__file__).parent). at = how far into the shot, or {'shot': .3, '*': .62}"""
+    import base64, json, os, shutil, subprocess, sys, tempfile
+    from pathlib import Path
+    d, root = Path(folder).resolve(), Path(__file__).resolve().parent.parent; W, H = (int(x) for x in os.environ.get('REEL_SIZE', '1920x1080').split('x')); fps = int(os.environ.get('REEL_FPS', 30))
+    with tempfile.TemporaryDirectory(prefix='studio_board_') as q:
+        q = Path(q) / d.name; (q / 'audio').mkdir(parents=True)
+        for f in ('scene.js', 'script.json', 'audio/timing.json', 'audio/shots.json', 'audio/voice.wav'):
+            if (d / f).exists(): shutil.copy2(d / f, q / f)
+        run = lambda *a: subprocess.run([sys.executable, str(root / 'pipeline/three_frames.py'), *map(str, a)], check=True, stdout=subprocess.DEVNULL, cwd=root, env={**os.environ, 'REEL_FORMAT': 'jpg'})
+        shots = json.loads((q / 'audio/shots.json').read_text(encoding='utf-8')); pos = lambda n: at.get(n, at.get('*', .62)) if isinstance(at, dict) else at
+        F = {s['name']: round((s['start'] + (s['end'] - s['start']) * pos(s['name'])) * fps) + 1 for s in shots}; run('build', q); run('frames', q / 'build/scene.three', q / 'o', round(100 * width / W), ','.join(map(str, sorted(set(F.values())))))
+        return {n: f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}"><image width="{W}" height="{H}" href="data:image/jpeg;base64,{base64.b64encode(next((q / "o").glob(f"{f:04d}.*")).read_bytes()).decode()}"/></svg>' for n, f in F.items()}

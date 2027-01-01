@@ -47,8 +47,9 @@ def active(project=None):
 def start(project, step, engine=None, frames=None, force=False, fresh=False):
     """Check everything that can be known now, then start the worker."""
     p = Project(project, engine)
+    step = {TEXT[s][0].lower(): s for s in p.step_ids()}.get(step.lower(), step)          # the name on the page works too
     if step not in p.step_ids() or step in READ:
-        raise StudioError(f'{p.title} has no step called {step}')
+        raise StudioError(f'{p.title} has no step called {step}. There are: ' + ', '.join(s for s in p.step_ids() if s not in READ))
     lost = [m for m in p.missing() if not m['ok']]
     if lost:
         raise StudioError('Missing: ' + ', '.join(m['path'] for m in lost))

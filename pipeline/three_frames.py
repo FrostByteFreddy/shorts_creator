@@ -69,6 +69,7 @@ def browse(data, job, on):
             if p.startswith('/files/') and p[7:] in data['files']: return self.out(200, data['files'][p[7:]].encode(), 'text/javascript; charset=utf-8')
             f = (LIB / p[5:]).resolve() if p.startswith('/lib/') else None
             if f and LIB.resolve() in f.parents and f.suffix == '.js' and f.is_file(): return self.out(200, f.read_bytes(), 'text/javascript; charset=utf-8')
+            if p == '/fonts/Anton-Regular.ttf': return self.out(200, (ROOT / 'fonts/Anton-Regular.ttf').read_bytes(), 'font/ttf')
             self.out(404)
         def do_POST(self):
             b = self.rfile.read(int(self.headers.get('Content-Length', 0)))

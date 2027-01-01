@@ -120,7 +120,10 @@ def _follow(x, up, down):
     for i, q in enumerate(x): s += (q - s) * (up if q > s else down); y[i] = s
     return y
 duck = np.interp(np.arange(N) / hop, np.arange(rows), _follow(np.clip(level / REF, 0, 1), .25, .03)) if voice else np.zeros(N)
-MU = S.get('music'); mu = np.zeros((N, 2)); states = [(s['start'], s['music']) for s in SHOTS if s.get('music')]
+MU = S.get('music')
+if not MU and S.get('bed'):                                                # no song chosen: the studio's own quiet music, which follows the moods of the shots
+    import subprocess; subprocess.run([sys.executable, str(ROOT / 'pipeline/bed.py'), str(D)], check=True); MU = str((A / 'bed.wav').resolve())
+mu = np.zeros((N, 2)); states = [(s['start'], s['music']) for s in SHOTS if s.get('music')]
 if MU and (ROOT / MU).exists():
     x = fill(load(ROOT / MU, loop=True)); q = np.arange(N) / SR; full = REF * db(-3); x *= full / max(float(np.sqrt((x ** 2).mean())), 1e-6); want = np.empty(rows); now, i, step_ = (0. if any(w == 'start' for _, w in states[:1]) else 1.), 0, .02
     aim = now

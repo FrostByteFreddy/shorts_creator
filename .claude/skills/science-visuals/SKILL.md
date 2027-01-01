@@ -1,9 +1,11 @@
 ---
 name: science-visuals
-description: ALWAYS use `science-visuals` for the pictures of every explainer and film made with three.js: cells, chromosomes, proteins, molecules, microscopes, laboratories, rooms with people. ALWAYS use it before writing or changing a `scene.js`, and when the user says visuals look bad, flat, simple, cheap or boring, or that a film is confusing to watch. Covers zooming into things, depth, light, crowds, movement, colour roles and the toolkit `kit/micro.js`. Story first: `story-structure`. Shot list: `video-script`.
+description: ALWAYS use `science-visuals` when something small is shown in real 3D with three.js: cells, chromosomes, proteins, molecules, a look through the microscope. ALWAYS read `flat-visuals` first, it decides between flat and 3D, and rooms, people and places are drawn flat. Also use it when the user says visuals look bad, flat, simple, cheap or boring, or that a film is confusing to watch. Covers zooming into things, depth, light, crowds, movement, colour roles and the toolkit `kit/micro.js`. Story first: `story-structure`. Shot list: `video-script`.
 ---
 
 # Pictures that carry an explanation
+
+**Since January 2027 flat drawing is the standard (`flat-visuals`).** What follows is for shots that need real space.
 
 The first version of the pill film had single plastic capsules in front of a flat dark wall. The user: "these animations suck". Every rule here fixes something that was wrong there.
 

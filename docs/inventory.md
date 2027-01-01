@@ -34,6 +34,9 @@ Last full pass: 30 December 2026. Update this when a part is added, or when a ch
 | Storyboard with sound from the shot list; a short video and a film | unit, click (both, the film has 41 shots) |
 | Cameras of a three.js scene found by the name of the shot | click (one cube) |
 | The same for Blender (`kit/cuts.py`) | **not checked yet** |
+| Flat pictures (`kit/flat.js`): layers stay apart however far the camera is | unit, by eye (`08_the_lake_that_vanished`) |
+| Storyboard from the real pictures of a flat scene (`from_scene` in `kit/draw.py`) | unit, click |
+| Own music by moods (`pipeline/bed.py`): length, goes quiet at `none` | unit; **how it sounds has to be judged by ear** |
 | 43 made-up sounds: each makes a sound, they differ | seen in the spectrum; **how they sound has to be judged by ear** |
 | "Let Claude fill in" (sends a comment) | click. "Let Claude write it" uses the same code, **not clicked** |
 
