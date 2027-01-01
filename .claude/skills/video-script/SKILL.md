@@ -28,7 +28,7 @@ If the user named no type, pick one, say why in one sentence, and go on.
 
 ## Script
 A line is `["Text", pause, {"beat": "want", "pace": 0.9, "shots": [...]}]`. Empty text = nobody speaks, `pause` is how long.
-A shot: `name, see, size (wide medium close detail), move, cut, why, at, sound, music, text`. `at` = words of the line, `"end"` or seconds.
+A shot: `name, see, size (wide medium close detail), move, cut, why, at, sound, space (echo: open hall close under), music, text`. `at` = words of the line, `"end"` or seconds.
 - Write what one SEES first. Then say what the picture cannot show. The reason for something is nearly always one of those things: never cut it.
 - Read it aloud. Short sentences, one thought each. Contractions, no lecture.
 - Before a joke, a shock or a reveal: silence. The picture gets the punchline, not the voice.

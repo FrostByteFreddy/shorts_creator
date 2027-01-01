@@ -11,7 +11,8 @@ MOVES = {'still': 'Still', 'drift': 'Drifts', 'push': 'Moves in', 'pull': 'Moves
 CUTS = {'cut': 'Hard cut', 'action': 'On movement', 'match': 'Match cut', 'smash': 'Smash cut', 'sound': 'Sound comes first', 'whip': 'Whip pan', 'black': 'From black', 'fade': 'Fade'}
 MUSIC = {'start': 'starts', 'low': 'low', 'full': 'full', 'stop': 'stops dead', 'out': 'fades out'}
 LINKS = {'': 'Start', 'but': 'But', 'therefore': 'Therefore', 'meanwhile': 'Meanwhile', 'and then': 'And then'}
-CHOICES = dict(size=SIZES, move=MOVES, cut=CUTS, music=MUSIC)
+SPACES = {'open': 'Outside', 'hall': 'Big hall', 'close': 'Close, no echo', 'under': 'Under water'}          # echo of the sounds, pipeline/sound.py
+CHOICES = dict(size=SIZES, move=MOVES, cut=CUTS, music=MUSIC, space=SPACES)
 NAME = re.compile(r'[a-z0-9][a-z0-9_-]{0,30}')
 STALE = ['imagine if', 'imagine a world', 'have you ever wondered', 'did you know', 'in a world', 'what if i told you', 'buckle up', "let's dive", 'dive into', 'little did', "here's the thing", 'in this video', 'mind-blowing', 'game-changer', 'game changer', 'revolutionary', 'the truth is', "you won't believe", 'at the end of the day', 'but wait', 'think about that']
 UNITS = re.compile(r'\b(km/?h|kph|mph|kilomet(?:er|re)s? (?:per|an) hour|miles (?:per|an) hour|(?:meters|metres) per second|bar|pascals?|megapascals?|gigapascals?|newtons?|joules?|kelvin)\b', re.I)
@@ -37,7 +38,7 @@ def check_lines(lines):
         if not set(x) <= {'shots', 'pace', 'seconds', 'beat'} or not number(x.get('pace', 1), .5, 1.6) or not number(x.get('seconds', 0), 0, 600) or not isinstance(x.get('beat', ''), str) or not isinstance(x.get('shots', []), list):
             raise StudioError(f'Something is wrong with the details of "{l[0][:40]}".')
         for s in x.get('shots', []):
-            if not isinstance(s, dict) or not set(s) <= {'name', 'see', 'size', 'move', 'cut', 'why', 'sound', 'music', 'text', 'at'} or not all(isinstance(v, str) and len(v) <= 600 for k, v in s.items() if k != 'at'):
+            if not isinstance(s, dict) or not set(s) <= {'name', 'see', 'size', 'move', 'cut', 'why', 'sound', 'space', 'music', 'text', 'at'} or not all(isinstance(v, str) and len(v) <= 600 for k, v in s.items() if k != 'at'):
                 raise StudioError(f'Something is wrong with a shot of "{l[0][:40]}".')
             if any(s.get(k) and s[k] not in c for k, c in CHOICES.items()):
                 raise StudioError(f'Shot "{s.get("see", "")[:40]}": unknown size, movement, cut or music.')

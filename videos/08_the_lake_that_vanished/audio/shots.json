@@ -4,7 +4,8 @@
   "see": "A calm lake between cypress trees in the morning mist, an oil rig stands in it, a small boat. The rig begins to lean",
   "size": "wide",
   "move": "push",
-  "sound": "water soft, birds soft, creak 1.9",
+  "sound": "water soft, birds",
+  "space": "open",
   "start": 0,
   "end": 3.45
  },
@@ -13,149 +14,164 @@
   "see": "The rig leans over and goes down into the lake, until only bubbles are left",
   "size": "medium",
   "move": "still",
-  "sound": "creak .1 loud, splash 2.6 loud, rumble .6-4",
+  "sound": "creak 0-3, rumble .8-3.4, splash 2.4 loud, water 2.6",
   "text": "LAKE PEIGNEUR, LOUISIANA",
+  "space": "open",
   "start": 3.45,
-  "end": 7.659
+  "end": 7.506
  },
  {
   "name": "bus",
   "see": "Cut through the same lake: a red double-decker bus stands on the ground, the water just covers its roof. The tip of a tower would stick far out",
   "size": "medium",
   "move": "pull",
-  "sound": "clunk .3 soft, water soft, creak 1.9 soft",
+  "sound": "under",
   "at": "That was odd",
   "cut": "smash",
   "why": "The joke is the measure itself",
-  "start": 7.659,
-  "end": 14.736
+  "space": "under",
+  "start": 7.506,
+  "end": 14.82
  },
  {
   "name": "gone",
   "see": "The water sinks and is gone. Boats lie on the mud",
   "size": "wide",
   "move": "still",
-  "sound": "rush 1.2-6 soft, thud 5.4 soft",
+  "sound": "falls .8-4.6 soft, creak 3.2-4.6 soft",
   "cut": "cut",
-  "start": 14.736,
-  "end": 19.561
+  "space": "open",
+  "start": 14.82,
+  "end": 19.691
  },
  {
   "name": "mud",
   "see": "The empty lake. The last water runs towards a dark hole in the middle",
   "size": "medium",
   "move": "push",
-  "sound": "drop .9",
-  "start": 19.561,
-  "end": 22.475
+  "sound": "thud .5, drop 1.1 loud",
+  "space": "open",
+  "start": 19.691,
+  "end": 22.605
  },
  {
   "name": "down",
   "see": "Straight down through the layers of earth, past the white salt, to the lit rooms of a mine",
   "size": "wide",
   "move": "fall",
-  "sound": "hum, sub .3",
+  "sound": "sub .3 soft, under 0-2 soft",
   "cut": "action",
   "why": "The fall into the hole goes on through the earth",
-  "start": 22.475,
-  "end": 29.309
+  "space": "hall",
+  "start": 22.605,
+  "end": 31.768
  },
  {
   "name": "hall",
   "see": "A huge hall of salt, between two pillars a truck and tiny people. The outline of a house appears, seven storeys, and just fits",
   "size": "wide",
   "move": "drift",
-  "sound": "motor soft, room",
-  "start": 29.309,
-  "end": 39.481
+  "sound": "room, motor soft",
+  "space": "hall",
+  "start": 31.768,
+  "end": 42.36
  },
  {
   "name": "beside",
   "see": "From the rig on the lake, with barges around it, the drill goes down beside the salt, closer and closer to the rooms",
   "size": "wide",
   "move": "follow",
-  "sound": "drill 0-4 soft",
-  "start": 39.481,
-  "end": 45.766
+  "sound": "rig",
+  "space": "open",
+  "start": 42.36,
+  "end": 54.981
  },
  {
   "name": "letter",
   "see": "A form, objections of the mine: one line is typed in, mud in the boat channel. A stamp: approved",
   "size": "close",
   "move": "still",
-  "sound": "tick 2.9, tick 3.1, tick 3.3, tick 3.5, tick 3.7, tick 3.9, tick 4.1, click 4.5",
+  "sound": "room, keys 8.2-9.9, stamp 10.7 soft",
   "cut": "smash",
   "why": "From the drill at the salt to the paper that should have stopped it",
-  "start": 45.766,
-  "end": 54.932
+  "space": "close",
+  "start": 54.981,
+  "end": 66.661
  },
  {
   "name": "stuck",
   "see": "Night on the rig, close. Two people at the turning drill. It jerks to a stop, the cable is tight, both jump back",
   "size": "medium",
   "move": "push",
-  "sound": "drill 0-1.9, clank 2.0 loud, creak 2.4 loud, rumble 2-3.5 soft",
+  "sound": "rig 0-2 loud, clank 2.0, creak 2.1-4.3",
   "text": "20 NOVEMBER 1980",
-  "start": 54.932,
-  "end": 58.405
+  "space": "open",
+  "start": 66.661,
+  "end": 70.863
  },
  {
   "name": "scale",
   "see": "A round dial. The needle goes past one, past two, past three, and trembles",
   "size": "close",
   "move": "push",
-  "sound": "creak .2, tick 1.2, tick 1.9, tick 2.6, rumble 2-5 soft",
-  "at": "and the scale",
-  "start": 58.405,
-  "end": 66.092
+  "sound": "tick 1.1, tick 1.8, tick 2.5, rattle 2.8-6 loud, rumble 2.4",
+  "at": "Their gauge",
+  "space": "close",
+  "start": 70.863,
+  "end": 79.468
  },
  {
   "name": "leave",
   "see": "First light. The rig leans, lamps of a small boat leave it",
   "size": "medium",
   "move": "drift",
-  "sound": "creak .3, motor 1-5 soft",
-  "start": 66.092,
-  "end": 71.134
+  "sound": "creak 1-4.4, motor 1.5 soft, water soft",
+  "space": "open",
+  "start": 79.468,
+  "end": 84.509
  },
  {
   "name": "fall",
   "see": "The tower tips over and hits the water",
   "size": "wide",
   "move": "still",
-  "sound": "creak 0-1, splash 1.5 loud, sub 1.5, splash 1.9",
+  "sound": "creak 0-1.4 loud, splash 1.5 loud, sub 1.5 soft, collapse .9-2.6 soft",
   "at": "and at 7:25",
   "cut": "action",
   "why": "The lean goes on as a fall",
-  "start": 71.134,
-  "end": 74.007
+  "space": "open",
+  "start": 84.509,
+  "end": 87.782
  },
  {
   "name": "quiet",
   "see": "In the mine work goes on. One person eats a sandwich under a lamp, another shovels salt. Everything is as always",
   "size": "medium",
   "move": "push",
-  "sound": "room, dig .8, dig 2.2, dig 3.6",
-  "start": 74.007,
-  "end": 79.895
+  "sound": "room loud, dig .8, dig 2.35, dig 3.6",
+  "space": "hall",
+  "start": 87.782,
+  "end": 95.846
  },
  {
   "name": "stream",
   "see": "A person with a lamp on the helmet walks through the hall and stops. Brown water comes round the corner and rises to the knees",
   "size": "close",
   "move": "follow",
-  "sound": "step .4 loud, step .9 loud, step 1.4 loud, water 1.8 loud",
-  "start": 79.895,
-  "end": 89.713
+  "sound": "step .3, step .85, step 1.35, flood 1.7",
+  "space": "hall",
+  "start": 95.846,
+  "end": 106.559
  },
  {
   "name": "switch",
   "see": "Very close: a hand on a big power switch. Down, up. Down, up. Down, up",
   "size": "detail",
   "move": "push",
-  "sound": "clunk .7, clunk 1.1, clunk 1.6, clunk 2.0, clunk 2.5, clunk 2.9",
-  "start": 89.713,
-  "end": 93.37
+  "sound": "hum 0-3.7 soft, breaker 3.7, breaker 4.1 soft, breaker 4.6, breaker 5.0 soft, breaker 5.5, breaker 5.9 soft",
+  "space": "close",
+  "start": 106.559,
+  "end": 112.691
  },
  {
   "name": "flash",
@@ -165,109 +181,120 @@
   "at": "Three times",
   "cut": "action",
   "why": "The hand switches, the hall answers",
-  "sound": "clunk .35, clunk .75, clunk 1.3, clunk 1.7, step 2.6, step 2.8, step 3.0",
-  "start": 93.37,
-  "end": 97.429
+  "sound": "click .35, click .75, click 1.3, click 1.7, click 2.25, click 2.65, feet 3.2",
+  "space": "hall",
+  "start": 112.691,
+  "end": 118.028
  },
  {
   "name": "fetch",
   "see": "A truck with two bright lamps races through the dark, water behind the wheels. Four people sit on it",
   "size": "medium",
   "move": "follow",
-  "sound": "motor loud, water",
-  "start": 97.429,
-  "end": 102.343
+  "sound": "motor loud, flood soft",
+  "space": "hall",
+  "start": 118.028,
+  "end": 124.658
  },
  {
   "name": "lift",
   "see": "The shaft from bottom to top. The cage goes up, full, down, empty. Four times. Below, the water follows",
   "size": "wide",
   "move": "still",
-  "sound": "hum, clunk .9, clunk 1.9, clunk 2.9, clunk 3.9",
+  "sound": "winch loud, clunk .9 soft, clunk 1.85 soft, clunk 2.75 soft, clunk 3.7",
   "cut": "match",
   "why": "The lamps of the truck become the lamp of the cage",
-  "start": 102.343,
-  "end": 106.457
+  "space": "hall",
+  "start": 124.658,
+  "end": 129.555
  },
  {
   "name": "daylight",
   "see": "Fifty-one people stand in a long row in the morning sun with long shadows, one sits down",
   "size": "wide",
   "move": "pan",
-  "sound": "birds",
-  "start": 106.457,
-  "end": 111.711
+  "sound": "birds loud, wind soft",
+  "space": "open",
+  "start": 129.555,
+  "end": 136.51
  },
  {
   "name": "drain",
   "see": "Cut through the ground: a thin thread of water from the lake to the mine gets thick, the white pillars melt, the rooms fill",
   "size": "wide",
   "move": "push",
-  "sound": "water, rumble 2, crack 5.2, crack 7.1",
-  "start": 111.711,
-  "end": 125.0
+  "sound": "flood 0-8 soft, falls 7.5 soft, crack 5.2 soft, crack 7.1, rumble 6 soft",
+  "space": "hall",
+  "start": 136.51,
+  "end": 150.408
  },
  {
   "name": "take",
   "see": "A crater opens in the lake. What is left of the rig slides in, then the barges one by one",
   "size": "wide",
   "move": "drift",
-  "sound": "rumble loud, splash 1.2, splash 2.5, splash 3.0, splash 3.5",
-  "start": 125.0,
-  "end": 128.91
+  "sound": "falls, splash 2.2, collapse 2.6-5.2, splash 4.3",
+  "space": "open",
+  "start": 150.408,
+  "end": 155.907
  },
  {
   "name": "shore",
   "see": "From above: the shore beside the round hole breaks away piece by piece, trees and all. Thirty-five small football pitches lie on it and go with it",
   "size": "wide",
   "move": "pull",
-  "at": "And it took a piece",
+  "at": "And then a piece",
   "cut": "cut",
-  "sound": "crack .8, rumble 1-6",
-  "start": 128.91,
-  "end": 135.016
+  "sound": "collapse 0-3.4 loud, crack .9, collapse 2.4-6 loud",
+  "space": "open",
+  "start": 155.907,
+  "end": 161.914
  },
  {
   "name": "canal",
   "see": "The edge of the empty crater. Water falls down from the canal, shrimp boats lie on the ground of it",
   "size": "wide",
   "move": "pull",
-  "sound": "water loud, rush 0-9 soft",
+  "sound": "water 0-5.8 soft, birds 0-5.6, falls 5.8",
   "cut": "sound",
   "why": "One hears the fall before one sees it",
   "text": "THE CANAL, BACKWARDS",
-  "start": 135.016,
-  "end": 144.249
+  "space": "open",
+  "start": 161.914,
+  "end": 175.806
  },
  {
   "name": "back",
   "see": "The calm lake. One barge pops up. Then another. Then three at once",
   "size": "wide",
   "move": "still",
-  "sound": "water soft, splash 3.2, splash 4.3, splash 5.0",
-  "start": 144.249,
-  "end": 150.564
+  "sound": "water, splash 6.5 soft, splash 7.6 soft, splash 8.5",
+  "space": "open",
+  "start": 175.806,
+  "end": 186.78
  },
  {
   "name": "map",
   "see": "A map of the mine, rooms like streets. A second sheet with the lake and one red dot slides over it. The dot lies just inside the last room",
   "size": "close",
   "move": "push",
-  "sound": "drag 3.2-5.0 soft, tick 7.6 loud",
+  "sound": "room, drag 5.6-7.6",
   "cut": "smash",
   "why": "From the joke back to the question",
-  "start": 150.564,
-  "end": 161.171
+  "space": "close",
+  "start": 186.78,
+  "end": 201.302
  },
  {
   "name": "years",
   "see": "The same ground, years before: no rig. The surface sinks a little with every year, thin cracks in the salt over the rooms",
   "size": "medium",
   "move": "push",
-  "sound": "creak 2.5, crack 5.6 soft, creak 7",
+  "sound": "creak 7-9 soft, crack 9.5, creak 11-13 soft",
   "text": "1971",
-  "start": 161.171,
-  "end": 172.302
+  "space": "open",
+  "start": 201.302,
+  "end": 216.227
  },
  {
   "name": "shift",
@@ -276,47 +303,52 @@
   "move": "still",
   "cut": "smash",
   "why": "The sentence is done by hand",
-  "sound": "drag 1.0-2.6 soft",
-  "start": 172.302,
-  "end": 177.069
+  "sound": "drag 3.7-5.2",
+  "space": "close",
+  "start": 216.227,
+  "end": 222.909
  },
  {
   "name": "crack",
   "see": "The cracks grow towards the drill. The drill has not touched anything",
   "size": "close",
   "move": "push",
-  "sound": "crack .6, crack 1.9, creak 2.6",
-  "at": "Maybe the mine",
-  "start": 177.069,
-  "end": 182.825
+  "sound": "crack .5, collapse .8-3.6, crack 2.4, creak 3-5",
+  "at": "Then maybe the mine",
+  "space": "hall",
+  "start": 222.909,
+  "end": 229.311
  },
  {
   "name": "proof",
   "see": "Under water: sheets of paper sink slowly past the salt into the dark rooms",
   "size": "medium",
   "move": "fall",
-  "sound": "drone soft, drop 3",
-  "start": 182.825,
-  "end": 192.287
+  "sound": "under, drone soft",
+  "space": "under",
+  "start": 229.311,
+  "end": 246.122
  },
  {
   "name": "maps",
   "see": "The two sheets lie far apart on a table. Slowly one is pushed on the other",
   "size": "close",
   "move": "still",
-  "sound": "drag 3.4-5.2 soft",
-  "start": 192.287,
-  "end": 199.166
+  "sound": "room, drag 4.3-6.7",
+  "space": "close",
+  "start": 246.122,
+  "end": 254.33
  },
  {
   "name": "last",
   "see": "The calm lake of the beginning, no rig. Long nothing. Then one last barge comes up",
   "size": "wide",
   "move": "still",
-  "sound": "water soft, birds soft, splash 2.3",
+  "sound": "water soft, birds, splash 2.3 soft",
   "cut": "smash",
   "why": "The first picture again, now one knows what is under it",
-  "start": 199.166,
-  "end": 202.766
+  "space": "open",
+  "start": 254.33,
+  "end": 259.93
  }
 ]

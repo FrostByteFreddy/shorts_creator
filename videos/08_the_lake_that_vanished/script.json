@@ -15,13 +15,14 @@
       "see": "A calm lake between cypress trees in the morning mist, an oil rig stands in it, a small boat. The rig begins to lean",
       "size": "wide",
       "move": "push",
-      "sound": "water soft, birds soft, creak 1.9"
+      "sound": "water soft, birds",
+      "space": "open"
      }
     ]
    }
   ],
   [
-   "In November 1980, an oil rig sank in a lake in Louisiana. That was odd, because the lake was only about as deep as a double-decker bus.",
+   "In November 1980, an oil rig sank in a lake in Louisiana. That was odd, because the lake was barely deep enough to cover a double-decker bus.",
    1.3,
    {
     "beat": "thing",
@@ -31,24 +32,26 @@
       "see": "The rig leans over and goes down into the lake, until only bubbles are left",
       "size": "medium",
       "move": "still",
-      "sound": "creak .1 loud, splash 2.6 loud, rumble .6-4",
-      "text": "LAKE PEIGNEUR, LOUISIANA"
+      "sound": "creak 0-3, rumble .8-3.4, splash 2.4 loud, water 2.6",
+      "text": "LAKE PEIGNEUR, LOUISIANA",
+      "space": "open"
      },
      {
       "name": "bus",
       "see": "Cut through the same lake: a red double-decker bus stands on the ground, the water just covers its roof. The tip of a tower would stick far out",
       "size": "medium",
       "move": "pull",
-      "sound": "clunk .3 soft, water soft, creak 1.9 soft",
+      "sound": "under",
       "at": "That was odd",
       "cut": "smash",
-      "why": "The joke is the measure itself"
+      "why": "The joke is the measure itself",
+      "space": "under"
      }
     ]
    }
   ],
   [
-   "Then the lake went after it. All of it, within three hours.",
+   "And within three hours, the lake itself was gone. All of it.",
    1.5,
    {
     "beat": "thing",
@@ -58,8 +61,9 @@
       "see": "The water sinks and is gone. Boats lie on the mud",
       "size": "wide",
       "move": "still",
-      "sound": "rush 1.2-6 soft, thud 5.4 soft",
-      "cut": "cut"
+      "sound": "falls .8-4.6 soft, creak 3.2-4.6 soft",
+      "cut": "cut",
+      "space": "open"
      }
     ]
    }
@@ -75,13 +79,14 @@
       "see": "The empty lake. The last water runs towards a dark hole in the middle",
       "size": "medium",
       "move": "push",
-      "sound": "drop .9"
+      "sound": "thud .5, drop 1.1 loud",
+      "space": "open"
      }
     ]
    }
   ],
   [
-   "Straight down. Under the lake there's a mountain of salt, and people had been digging it out since the twenties.",
+   "Down, into a salt mine. Under this lake there's a mountain of salt, and people had been digging rooms and tunnels into it since the twenties.",
    0.6,
    {
     "beat": "story",
@@ -91,15 +96,16 @@
       "see": "Straight down through the layers of earth, past the white salt, to the lit rooms of a mine",
       "size": "wide",
       "move": "fall",
-      "sound": "hum, sub .3",
+      "sound": "sub .3 soft, under 0-2 soft",
       "cut": "action",
-      "why": "The fall into the hole goes on through the earth"
+      "why": "The fall into the hole goes on through the earth",
+      "space": "hall"
      }
     ]
    }
   ],
   [
-   "Some rooms were as high as a seven-storey house, and only pillars of salt held up the roof. That morning, fifty-one people were down there.",
+   "Some of those rooms were as high as a seven-storey house, and only pillars of salt held up the roof. That morning, fifty-one people were down there.",
    1.0,
    {
     "beat": "story",
@@ -109,13 +115,14 @@
       "see": "A huge hall of salt, between two pillars a truck and tiny people. The outline of a house appears, seven storeys, and just fits",
       "size": "wide",
       "move": "drift",
-      "sound": "motor soft, room"
+      "sound": "room, motor soft",
+      "space": "hall"
      }
     ]
    }
   ],
   [
-   "Above them, another company was drilling for oil, from a rig in the lake, right next to the salt.",
+   "Up on the lake, an oil company was drilling for oil. The plan was to go down beside the salt, never into it. But nobody had told the crew on the rig that there was a mine down there at all.",
    0.5,
    {
     "beat": "story",
@@ -125,13 +132,14 @@
       "see": "From the rig on the lake, with barges around it, the drill goes down beside the salt, closer and closer to the rooms",
       "size": "wide",
       "move": "follow",
-      "sound": "drill 0-4 soft"
+      "sound": "rig",
+      "space": "open"
      }
     ]
    }
   ],
   [
-   "The mine had been asked about it beforehand. Its only complaint was about mud, in the channel where its boats loaded the salt.",
+   "The owners of the mine did know about the plan. They even objected to it. But only because they shipped their salt by boat, and the drilling could fill their channel with mud.",
    1.5,
    {
     "beat": "story",
@@ -141,15 +149,16 @@
       "see": "A form, objections of the mine: one line is typed in, mud in the boat channel. A stamp: approved",
       "size": "close",
       "move": "still",
-      "sound": "tick 2.9, tick 3.1, tick 3.3, tick 3.5, tick 3.7, tick 3.9, tick 4.1, click 4.5",
+      "sound": "room, keys 8.2-9.9, stamp 10.7 soft",
       "cut": "smash",
-      "why": "From the drill at the salt to the paper that should have stopped it"
+      "why": "From the drill at the salt to the paper that should have stopped it",
+      "space": "close"
      }
     ]
    }
   ],
   [
-   "Before five in the morning, the drill got stuck. They pulled, and the scale on the rig showed three times the weight of the whole drill. Something down there was holding on.",
+   "Shortly before five in the morning, the drill got stuck. The crew pulled. Their gauge said they were pulling with three times the weight of the drill itself. Something down there was holding on to it.",
    1.1,
    {
     "beat": "story",
@@ -159,23 +168,25 @@
       "see": "Night on the rig, close. Two people at the turning drill. It jerks to a stop, the cable is tight, both jump back",
       "size": "medium",
       "move": "push",
-      "sound": "drill 0-1.9, clank 2.0 loud, creak 2.4 loud, rumble 2-3.5 soft",
-      "text": "20 NOVEMBER 1980"
+      "sound": "rig 0-2 loud, clank 2.0, creak 2.1-4.3",
+      "text": "20 NOVEMBER 1980",
+      "space": "open"
      },
      {
       "name": "scale",
       "see": "A round dial. The needle goes past one, past two, past three, and trembles",
       "size": "close",
       "move": "push",
-      "sound": "creak .2, tick 1.2, tick 1.9, tick 2.6, rumble 2-5 soft",
-      "at": "and the scale"
+      "sound": "tick 1.1, tick 1.8, tick 2.5, rattle 2.8-6 loud, rumble 2.4",
+      "at": "Their gauge",
+      "space": "close"
      }
     ]
    }
   ],
   [
    "An hour later, the rig began to lean. The boss sent everybody off, and at 7:25 it fell over.",
-   0.9,
+   1.3,
    {
     "beat": "story",
     "shots": [
@@ -184,24 +195,26 @@
       "see": "First light. The rig leans, lamps of a small boat leave it",
       "size": "medium",
       "move": "drift",
-      "sound": "creak .3, motor 1-5 soft"
+      "sound": "creak 1-4.4, motor 1.5 soft, water soft",
+      "space": "open"
      },
      {
       "name": "fall",
       "see": "The tower tips over and hits the water",
       "size": "wide",
       "move": "still",
-      "sound": "creak 0-1, splash 1.5 loud, sub 1.5, splash 1.9",
+      "sound": "creak 0-1.4 loud, splash 1.5 loud, sub 1.5 soft, collapse .9-2.6 soft",
       "at": "and at 7:25",
       "cut": "action",
-      "why": "The lean goes on as a fall"
+      "why": "The lean goes on as a fall",
+      "space": "open"
      }
     ]
    }
   ],
   [
-   "As far as investigators could tell later, nobody called the mine.",
-   1.8,
+   "As far as investigators could tell later, nobody told the people in the mine that something was wrong.",
+   2.0,
    {
     "beat": "story",
     "shots": [
@@ -210,13 +223,14 @@
       "see": "In the mine work goes on. One person eats a sandwich under a lamp, another shovels salt. Everything is as always",
       "size": "medium",
       "move": "push",
-      "sound": "room, dig .8, dig 2.2, dig 3.6"
+      "sound": "room loud, dig .8, dig 2.35, dig 3.6",
+      "space": "hall"
      }
     ]
    }
   ],
   [
-   "Down there, an electrician called Junius Gaddison ran into a stream of muddy water, up to his knees. There wasn't supposed to be a stream.",
+   "At about eight, down in the mine, an electrician called Junius Gaddison met a stream of muddy water, up to his knees. There wasn't supposed to be a stream.",
    0.9,
    {
     "beat": "story",
@@ -226,13 +240,14 @@
       "see": "A person with a lamp on the helmet walks through the hall and stops. Brown water comes round the corner and rises to the knees",
       "size": "close",
       "move": "follow",
-      "sound": "step .4 loud, step .9 loud, step 1.4 loud, water 1.8 loud"
+      "sound": "step .3, step .85, step 1.35, flood 1.7",
+      "space": "hall"
      }
     ]
    }
   ],
   [
-   "So he cut the power to the level below, and put it back on. Three times. That was the signal: get out.",
+   "Most of the others were working one level further down. So he switched their lights off, and on again. Three times. Down there, everybody knew what that meant: get out.",
    1.5,
    {
     "beat": "story",
@@ -242,7 +257,8 @@
       "see": "Very close: a hand on a big power switch. Down, up. Down, up. Down, up",
       "size": "detail",
       "move": "push",
-      "sound": "clunk .7, clunk 1.1, clunk 1.6, clunk 2.0, clunk 2.5, clunk 2.9"
+      "sound": "hum 0-3.7 soft, breaker 3.7, breaker 4.1 soft, breaker 4.6, breaker 5.0 soft, breaker 5.5, breaker 5.9 soft",
+      "space": "close"
      },
      {
       "name": "flash",
@@ -252,13 +268,14 @@
       "at": "Three times",
       "cut": "action",
       "why": "The hand switches, the hall answers",
-      "sound": "clunk .35, clunk .75, clunk 1.3, clunk 1.7, step 2.6, step 2.8, step 3.0"
+      "sound": "click .35, click .75, click 1.3, click 1.7, click 2.25, click 2.65, feet 3.2",
+      "space": "hall"
      }
     ]
    }
   ],
   [
-   "Four men missed it, so a foreman drove into the far tunnels to get them.",
+   "Four men were too far away to see the lights go out, so a foreman drove into the tunnels and got them.",
    0.5,
    {
     "beat": "story",
@@ -268,13 +285,14 @@
       "see": "A truck with two bright lamps races through the dark, water behind the wheels. Four people sit on it",
       "size": "medium",
       "move": "follow",
-      "sound": "motor loud, water"
+      "sound": "motor loud, flood soft",
+      "space": "hall"
      }
     ]
    }
   ],
   [
-   "There was one lift. It went up four times.",
+   "There was only one lift. It had to go up four times.",
    1.6,
    {
     "beat": "story",
@@ -284,16 +302,17 @@
       "see": "The shaft from bottom to top. The cage goes up, full, down, empty. Four times. Below, the water follows",
       "size": "wide",
       "move": "still",
-      "sound": "hum, clunk .9, clunk 1.9, clunk 2.9, clunk 3.9",
+      "sound": "winch loud, clunk .9 soft, clunk 1.85 soft, clunk 2.75 soft, clunk 3.7",
       "cut": "match",
-      "why": "The lamps of the truck become the lamp of the cage"
+      "why": "The lamps of the truck become the lamp of the cage",
+      "space": "hall"
      }
     ]
    }
   ],
   [
    "And then all fifty-one of them stood in the daylight. Nobody was hurt.",
-   1.3,
+   3.0,
    {
     "beat": "story",
     "shots": [
@@ -302,14 +321,15 @@
       "see": "Fifty-one people stand in a long row in the morning sun with long shadows, one sits down",
       "size": "wide",
       "move": "pan",
-      "sound": "birds"
+      "sound": "birds loud, wind soft",
+      "space": "open"
      }
     ]
    }
   ],
   [
-   "The people were safe, but the lake wasn't done. All that time, the leak had been growing, because fresh water dissolves salt. So the water made its own drain wider. And a wider drain let in more water.",
-   0.6,
+   "But the water kept coming. It was the lake, running into the mine through a hole in its bed. And because fresh water dissolves salt, it made that hole wider. So more water came in, and made it wider still.",
+   1.0,
    {
     "beat": "story",
     "shots": [
@@ -318,13 +338,14 @@
       "see": "Cut through the ground: a thin thread of water from the lake to the mine gets thick, the white pillars melt, the rooms fill",
       "size": "wide",
       "move": "push",
-      "sound": "water, rumble 2, crack 5.2, crack 7.1"
+      "sound": "flood 0-8 soft, falls 7.5 soft, crack 5.2 soft, crack 7.1, rumble 6 soft",
+      "space": "hall"
      }
     ]
    }
   ],
   [
-   "It took what was left of the rig. It took the barges around it. And it took a piece of the shore, as big as thirty-five football pitches.",
+   "Soon the hole pulled in the fallen rig. Then the barges that had been lying around it. And then a piece of the shore, as big as thirty-five football pitches.",
    1.5,
    {
     "beat": "story",
@@ -334,22 +355,24 @@
       "see": "A crater opens in the lake. What is left of the rig slides in, then the barges one by one",
       "size": "wide",
       "move": "drift",
-      "sound": "rumble loud, splash 1.2, splash 2.5, splash 3.0, splash 3.5"
+      "sound": "falls, splash 2.2, collapse 2.6-5.2, splash 4.3",
+      "space": "open"
      },
      {
       "name": "shore",
       "see": "From above: the shore beside the round hole breaks away piece by piece, trees and all. Thirty-five small football pitches lie on it and go with it",
       "size": "wide",
       "move": "pull",
-      "at": "And it took a piece",
+      "at": "And then a piece",
       "cut": "cut",
-      "sound": "crack .8, rumble 1-6"
+      "sound": "collapse 0-3.4 loud, crack .9, collapse 2.4-6 loud",
+      "space": "open"
      }
     ]
    }
   ],
   [
-   "Normally, a canal carried water from this lake to the sea. Now it ran backwards. For two days, the sea came in, as a waterfall.",
+   "Normally, water runs from this lake through a canal, out to the sea. But now the lake bed was empty, and lower than the sea. So the canal ran backwards. For two days, sea water came in as a waterfall.",
    1.2,
    {
     "beat": "story",
@@ -359,16 +382,17 @@
       "see": "The edge of the empty crater. Water falls down from the canal, shrimp boats lie on the ground of it",
       "size": "wide",
       "move": "pull",
-      "sound": "water loud, rush 0-9 soft",
+      "sound": "water 0-5.8 soft, birds 0-5.6, falls 5.8",
       "cut": "sound",
       "why": "One hears the fall before one sees it",
-      "text": "THE CANAL, BACKWARDS"
+      "text": "THE CANAL, BACKWARDS",
+      "space": "open"
      }
     ]
    }
   ],
   [
-   "Then the lake was full again. And most of the barges floated back up.",
+   "Once the mine was full, no more water could go down. So the lake filled up again, and most of the barges came floating back up out of the hole.",
    2.2,
    {
     "beat": "story",
@@ -378,14 +402,15 @@
       "see": "The calm lake. One barge pops up. Then another. Then three at once",
       "size": "wide",
       "move": "still",
-      "sound": "water soft, splash 3.2, splash 4.3, splash 5.0"
+      "sound": "water, splash 6.5 soft, splash 7.6 soft, splash 8.5",
+      "space": "open"
      }
     ]
    }
   ],
   [
-   "So, did the drill hit the mine? That's the obvious answer. Put the two maps on top of each other, and the drill hole lands just inside one of the rooms.",
-   1.0,
+   "So what made the hole? The obvious answer is the drill. That same day, the two companies laid their maps on top of each other. And on paper, the drill had gone down just inside one of the mine's rooms.",
+   1.7,
    {
     "beat": "test",
     "shots": [
@@ -394,16 +419,17 @@
       "see": "A map of the mine, rooms like streets. A second sheet with the lake and one red dot slides over it. The dot lies just inside the last room",
       "size": "close",
       "move": "push",
-      "sound": "drag 3.2-5.0 soft, tick 7.6 loud",
+      "sound": "room, drag 5.6-7.6",
       "cut": "smash",
-      "why": "From the joke back to the question"
+      "why": "From the joke back to the question",
+      "space": "close"
      }
     ]
    }
   ],
   [
-   "But there was a second suspect. Nine years earlier, an expert had warned that the salt up there was unstable. The ground was already sinking, by inches every year.",
-   0.6,
+   "But there was a second suspect: the mine itself. Nine years earlier, its own adviser had warned that the upper part of the salt wasn't stable. The ground above the mine was already sinking, by inches every year.",
+   1.3,
    {
     "beat": "twist",
     "shots": [
@@ -412,15 +438,16 @@
       "see": "The same ground, years before: no rig. The surface sinks a little with every year, thin cracks in the salt over the rooms",
       "size": "medium",
       "move": "push",
-      "sound": "creak 2.5, crack 5.6 soft, creak 7",
-      "text": "1971"
+      "sound": "creak 7-9 soft, crack 9.5, creak 11-13 soft",
+      "text": "1971",
+      "space": "open"
      }
     ]
    }
   ],
   [
-   "And if those maps were even slightly off, the drill never touched the room. Maybe the mine was giving way by itself, and the drill was just too close.",
-   1.0,
+   "And nobody could be sure that the maps were exact. If they were slightly off, the drill never touched that room. Then maybe the mine broke first, all by itself, and that's what trapped the drill.",
+   1.5,
    {
     "beat": "twist",
     "shots": [
@@ -431,21 +458,23 @@
       "move": "still",
       "cut": "smash",
       "why": "The sentence is done by hand",
-      "sound": "drag 1.0-2.6 soft"
+      "sound": "drag 3.7-5.2",
+      "space": "close"
      },
      {
       "name": "crack",
       "see": "The cracks grow towards the drill. The drill has not touched anything",
       "size": "close",
       "move": "push",
-      "sound": "crack .6, crack 1.9, creak 2.6",
-      "at": "Maybe the mine"
+      "sound": "crack .5, collapse .8-3.6, crack 2.4, creak 3-5",
+      "at": "Then maybe the mine",
+      "space": "hall"
      }
     ]
    }
   ],
   [
-   "The proof was in the drilling records, and in the mine. Both were now at the bottom of the lake. So the report never says what broke first.",
+   "To find out, you'd need the drilling records, or a look inside the mine. But the records had gone down with the rig, and the mine was full of water. So the official report never says what came first: the drill going through, or the mine giving way.",
    1.3,
    {
     "beat": "verdict",
@@ -455,13 +484,14 @@
       "see": "Under water: sheets of paper sink slowly past the salt into the dark rooms",
       "size": "medium",
       "move": "fall",
-      "sound": "drone soft, drop 3"
+      "sound": "under, drone soft",
+      "space": "under"
      }
     ]
    }
   ],
   [
-   "It does have a recommendation, though. People who drill and people who dig should compare their maps.",
+   "It does give one piece of advice, though. People who drill and people who dig should compare their maps. Before they start.",
    1.2,
    {
     "beat": "verdict",
@@ -471,14 +501,15 @@
       "see": "The two sheets lie far apart on a table. Slowly one is pushed on the other",
       "size": "close",
       "move": "still",
-      "sound": "drag 3.4-5.2 soft"
+      "sound": "room, drag 4.3-6.7",
+      "space": "close"
      }
     ]
    }
   ],
   [
    "",
-   3.6,
+   5.6,
    {
     "beat": "verdict",
     "shots": [
@@ -487,9 +518,10 @@
       "see": "The calm lake of the beginning, no rig. Long nothing. Then one last barge comes up",
       "size": "wide",
       "move": "still",
-      "sound": "water soft, birds soft, splash 2.3",
+      "sound": "water soft, birds, splash 2.3 soft",
       "cut": "smash",
-      "why": "The first picture again, now one knows what is under it"
+      "why": "The first picture again, now one knows what is under it",
+      "space": "open"
      }
     ]
    }
@@ -499,30 +531,35 @@
   "key": "D",
   "first": "calm",
   "moods": {
+   "calm": "calm",
+   "sink": "uneasy",
+   "bus": "calm",
+   "gone": "uneasy",
    "mud": "none",
-   "down": "calm",
+   "down": "uneasy",
+   "hall": "calm",
    "beside": "uneasy",
    "letter": "none",
    "stuck": "uneasy",
-   "scale": "uneasy",
-   "quiet": "calm",
+   "leave": "uneasy",
+   "quiet": "none",
    "stream": "uneasy",
-   "flash": "driven",
+   "switch": "driven",
    "fetch": "driven",
    "lift": "driven",
    "daylight": "warm",
    "drain": "uneasy",
    "take": "driven",
-   "canal": "sad",
+   "shore": "driven",
+   "canal": "driven",
    "back": "none",
    "map": "calm",
    "years": "uneasy",
+   "shift": "calm",
+   "crack": "uneasy",
    "proof": "sad",
    "maps": "none",
-   "last": "warm",
-   "switch": "driven",
-   "shift": "calm",
-   "crack": "uneasy"
+   "last": "warm"
   }
  }
 }

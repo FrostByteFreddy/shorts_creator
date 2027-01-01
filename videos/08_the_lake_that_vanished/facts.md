@@ -28,7 +28,15 @@ The main source is the report of the US Mine Safety and Health Administration, "
 | An expert warned nine years before, the ground sank by inches | letter of 27 December 1971 (p. 7), 2.6 to 7.5 inches a year measured later (p. 35) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
 | The cause could not be determined | p. 44, three possibilities p. 43-44 | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
 | Compare the maps | first recommendation (p. 44) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
-
+| Nobody had told the crew on the rig about the mine | the rig crew had no indication that a mine was beneath them (p. 16) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
+| The owners of the mine knew the plan and objected | the only objector, because of silt in its barge channel (p. 14) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
+| Most of the others were one level further down | most on the 1,500-foot level, Gaddison on the 1,300-foot level (p. 19-20) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
+| Everybody knew the signal | from the evacuation plan, reviewed three days before (p. 10, 19) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
+| Four men were too far away to see it | beyond the lights (p. 20) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
+| Both companies compared their maps the same day, nobody could be sure they were exact | compared the same day (p. 43), the position is only an estimate (p. 10, 43) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
+| The upper part of the salt wasn't stable | the adviser's letter of 27 December 1971 (p. 7) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
+| Records lost, mine full of water | p. 10 | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
+| The report never says what came first | open whether the trouble on the rig caused the failure of the mine or the reverse (p. 43-44) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
 | The maps may have been off | it stayed open whether the drill was in the wrong place or the maps of the mine were wrong | https://en.wikipedia.org/wiki/Lake_Peigneur |
 
 ## What is ours
@@ -38,3 +46,5 @@ The main source is the report of the US Mine Safety and Health Administration, "
 - One source names a measuring error of the oil company as the cause (https://64parishes.org/entry/lake-peigneur-drilling-accident). The report does not, so the film does not.
 - The oil company and its contractor paid 32 million dollars out of court in 1983. Left out: it proves nothing about the cause.
 - The form in "letter" is invented to show the objection. The dial shows times the weight, not pounds.
+- Two links in the chain are our own reasoning, not quoted: the lake filled up again BECAUSE the mine was full, and the barges came up out of the hole.
+- "Lights off and on": the report says the power was switched off and on. The lights are what the miners saw of it.

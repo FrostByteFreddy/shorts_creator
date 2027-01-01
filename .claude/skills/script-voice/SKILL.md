@@ -39,6 +39,9 @@ Not every step needs all six. Number 3 and 6 are never left out.
 - Every sentence hooks into the one before: "this", "that heat", "to do that", "the problem was". Cover a sentence. If nobody misses it, delete it.
 - Say who or what does it. "The rock closed the hole", not "the hole was closed".
 - Words for turns: but, so, because, instead, unfortunately, at first. They are the joints. Short chopped sentences without joints sound like an advert and hide the gaps.
+- "The" only for what the viewer has met. Before "the leak", "the two maps", "the canal", "it" stands a sentence that shows the thing: what it is, where it is, whose it is. Two reviewers stumbled over 13 such places in one film. Test: mark every "the", "it", "they" and point to the sentence it comes from.
+- Who knew what, and when? Say it as soon as the viewer could ask "why did nobody stop them?".
+- A measuring tool is explained by what it tells people: "their gauge said they were pulling with three times the weight", not "the gauge showed three times the weight".
 - New word? Thing first, name second: "rock so hot that it slowly flows, like toffee".
 - Past tense for what happened to a person or in history, present tense for how things work.
 - Say plain things plainly. No "insane", "mind-blowing", "here's where it gets crazy", no list of three for the sound of it, no "not X, but Y" as a habit.

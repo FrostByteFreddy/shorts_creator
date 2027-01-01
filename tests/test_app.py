@@ -738,7 +738,7 @@ class Story(Api):
 
     def test_bad_shots(self):
         id = self.begun()
-        for bad in ({'shots': [{'see': 'a', 'sound': 'creek'}]}, {'shots': [{'see': 'a', 'cut': 'spin'}]}, {'shots': [{'see': 'a', 'at': 'not in it'}]}, {'shots': [{'name': 'x'}, {'name': 'x'}]}, {'shots': 3}, {'oops': 1}):
+        for bad in ({'shots': [{'see': 'a', 'sound': 'creek'}]}, {'shots': [{'see': 'a', 'cut': 'spin'}]}, {'shots': [{'see': 'a', 'space': 'moon'}]}, {'shots': [{'see': 'a', 'at': 'not in it'}]}, {'shots': [{'name': 'x'}, {'name': 'x'}]}, {'shots': 3}, {'oops': 1}):
             self.do('script', 400, project=id, hash=self.view(id)['script']['hash'], data={'lines': [['He looks.', .4, bad]]})
         self.do('script', 400, project=id, hash=self.view(id)['script']['hash'], data={'lines': [['', .4]]})
 

@@ -53,6 +53,10 @@ Not every topic is a mystery. Without one, only the second point counts.
 - Nothing starts or stops like a machine: `out` for what arrives, `into` for what falls or leaves, `spring` for what lands. Brothers start one after another (`row`).
 - The camera moves for a reason: falling with the thing, pulling back to show the size. A zoom is no replacement for something happening.
 - Sound fits weight and material: heavy things low and slow, a crust cracks, a bolt clicks. Serious films: no `pop`, `bonk`, `blip`, and `loud` at most for the one big moment. One quiet background of the place (`water soft`, `room`, `birds`) under every scene. Not every movement gets a sound.
+- Every shot is a place, and the place has an echo: `"space"` in the shot (`open` outside, `hall`, `close` paper and hands, `under` water). The same echo everywhere was the first thing both reviewers heard.
+- Silence is a sound too: after the big moment 2 to 3 seconds with the quiet background of the place only, no voice, no music. Not completely empty either, that sounds like a fault.
+- Made-up sounds are good enough for switches, clicks, hums, low thuds. Birds, water, engines, metal, footsteps never sound real: use recordings in `assets/sounds/NAME.mp3` (they replace the made-up one of that name). Ask before each download.
+- For a listening test export stereo and with room at the top (`-ac 2 -b:a 192k`), or the reviewer judges the export, not the film. Only `agy` can hear.
 - Music follows the story: `"bed": {"key": "D", "first": "calm", "moods": {"shot": "uneasy"}}` in `script.json`, moods `calm uneasy driven sad warm none`. `none` right before the sentence that matters. Or a real song with `music`.
 
 ## Not rules
