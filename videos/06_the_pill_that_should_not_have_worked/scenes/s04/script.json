@@ -31,7 +31,7 @@
     "shots": [
      {
       "name": "basel",
-      "see": "A test plate in front of a wide window. Drafts of the molecule appear above it and are crossed out one after the other. The wells turn red, one turns green. The drop sits beside it and does not look convinced",
+      "see": "A test plate in front of a wide window, a pipette fills it row by row. Drafts of the molecule appear above it and are crossed out one after the other. The wells turn red, one turns green.",
       "size": "wide",
       "move": "push",
       "sound": "room, water soft, clink 1.2"

@@ -12,7 +12,7 @@
  },
  {
   "name": "lab",
-  "see": "A laboratory at night: wooden bench, lamp, two white coats on their hooks, notes by Nowell and Hungerford, a steaming mug. Beside it sits the narrator, a drop of water with a face. The camera moves in on the microscope, into the light on the slide and through it: chromosomes lie scattered, one is far too small",
+  "see": "A laboratory at night: wooden bench, lamp, two white coats on their hooks, notes by Nowell and Hungerford, a steaming mug. The camera moves in on the microscope, into the light on the slide and through it: chromosomes lie scattered, one is far too small",
   "size": "medium",
   "move": "push",
   "sound": "room, clink .6, whoosh 7.7",
@@ -78,7 +78,7 @@
  },
  {
   "name": "small",
-  "see": "The small chromosome next to a normal one, in the dark. The drop looks from one to the other",
+  "see": "The small chromosome next to a normal one, in the dark",
   "size": "detail",
   "move": "push",
   "sound": "sub .1, tick 3",
@@ -98,7 +98,7 @@
  },
  {
   "name": "dining",
-  "see": "Evening, a dining table under a lamp, on it a chart of cut-out chromosomes. Two of them leave their places, 9 and 22, and slide side by side",
+  "see": "Evening, a dining table under a lamp, on it a chart of cut-out chromosomes. Two hands push number 9 and number 22 side by side",
   "size": "wide",
   "move": "push",
   "sound": "crickets soft, swish 2",
@@ -261,7 +261,7 @@
  },
  {
   "name": "basel",
-  "see": "A test plate in front of a wide window. Drafts of the molecule appear above it and are crossed out one after the other. The wells turn red, one turns green. The drop sits beside it and does not look convinced",
+  "see": "A test plate in front of a wide window, a pipette fills it row by row. Drafts of the molecule appear above it and are crossed out one after the other. The wells turn red, one turns green.",
   "size": "wide",
   "move": "push",
   "sound": "room, water soft, clink 1.2",
@@ -361,10 +361,10 @@
  },
  {
   "name": "doctor",
-  "see": "A window sill in a hospital, morning: a bottle, a paper cup, a glass of water. A single capsule drops onto the sill",
+  "see": "A window sill in a hospital, morning: a bottle, a paper cup, a glass of water. A single capsule lies on the sill",
   "size": "medium",
   "move": "push",
-  "sound": "room, clink 3.5",
+  "sound": "room",
   "start": 163.267,
   "end": 171.712,
   "scene": "s05"
@@ -461,7 +461,7 @@
   "move": "push",
   "sound": "bonk .9",
   "start": 211.482,
-  "end": 212.632,
+  "end": 213.082,
   "scene": "s06"
  },
  {
@@ -470,10 +470,10 @@
   "size": "detail",
   "move": "push",
   "cut": "action",
-  "sound": "bonk .85",
-  "at": 1.15,
-  "start": 212.632,
-  "end": 213.732,
+  "sound": "bonk .9",
+  "at": 1.6,
+  "start": 213.082,
+  "end": 214.582,
   "scene": "s06"
  },
  {
@@ -482,10 +482,10 @@
   "size": "close",
   "move": "push",
   "cut": "action",
-  "sound": "bonk .85",
-  "at": 2.25,
-  "start": 213.732,
-  "end": 215.971,
+  "sound": "bonk .9",
+  "at": 3.1,
+  "start": 214.582,
+  "end": 217.271,
   "scene": "s06"
  },
  {
@@ -494,8 +494,8 @@
   "size": "close",
   "move": "follow",
   "sound": "swish 1, sub 5",
-  "start": 215.971,
-  "end": 223.478,
+  "start": 217.271,
+  "end": 224.778,
   "scene": "s06"
  },
  {
@@ -504,8 +504,8 @@
   "size": "close",
   "move": "push",
   "sound": "blip .6",
-  "start": 223.478,
-  "end": 228.506,
+  "start": 224.778,
+  "end": 229.806,
   "scene": "s06"
  },
  {
@@ -514,9 +514,9 @@
   "size": "close",
   "move": "push",
   "cut": "action",
-  "sound": "swish 2, clunk 3.6, click 4.1",
-  "start": 228.506,
-  "end": 235.833,
+  "sound": "swish 1, clunk 2.6, click 3.1",
+  "start": 229.806,
+  "end": 237.133,
   "scene": "s06"
  },
  {
@@ -526,8 +526,8 @@
   "move": "pull",
   "sound": "hum soft",
   "music": "low",
-  "start": 235.833,
-  "end": 246.986,
+  "start": 237.133,
+  "end": 248.286,
   "scene": "s07"
  },
  {
@@ -538,29 +538,29 @@
   "cut": "match",
   "sound": "squeak .2, water",
   "why": "The same tap in the same place as at the beginning",
-  "start": 246.986,
-  "end": 252.212,
+  "start": 248.286,
+  "end": 253.512,
   "scene": "s07"
  },
  {
   "name": "pill",
-  "see": "The orange pill on a kitchen table, beside it the glass",
+  "see": "The orange pill on a kitchen table, in a small dish, beside it the glass",
   "size": "detail",
   "move": "push",
   "sound": "clink 1",
   "music": "stop",
-  "start": 252.212,
-  "end": 254.934,
+  "start": 253.512,
+  "end": 256.234,
   "scene": "s07"
  },
  {
   "name": "drink",
-  "see": "The pill is gone, the glass half empty. Newspaper, a steaming mug, morning light in the window. The drop sits beside the glass and closes its eyes",
+  "see": "The dish is empty, the glass half empty. Newspaper, a steaming mug, morning light in the window.",
   "size": "medium",
   "move": "push",
   "sound": "clink .1, room",
-  "start": 254.934,
-  "end": 259.699,
+  "start": 256.234,
+  "end": 260.999,
   "scene": "s07"
  }
 ]

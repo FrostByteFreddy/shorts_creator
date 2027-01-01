@@ -14,10 +14,10 @@
     "shots": [
      {
       "name": "doctor",
-      "see": "A window sill in a hospital, morning: a bottle, a paper cup, a glass of water. A single capsule drops onto the sill",
+      "see": "A window sill in a hospital, morning: a bottle, a paper cup, a glass of water. A single capsule lies on the sill",
       "size": "medium",
       "move": "push",
-      "sound": "room, clink 3.5"
+      "sound": "room"
      }
     ]
    }

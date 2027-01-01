@@ -41,7 +41,7 @@
   ],
   [
    "Most newer pills failed here too, because they used the same slot.",
-   0.6,
+   1.9,
    {
     "shots": [
      {
@@ -57,8 +57,8 @@
       "size": "detail",
       "move": "push",
       "cut": "action",
-      "sound": "bonk .85",
-      "at": 1.15
+      "sound": "bonk .9",
+      "at": 1.6
      },
      {
       "name": "same_3",
@@ -66,8 +66,8 @@
       "size": "close",
       "move": "push",
       "cut": "action",
-      "sound": "bonk .85",
-      "at": 2.25
+      "sound": "bonk .9",
+      "at": 3.1
      }
     ]
    }
@@ -113,7 +113,7 @@
       "size": "close",
       "move": "push",
       "cut": "action",
-      "sound": "swish 2, clunk 3.6, click 4.1"
+      "sound": "swish 1, clunk 2.6, click 3.1"
      }
     ]
    }

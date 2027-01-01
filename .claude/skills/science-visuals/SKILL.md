@@ -55,6 +55,7 @@ Write the list first. Pill film: green glow = switched on, yellow = brake and ev
 - `teller` from `kit/teller.js`: a drop of water with eyes, brows, hands, and a mouth that follows the voice. ALWAYS think of it when the voice has a thought and nothing happens in the picture: a question, a doubt, "nobody knows". It looks at the thing, then at the viewer.
 - Four or five short appearances in four minutes. Small, beside the thing, in an empty part of the picture, whole body inside the frame to the last picture of the shot.
 - NEVER where somebody is ill or dies, or next to patient numbers.
+- Tried in the pill film and taken out again (`NARRATOR = false` in its `parts.js`): both reviewers found a cartoon drop wrong for a serious film about cancer. Good for lighter topics and experiments. ALWAYS compare one version with and one without.
 - Give it a reason in the story (here: it began with tap water and ends with a glass of water). Another film may need another figure, built the same way.
 - Show the thing that is measured instead of a crowd of figures: 54 tubes of blood say "blood counts", 54 small people do not.
 
@@ -63,6 +64,11 @@ Off for films. Put a word in the picture only if the voice needs it: names of th
 
 ## Toolkit `kit/micro.js` (`import { ... } from '/files/micro.js'`)
 `deep` background · `dust` · `skin` edge light, glass · `halo` · `blob` · `cell` · `chrom`, `plain` · `threads` · `dna` · `protein` (`lamp`, `pocket`, `dim`) · `lumpOf` · `beads` · `Mol`, `imatinib`, `asciminib`, `atp`, `molecule` (`part(i, k)` grows a part) · `burst` · `jitter`. Camera as a function of time: `go` in the pill film's `parts.js`. Example with everything: `videos/06_the_pill_that_should_not_have_worked`.
+
+## Hands, bodies, trees
+- `soft(name, [[a, b, r, r2], ...], mat, parent, { melt })` from `kit/soft.js`: limbs that flow into one skin. ALWAYS use it for bodies and animals, never separate balls and tubes.
+- `hand(p, mat, { side, bend, sleeve, cuff })` from `kit/soft.js`, `.reach(point, [rx, ry, rz], 'tip' | 'pinch')` puts the fingertip on a point. A hand that pushes a card shows a person without a face. If it cannot grip a small thing believably, leave it out: full dish, cut, empty dish tells the same.
+- `tree(parent, [x, y, 0], { seed, tall, leaves, bark })` from `kit/tree.js`, `.leaf(size, colour)` for seasons, `.sway(t)`.
 
 ## Traps
 - Chromosomes: the two halves close together, or one chromosome looks like two.

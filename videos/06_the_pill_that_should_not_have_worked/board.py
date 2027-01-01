@@ -94,4 +94,6 @@ def add(name, *e): PICTURES[name] = PICTURES[name].replace('</svg>', ''.join(e) 
 def TUBE(x, y, sick, k=1.): a, b = (34, 32) if sick else (52, 4); return G(R(-20, -60, 40, 124 - a - b, '#e0b040', 0), R(-20, 64 - a - b, 40, b, '#f2e6d4', 0), R(-20, 64 - a, 40, a, '#8e0f1c', 8), R(-24, -84, 48, 26, '#6a4fa0', 5), x=x, y=y, k=k)
 PICTURES['people'] = pic(*grid(lambda i, x, y: TUBE(x, y, True)), bg=NIGHT); PICTURES['green'] = PICTURES['green_3'] = pic(*grid(lambda i, x, y: TUBE(x, y, i == 40)), T('53 of 54', 960, 84, 70), bg=NIGHT); PICTURES['green_2'] = zoom('green', 3.2, 962, 790)
 PICTURES['dark'] = pic(*[C(960 + sx * (26 + 26 * math.sin(i * 2.4)), y, 7, '#8fd8ff', o=.8) for i in range(34) for sx, y in ((1, 260 + i * 17), (-1, 265 + i * 17), (4.2 - i * .03, 380 + i * 11), (-4.2 + i * .03, 385 + i * 11))], *[C(960 + 62 * math.cos(i * .63), 200 + 74 * math.sin(i * .63), 7, '#8fd8ff') for i in range(10)], C(972, 440, 34, RED_, o=.8), P([(0, 900), (500, 900), (560, 760), (610, 960), (660, 900), (1920, 900)], GRN, 9), bg='#03070f')
-add('lab', DROP(1240, 740, .7)); add('small', DROP(1110, 860, .8)); add('basel', DROP(1580, 800, .8)); add('many', DROP(200, 800, .8)); add('drink', DROP(940, 840, .6))
+for n, x, y in (): add(n, DROP(x, y, .8))      # the drop is switched off, see NARRATOR in parts.js
+HAND = lambda x, y, r=0: G(R(-60, 90, 120, 260, '#8c3f58', 20), R(-50, 0, 100, 130, '#c98a68', 40), R(-40, -80, 26, 120, '#c98a68', 13), x=x, y=y, r=r)
+add('dining', HAND(820, 960, 8), HAND(1120, 960, -8)); add('pill', G(HAND(0, 0), x=480, y=560, r=110))

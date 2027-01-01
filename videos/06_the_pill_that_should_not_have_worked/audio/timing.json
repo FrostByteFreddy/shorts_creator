@@ -1,5 +1,5 @@
 {
- "total": 259.7,
+ "total": 261.0,
  "lines": [
   {
    "text": "",
@@ -189,44 +189,44 @@
   },
   {
    "text": "So researchers looked for another way in. And at the back of the switch, there was still an empty pocket.",
-   "start": 215.971,
-   "end": 221.678,
+   "start": 217.271,
+   "end": 222.978,
    "scene": "s06"
   },
   {
    "text": "The pocket for the brake. The one that was lost when the chromosomes broke.",
-   "start": 223.478,
-   "end": 227.506,
+   "start": 224.778,
+   "end": 228.806,
    "scene": "s06"
   },
   {
    "text": "So they built a molecule that sits exactly there, and does what the tail used to do.",
-   "start": 228.506,
-   "end": 233.448,
+   "start": 229.806,
+   "end": 234.748,
    "scene": "s06"
   },
   {
    "text": "Most cancers are not like this. They have many broken parts at once, and no single switch. And why these two chromosomes break, in most patients nobody knows.",
-   "start": 236.083,
-   "end": 246.086,
+   "start": 237.383,
+   "end": 247.386,
    "scene": "s07"
   },
   {
    "text": "But this one can be treated. And it began with cells rinsed in tap water.",
-   "start": 246.986,
-   "end": 251.212,
+   "start": 248.286,
+   "end": 252.512,
    "scene": "s07"
   },
   {
    "text": "Most patients take the pill once a day.",
-   "start": 252.212,
-   "end": 254.334,
+   "start": 253.512,
+   "end": 255.634,
    "scene": "s07"
   },
   {
    "text": "With a glass of water.",
-   "start": 254.934,
-   "end": 256.299,
+   "start": 256.234,
+   "end": 257.599,
    "scene": "s07"
   }
  ],
@@ -264,13 +264,13 @@
   {
    "id": "s06",
    "start": 197.5667,
-   "end": 235.8333,
-   "frames": 1148
+   "end": 237.1333,
+   "frames": 1187
   },
   {
    "id": "s07",
-   "start": 235.8333,
-   "end": 259.7,
+   "start": 237.1333,
+   "end": 261.0,
    "frames": 716
   }
  ]

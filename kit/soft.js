@@ -1,0 +1,27 @@
+/* kit/soft.js   smooth bodies out of round sticks that melt into each other: hands, arms, animals, people.
+import { soft, hand } from '/files/soft.js';  soft(name, [[from, to, radius, radius at the end], ...], material, parent, { melt: .012, cell: .004 }) */
+import { THREE, mesh, group, lathe, turn } from 'kit'
+const { min, max, abs, sqrt, sin, cos, PI, ceil } = Math
+/** melt = how far two sticks flow together, cell = size of the grid, smaller is finer. flat = [x, y, z] stretches afterwards */
+export function soft(n, sticks, m, p, { melt = .012, cell = .004, loc } = {}) {
+  const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const [a, b, r, s = r] of sticks) for (const [q, w] of [[a, r], [b, s]]) for (let i = 0; i < 3; i++) { lo[i] = min(lo[i], q[i] - w - melt - cell * 2); hi[i] = max(hi[i], q[i] + w + melt + cell * 2) }
+  const N = lo.map((v, i) => ceil((hi[i] - v) / cell) + 1), [X, Y, Z] = N, F = new Float32Array(X * Y * Z), S = sticks.map(([a, b, r, s = r]) => { const d = b.map((v, i) => v - a[i]); return { a, d, l: d[0] ** 2 + d[1] ** 2 + d[2] ** 2 || 1e-9, r, s } })
+  const f = (x, y, z) => { let v = 1e9; for (const { a, d, l, r, s } of S) { const px = x - a[0], py = y - a[1], pz = z - a[2], k = min(1, max(0, (px * d[0] + py * d[1] + pz * d[2]) / l)), q = sqrt((px - d[0] * k) ** 2 + (py - d[1] * k) ** 2 + (pz - d[2] * k) ** 2) - r - (s - r) * k, h = max(0, melt - abs(v - q)) / melt; v = min(v, q) - h * h * melt * .25 } return v }
+  for (let k = 0, i = 0; k < Z; k++) for (let j = 0; j < Y; j++) for (let x = 0; x < X; x++, i++) F[i] = f(lo[0] + x * cell, lo[1] + j * cell, lo[2] + k * cell)
+  const at = new Int32Array(X * Y * Z).fill(-1), P = [], I = [], step = [1, X, X * Y], C = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]], E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], off = C.map(c => c[0] + c[1] * X + c[2] * X * Y)
+  for (let k = 0; k < Z - 1; k++) for (let j = 0; j < Y - 1; j++) for (let x = 0; x < X - 1; x++) { const i = x + j * X + k * X * Y; let c = 0, sx = 0, sy = 0, sz = 0; for (const [u, w] of E) { const a = F[i + off[u]], b = F[i + off[w]]; if (a < 0 === b < 0) continue; const t = a / (a - b); sx += C[u][0] + (C[w][0] - C[u][0]) * t; sy += C[u][1] + (C[w][1] - C[u][1]) * t; sz += C[u][2] + (C[w][2] - C[u][2]) * t; c++ } if (c) { at[i] = P.length / 3; P.push(lo[0] + (x + sx / c) * cell, lo[1] + (j + sy / c) * cell, lo[2] + (k + sz / c) * cell) } }
+  for (let k = 1; k < Z - 1; k++) for (let j = 1; j < Y - 1; j++) for (let x = 1; x < X - 1; x++) { const i = x + j * X + k * X * Y, s = F[i] < 0; for (let d = 0; d < 3; d++) { if (s === F[i + step[d]] < 0) continue; const u = step[(d + 1) % 3], w = step[(d + 2) % 3], q = [at[i], at[i - u], at[i - u - w], at[i - w]]; if (min(...q) < 0) continue; s ? I.push(q[0], q[1], q[2], q[0], q[2], q[3]) : I.push(q[0], q[2], q[1], q[0], q[3], q[2]) } }
+  const g = new THREE.BufferGeometry(), Q = new Float32Array(P.length), e = cell * .6; g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); for (let i = 0; i < P.length; i += 3) { const [x, y, z] = [P[i], P[i + 1], P[i + 2]], a = f(x + e, y, z) - f(x - e, y, z), b = f(x, y + e, z) - f(x, y - e, z), c = f(x, y, z + e) - f(x, y, z - e), l = sqrt(a * a + b * b + c * c) || 1; Q.set([a / l, b / l, c / l], i) }
+  g.setAttribute('normal', new THREE.BufferAttribute(Q, 3)); g.setIndex(I); return mesh(n, g, m, p, loc)
+}
+/** a hand with a piece of arm. Wrist at 0, fingers to +Y, palm down. side 1 = right. bend: thumb, index, middle, ring, little, 0 straight .. 1 fist. h.tip = end of the index finger, h.pinch = between thumb and index */
+export function hand(p, m, { side = 1, bend = [.3, .15, .3, .35, .4], sleeve, cuff = -.07 } = {}) {
+  const g = group('hand', p), S = [], tips = []; S.push([[0, -.3, .012], [0, -.02, 0], .036, .025], [[-.012, -.01, 0], [-.024, .078, .002], .02, .0135], [[.012, -.01, 0], [.026, .07, 0], .02, .0125], [[0, 0, .001], [0, .08, .003], .021, .014])
+  ;[[-.029, .086, .002], [-.0095, .091, .005], [.0105, .087, .004], [.029, .078, 0]].forEach((k, i) => { const L = [[.041, .026, .021], [.046, .03, .022], [.042, .028, .021], [.032, .021, .018]][i], r = [.0092, .0095, .0089, .0079][i], b = bend[i + 1]; let q = k, a = .1; L.forEach((l, j) => { a += b * [1.25, 1.6, 1.0][j]; const s = (i - 1.5) * .07 * (1 - b), n = [q[0] + l * s, q[1] + l * cos(a), q[2] - l * sin(a)]; S.push([q, n, r * (1.12 - .09 * j), r * (1.03 - .09 * j)]); q = n }); tips.push(q) })
+  const b = bend[0], t1 = [-.05 + .008 * b, .034, -.014 - .012 * b], t2 = [t1[0] - .016 + .03 * b, t1[1] + .03, t1[2] - .006 - .014 * b], t3 = [t2[0] - .004 + .02 * b, t2[1] + .026, t2[2] - .004 - .006 * b]; S.push([[-.018, .006, -.004], t1, .018, .0135], [t1, t2, .0125, .0108], [t2, t3, .0108, .0088])
+  const fix = q => [q[0] * side, q[1], q[2]]; soft('skin', S.map(([a, b, r, s]) => [fix(a), fix(b), r, s]), m, g, { melt: .011, cell: .0034 })
+  if (sleeve) { const o = lathe('sleeve', [[.033, 0], [.041, .004], [.043, .03], [.047, .12], [.056, .42], [0, .42]], sleeve, g, [0, cuff, 0]); turn(o, 90, 0, 0) }
+  g.tip = fix(tips[0]); g.pinch = fix(tips[0].map((v, i) => (v + t3[i]) / 2))
+  /** turned by rot, the tip (or the pinch) exactly at q */
+  g.reach = (q, rot, what = 'tip') => { turn(g, ...rot); const v = new THREE.Vector3(...g[what]).applyEuler(g.rotation); g.position.set(q[0] - v.x, q[1] - v.y, q[2] - v.z) }; return g
+}
