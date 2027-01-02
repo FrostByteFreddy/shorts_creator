@@ -43,6 +43,8 @@ The main source is the report of the US Mine Safety and Health Administration, "
 | Many records lost, the mine could not be looked at | various logs, records and charts (p. 10). Flooded, no inspection | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
 | First advice: compare the maps | first of nine recommendations (p. 44-45) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
 | "They say" it is the deepest lake in Louisiana, about 200 feet | we found no depth survey behind it | https://en.wikipedia.org/wiki/Lake_Peigneur |
+| Times in the corner: 4:40, 5:45, just before 7, 7:25, 8:10, 9:00, 1:00 | p. 18-22 | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
+| A firm of experts warned in a letter | Serata Geomechanics, consultant of the mine, 27 December 1971 (p. 7) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
 
 ## What is ours
 - The empty lake bed was lower than the sea, so the canal turned round: our reasoning.
@@ -57,3 +59,4 @@ The main source is the report of the US Mine Safety and Health Administration, "
 - The dot of the drill on the real outline of the lake, both maps and the layout of the letter are our drawings, labelled in the picture.
 - The mine photos and the map with Avery Island show a neighbouring salt mine, labelled as such. The satellite picture is from today.
 - Small actions are our staging, not from the source: the angler with the pole, the birds, the hands that lay down, type, stamp and draw, the man who counts the rescued people, the truck reversing, boats dragged along in the canal.
+- Where the air shaft stands and how deep it goes is drawn freely.

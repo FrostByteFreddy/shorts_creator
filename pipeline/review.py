@@ -10,6 +10,9 @@ O = R / (sys.argv[2] if len(sys.argv) > 2 else time.strftime('%m%d_%H%M'))
 if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', sys.argv[2] if len(sys.argv) > 2 else 'x'): raise SystemExit('error: NAME may have letters, numbers, _ and -')
 see = O / 'see'; shutil.rmtree(see, ignore_errors=True); see.mkdir(parents=True, exist_ok=True); film = draft[-1]
 read = lambda f: json.loads((D / f).read_text(encoding='utf-8')); shots, lines = read('audio/shots.json'), read('audio/timing.json')['lines']
+bed = read('script.json').get('bed') if (D / 'script.json').exists() else None; now_ = (bed or {}).get('first', 'none')
+def mood(s):                                                               # a mood goes on until the next one
+    global now_; now_ = (bed.get('moods') or {}).get(s['name'], now_); return now_
 def run(*a): subprocess.run(['ffmpeg', '-y', '-v', 'error', *map(str, a)], check=True)
 def asked(cmd, to, where):
     if not shutil.which(cmd[0]): print(f'{cmd[0]} is not installed, skipped'); return None
@@ -26,7 +29,7 @@ for n in range(0, len(pics), 30):
     for i, f in enumerate(pics[n:n + 30]): s, k = every[n + i]; x, y = i % 3 * W, i // 3 * (H + 18); f.exists() and sheet.paste(Image.open(f), (x, y + 18)); t = s['start'] + (s['end'] - s['start']) * k; pen.text((x + 5, y + 3), f'{int(t // 60)}:{t % 60:04.1f}  {s["name"]}', fill='#ffcc33')
     sheet.save(see / f'sheet_{n // 30 + 1}.jpg', quality=82)
 shutil.rmtree(tmp); stamp = lambda t: f'{int(t // 60)}:{t % 60:04.1f}'
-(see / 'text.md').write_text('# What is said\n' + '\n'.join(f'{stamp(l["start"])} {l["text"]}' for l in lines if l['text']) + '\n\n# Shots and their sounds\n' + '\n'.join(f'{stamp(s["start"])}-{stamp(s["end"])} {s["name"]}: {s.get("sound", "")}' for s in shots), encoding='utf-8'); shutil.copy(ROOT / 'docs/rating_rules.md', see / 'rules.md')
+(see / 'text.md').write_text('# What is said\n' + '\n'.join(f'{stamp(l["start"])} {l["text"]}' for l in lines if l['text']) + '\n\n# Shots, their sounds and the music (none = no music, the rest are moods, always quieter than the voice)\n' + '\n'.join(f'{stamp(s["start"])}-{stamp(s["end"])} {s["name"]}: {s.get("sound", "")}' + (f' | music: {mood(s)}' if bed else '') for s in shots), encoding='utf-8'); shutil.copy(ROOT / 'docs/rating_rules.md', see / 'rules.md')
 away = Path(tempfile.mkdtemp(prefix='review_')); show = shutil.copytree(see, away / 'see')            # a neutral folder: the real path holds the name of the user
 Q = f"""You are a strict editor for a documentary channel with millions of viewers. In {show} are: {{what}}, text.md (every sentence with its time, every shot with its sounds), rules.md (50 rules).
 {{how}} Be as strict as if it came from a competitor, but invent nothing. The maker wants long unbroken takes in one place, like the series Adolescence: never ask for more cuts or shorter shots, ask for more action inside the take. Change no files. Answer in exactly this form and nothing else:
@@ -42,7 +45,9 @@ def table(t):                                                              # NUM
     out = {}
     for l in t.splitlines():
         m = re.match(r'\W*(\d{1,2})\W*\|\s*\**([012])\**\s*\|(.*)', l) or re.match(r'\W*\d{1,2}[.)]\s+(\d{1,2})\W*\|\s*\**([012])\**\s*\|(.*\|.*)', l) or re.match(r'\W*(\d{1,2})[.)]\**\s+\**([012])\**\s*\|(?!\s*\d+\s*\|.*\|)(.*)', l)
-        if m and 1 <= int(m[1]) <= 50: out[int(m[1])] = int(m[2]), m[3].strip()
+        n = int(m[1]) if m else 0; front = re.match(r'\W*(\d{1,2})[.)]\s+\d', l)
+        if n in out and front and int(front[1]) not in out: n = int(front[1])       # "47. 1 | 2 | ...": the list number is right, the rule number a slip
+        if 1 <= n <= 50: out[n] = int(m[2]), m[3].strip()
     return out
 end = time.time() + 540; got = {}
 for n, p in (('gemini', a), ('codex', c)):

@@ -58,7 +58,7 @@
   "cut": "action",
   "why": "Same take, the camera travels on",
   "start": 20.703,
-  "end": 25.033
+  "end": 24.108
  },
  {
   "name": "where",
@@ -68,8 +68,8 @@
   "sound": "wind 0-6, water 5 soft, birds 5",
   "space": "open",
   "music": "full",
-  "start": 25.033,
-  "end": 34.644
+  "start": 24.108,
+  "end": 33.719
  },
  {
   "name": "down",
@@ -81,8 +81,8 @@
   "why": "The fall into the hole goes on through the earth",
   "space": "hall",
   "music": "low",
-  "start": 34.644,
-  "end": 42.73
+  "start": 33.719,
+  "end": 41.806
  },
  {
   "name": "plan",
@@ -92,8 +92,8 @@
   "move": "pull",
   "sound": "room",
   "space": "close",
-  "start": 42.73,
-  "end": 47.384
+  "start": 41.806,
+  "end": 46.46
  },
  {
   "name": "hall",
@@ -104,8 +104,8 @@
   "space": "hall",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 47.384,
-  "end": 54.616
+  "start": 46.46,
+  "end": 53.691
  },
  {
   "name": "beside",
@@ -116,8 +116,8 @@
   "space": "open",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 54.616,
-  "end": 67.505
+  "start": 53.691,
+  "end": 67.28
  },
  {
   "name": "ship",
@@ -126,21 +126,21 @@
   "move": "push",
   "sound": "water",
   "space": "open",
-  "start": 67.505,
-  "end": 71.31
+  "start": 67.28,
+  "end": 71.158
  },
  {
   "name": "letter",
   "see": "A form, objections of the mine: one line is typed in, mud in the canal. A stamp: approved",
   "size": "close",
   "move": "still",
-  "sound": "room, keys 4.2-5.9, stamp 6.5",
+  "sound": "room, keys 3.25-4.55, stamp 5.05",
   "cut": "smash",
   "why": "From the drill at the salt to the paper that should have stopped it",
   "space": "close",
   "at": "But only because",
-  "start": 71.31,
-  "end": 78.816
+  "start": 71.158,
+  "end": 77.014
  },
  {
   "name": "stuck",
@@ -150,8 +150,8 @@
   "sound": "water, rig 0-2.35 loud, clank 2, thud 2, creak 2.1-4.3",
   "text": "20 NOVEMBER 1980",
   "space": "open",
-  "start": 78.816,
-  "end": 83.11
+  "start": 77.014,
+  "end": 81.308
  },
  {
   "name": "scale",
@@ -163,8 +163,8 @@
   "space": "open",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 83.11,
-  "end": 91.998
+  "start": 81.308,
+  "end": 90.896
  },
  {
   "name": "leave",
@@ -175,8 +175,8 @@
   "space": "open",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 91.998,
-  "end": 98.815
+  "start": 90.896,
+  "end": 97.713
  },
  {
   "name": "under7",
@@ -187,12 +187,12 @@
   "space": "open",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 98.815,
-  "end": 102.927
+  "start": 97.713,
+  "end": 104.493
  },
  {
   "name": "godown",
-  "at": "fifty-one people",
+  "at": "Fifty-one of them",
   "see": "The camera rides down beside the lift: earth, then salt. One miner yawns",
   "size": "medium",
   "move": "fall",
@@ -200,8 +200,8 @@
   "space": "hall",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 102.927,
-  "end": 110.077
+  "start": 104.493,
+  "end": 109.476
  },
  {
   "name": "fall",
@@ -212,8 +212,8 @@
   "cut": "action",
   "why": "Same take, the camera travels on",
   "space": "open",
-  "start": 110.077,
-  "end": 115.016
+  "start": 109.476,
+  "end": 114.415
  },
  {
   "name": "quiet",
@@ -224,8 +224,8 @@
   "space": "hall",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 115.016,
-  "end": 121.876
+  "start": 114.415,
+  "end": 121.274
  },
  {
   "name": "stream",
@@ -236,8 +236,8 @@
   "space": "hall",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 121.876,
-  "end": 136.011
+  "start": 121.274,
+  "end": 135.41
  },
  {
   "name": "switch",
@@ -248,8 +248,8 @@
   "space": "hall",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 136.011,
-  "end": 142.385
+  "start": 135.41,
+  "end": 141.784
  },
  {
   "name": "flash",
@@ -262,8 +262,8 @@
   "sound": "room loud, breaker .35 soft, click .8, breaker 1.4 soft, click 1.85, feet 3 loud",
   "space": "hall",
   "music": "full",
-  "start": 142.385,
-  "end": 150.959
+  "start": 141.784,
+  "end": 151.057
  },
  {
   "name": "fetch",
@@ -274,8 +274,8 @@
   "space": "hall",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 150.959,
-  "end": 157.589
+  "start": 151.057,
+  "end": 158.587
  },
  {
   "name": "lift",
@@ -286,8 +286,8 @@
   "cut": "action",
   "why": "Same take, the camera travels on",
   "space": "hall",
-  "start": 157.589,
-  "end": 164.967
+  "start": 158.587,
+  "end": 165.966
  },
  {
   "name": "daylight",
@@ -298,8 +298,8 @@
   "space": "open",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 164.967,
-  "end": 171.922
+  "start": 165.966,
+  "end": 172.92
  },
  {
   "name": "drain",
@@ -311,8 +311,8 @@
   "cut": "action",
   "why": "Same take, the camera travels on",
   "music": "low",
-  "start": 171.922,
-  "end": 177.725
+  "start": 172.92,
+  "end": 178.723
  },
  {
   "name": "melt",
@@ -324,8 +324,8 @@
   "why": "Same take, the camera travels on",
   "sound": "flood, crack 2.05 soft, crack 3.95, rumble 3.5 soft, crack 7.3",
   "space": "hall",
-  "start": 177.725,
-  "end": 185.821
+  "start": 178.723,
+  "end": 186.819
  },
  {
   "name": "take",
@@ -336,8 +336,8 @@
   "space": "open",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 185.821,
-  "end": 193.228
+  "start": 186.819,
+  "end": 194.226
  },
  {
   "name": "shore",
@@ -348,8 +348,8 @@
   "cut": "cut",
   "sound": "falls soft, rumble, collapse .9-6.4",
   "space": "open",
-  "start": 193.228,
-  "end": 199.723
+  "start": 194.226,
+  "end": 201.421
  },
  {
   "name": "blow",
@@ -358,8 +358,8 @@
   "move": "pull",
   "sound": "rumble 0-3.1, psh 2.8 loud, sub 2.8, falls 2.8-4.8 loud, flood 3.2-7.3 soft, falls 4.2-7.4",
   "space": "open",
-  "start": 199.723,
-  "end": 207.296
+  "start": 201.421,
+  "end": 209.995
  },
  {
   "name": "outlet",
@@ -369,8 +369,8 @@
   "sound": "water 0-6, flood 7.7-9.6 soft, falls 8.4 soft",
   "space": "open",
   "music": "full",
-  "start": 207.296,
-  "end": 218.15
+  "start": 209.995,
+  "end": 220.848
  },
  {
   "name": "canal",
@@ -384,8 +384,8 @@
   "space": "open",
   "at": "For a while",
   "music": "low",
-  "start": 218.15,
-  "end": 223.239
+  "start": 220.848,
+  "end": 225.937
  },
  {
   "name": "back",
@@ -394,8 +394,8 @@
   "move": "still",
   "sound": "water, falls 0-2.4 soft, splash 6.5 loud, splash 7.6, splash 8.3, splash 8.6, flood 8.4-10.4 soft",
   "space": "open",
-  "start": 223.239,
-  "end": 234.214
+  "start": 225.937,
+  "end": 236.912
  },
  {
   "name": "map",
@@ -407,8 +407,8 @@
   "why": "From the joke back to the question",
   "space": "close",
   "music": "low",
-  "start": 234.214,
-  "end": 250.783
+  "start": 236.912,
+  "end": 253.481
  },
  {
   "name": "years",
@@ -417,8 +417,8 @@
   "move": "push",
   "sound": "water soft, birds, crack 1.65 soft",
   "space": "open",
-  "start": 250.783,
-  "end": 253.815
+  "start": 253.481,
+  "end": 256.493
  },
  {
   "name": "warn",
@@ -430,8 +430,8 @@
   "why": "From the suspect to the proof against it",
   "sound": "room, drag 5.4-6.3 soft",
   "space": "close",
-  "start": 253.815,
-  "end": 261.643
+  "start": 256.493,
+  "end": 264.794
  },
  {
   "name": "sag",
@@ -443,8 +443,8 @@
   "space": "open",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 261.643,
-  "end": 267.608
+  "start": 264.794,
+  "end": 270.73
  },
  {
   "name": "shift",
@@ -455,8 +455,8 @@
   "why": "The sentence is done by hand",
   "sound": "room, drag 3.7-5.2 soft",
   "space": "close",
-  "start": 267.608,
-  "end": 274.7
+  "start": 270.73,
+  "end": 277.823
  },
  {
   "name": "crack",
@@ -466,8 +466,8 @@
   "sound": "room loud, rumble .6-5, crack 1.91, creak 2.2-4.8, crack 5.05",
   "at": "Then maybe the mine",
   "space": "hall",
-  "start": 274.7,
-  "end": 282.02
+  "start": 277.823,
+  "end": 285.143
  },
  {
   "name": "proof",
@@ -476,12 +476,12 @@
   "move": "fall",
   "sound": "under",
   "space": "under",
-  "start": 282.02,
-  "end": 291.687
+  "start": 285.143,
+  "end": 295.056
  },
  {
   "name": "open",
-  "at": "So the government",
+  "at": "So the report",
   "see": "The camera goes back: one dashed ring round the drill hole, one round the mine. They take turns in lighting up, at the end both together. No answer comes",
   "size": "close",
   "move": "still",
@@ -489,8 +489,8 @@
   "why": "Same take, the camera travels on",
   "sound": "under soft",
   "space": "under",
-  "start": 291.687,
-  "end": 301.047
+  "start": 295.056,
+  "end": 305.995
  },
  {
   "name": "maps",
@@ -499,8 +499,8 @@
   "move": "still",
   "sound": "room, drag 0-2.2 soft",
   "space": "close",
-  "start": 301.047,
-  "end": 309.524
+  "start": 305.995,
+  "end": 314.472
  },
  {
   "name": "last",
@@ -512,7 +512,7 @@
   "why": "The first picture again, now one knows what is under it",
   "space": "open",
   "music": "low",
-  "start": 309.524,
-  "end": 323.823
+  "start": 314.472,
+  "end": 328.771
  }
 ]
