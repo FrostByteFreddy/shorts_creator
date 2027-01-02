@@ -31,6 +31,9 @@ for n in range(0, len(pics), 30):
 shutil.rmtree(tmp); stamp = lambda t: f'{int(t // 60)}:{t % 60:04.1f}'
 (see / 'text.md').write_text('# What is said\n' + '\n'.join(f'{stamp(l["start"])} {l["text"]}' for l in lines if l['text']) + '\n\n# Shots, their sounds and the music (none = no music, the rest are moods, always quieter than the voice)\n' + '\n'.join(f'{stamp(s["start"])}-{stamp(s["end"])} {s["name"]}: {s.get("sound", "")}' + (f' | music: {mood(s)}' if bed else '') for s in shots), encoding='utf-8'); shutil.copy(ROOT / 'docs/rating_rules.md', see / 'rules.md')
 away = Path(tempfile.mkdtemp(prefix='review_')); show = shutil.copytree(see, away / 'see')            # a neutral folder: the real path holds the name of the user
+old = json.loads((D / 'faults.json').read_text(encoding='utf-8')) if (D / 'faults.json').is_file() else {}      # the list that stays over all rounds: {"open": [{"id", "what"}], "decided": ["..."]}
+known = ('\n7. KNOWN: one line for each of these old faults: NUMBER | gone, half or still | time and proof\n' + '\n'.join(f'   {x["id"]}. {x["what"]}' for x in old['open']) if old.get('open') else '') + ('\nAlready decided by the maker, do not bring it up again: ' + '; '.join(old['decided']) if old.get('decided') else '')
+known = known.replace('{', '(').replace('}', ')')
 Q = f"""You are a strict editor for a documentary channel with millions of viewers. In {show} are: {{what}}, text.md (every sentence with its time, every shot with its sounds), rules.md (50 rules).
 {{how}} Be as strict as if it came from a competitor, but invent nothing. The maker wants long unbroken takes in one place, like the series Adolescence: never ask for more cuts or shorter shots, ask for more action inside the take. Change no files. Answer in exactly this form and nothing else:
 1. Fifty lines, one per rule:  NUMBER | 0, 1 or 2 | time | proof in at most 15 words
@@ -38,7 +41,7 @@ Q = f"""You are a strict editor for a documentary channel with millions of viewe
 3. RETELL: the story in five sentences, as you understood it after one time.
 4. CONFUSING: up to 6 sentences or pictures one does not understand at once, with time and a better version.
 5. FIX: the 8 changes that would raise the film most, strongest first, each concrete enough to draw or write at once.
-6. KEEP: 3 things that must stay."""
+6. KEEP: 3 things that must stay.{known}"""
 a = asked(['agy', '--mode', 'accept-edits', '--model', 'gemini-helium-high', '--add-dir', str(show), '-p', Q.format(what='film.mp4, sheet_*.jpg', how='Really watch film.mp4 from beginning to end, WITH its sound.')], O / 'gemini.md', show)
 c = asked(['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '-C', str(show), *[x for f in sorted(show.glob('sheet_*.jpg')) for x in ('-i', str(f))], '--', Q.format(what='sheet_*.jpg (three pictures of every shot, with times)', how='You cannot hear the film: judge rules 44 to 48 from the list of sounds and say "list" as time.')], O / 'codex.md', show)
 def table(t):                                                              # NUMBER | SCORE | time | proof, also with a list number in front, or NUMBER. SCORE | time | proof
@@ -66,5 +69,8 @@ try: old = json.loads(log.read_text(encoding='utf-8')) if log.exists() else {}
 except ValueError: log.replace(R / 'scores.broken.json'); old = {}; print('scores.json was broken, it is now scores.broken.json')
 if new: old[O.name] = new; log.write_text(json.dumps(old, indent=1), encoding='utf-8')
 print(O); [print(f'{k}: {s} of 100' + ('' if n == 50 else f' (only {n} rules answered)')) for k, (s, n) in sums.items()]
+for k in names:
+    m = re.search(r'KNOWN\b(.*)', (O / f'{k}.md').read_text(encoding='utf-8', errors='replace'), re.S)
+    if known and m: print(f'old faults, {k}:'); [print('  ' + l.strip()) for l in m[1].splitlines() if re.match(r'\W*\d+\W', l)]
 if len(names) == 2: print('lost points with both:'); [print(f'  {n}. {r}') for n, r in rules.items() if all(got[k].get(n, (2,))[0] < 2 for k in names)]
 if (a or c) and not got: raise SystemExit('error: no reviewer gave scores')

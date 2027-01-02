@@ -1,0 +1,55 @@
+{
+ "open": [
+  {
+   "id": 1,
+   "since": "r03",
+   "what": "Rig falls at 7:25: the tower goes through the barge in front of it instead of hitting it"
+  },
+  {
+   "id": 2,
+   "since": "r04",
+   "what": "At 2:03 the camera passes a blank pale wall on the way to the electrician"
+  },
+  {
+   "id": 3,
+   "since": "r04",
+   "what": "At 2:37 a vertical purple block stands in the picture when the camera leaves the truck"
+  },
+  {
+   "id": 4,
+   "since": "r04",
+   "what": "The truck with the four rescued people drives away from the lift"
+  },
+  {
+   "id": 5,
+   "since": "r04",
+   "what": "Mud shoots out of the lift tower although the voice says air shaft"
+  },
+  {
+   "id": 6,
+   "since": "r03",
+   "what": "The switch box LOWER LEVEL stands freely in the tunnel like a button on a screen"
+  },
+  {
+   "id": 7,
+   "since": "r04",
+   "what": "Barges fall into the hole and come up again stiffly, without spray"
+  },
+  {
+   "id": 8,
+   "since": "r03",
+   "what": "Small captions bottom left (source, our drawing) are too small to read"
+  },
+  {
+   "id": 9,
+   "since": "r04",
+   "what": "Rescued people in daylight move in the same rhythm, like copies"
+  }
+ ],
+ "decided": [
+  "Long takes, no additional cuts",
+  "No captions of the spoken text",
+  "The film says 'they say' about the deepest lake, because no survey proves it",
+  "The cause stays open, because the report leaves it open"
+ ]
+}

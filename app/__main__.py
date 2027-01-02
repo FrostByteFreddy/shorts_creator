@@ -16,7 +16,9 @@
 ./studio find VIDEO photo|audio "WORDS"      free photos and recordings, a list with licences
 ./studio get VIDEO photo|audio NAME NUMBER   one from that list -> videos/VIDEO/material/
 ./studio get VIDEO map|satellite NAME LAT LON KM   |   ./studio get VIDEO world NAME W S E N
-./studio review VIDEO [NAME]  agy and codex rate the newest draft with the 50 rules of docs/rating_rules.md
+./studio review VIDEO [NAME]  agy and codex rate the newest draft with the 50 rules of docs/rating_rules.md, and say what became of the old faults in faults.json
+./studio compare VIDEO OLD NEW two rounds against each other, blind and in both orders. Only a clear win counts
+./studio viewer VIDEO [NAME]  a fresh viewer answers the questions in quiz.json: does one understand the film?
 ./studio delete VIDEO         moves it to .studio/trash"""
 import argparse, os, subprocess, sys, time
 from . import feedback, jobs, story
@@ -176,6 +178,8 @@ def main(argv):
         if left:
             return 1
         return 0
+    if cmd in ('compare', 'viewer') and rest:                              # blind: which round is better. Does a viewer understand it
+        return subprocess.run([sys.executable, str(ROOT / f'pipeline/{cmd}.py'), str(Project(rest[0]).dir), *rest[1:]]).returncode if cmd == 'viewer' or len(rest) == 3 else print('./studio compare VIDEO OLD NEW') or 1
     if cmd == 'review' and rest:                                           # both reviewers rate the newest draft: pipeline/review.py
         return subprocess.run([sys.executable, str(ROOT / 'pipeline/review.py'), str(Project(rest[0]).dir), *rest[1:]]).returncode
     if cmd in ('find', 'get'):                                             # photos, recordings, maps: pipeline/fetch.py
