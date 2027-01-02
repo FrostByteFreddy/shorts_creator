@@ -27,6 +27,13 @@ class Compare(unittest.TestCase):
             compare.copy(t / 'a.mp4', t / '1.mp4', 22); compare.copy(t / 'a.mp4', t / '2.mp4', 23)
             self.assertNotEqual((t / '1.mp4').read_bytes(), (t / '2.mp4').read_bytes())
 
+    def test_only_what_changed(self):
+        a, w = bytes(1296), bytes([90]) * 1296; film = [a] * 200
+        self.assertEqual(compare.changed(film, film[:40] + [w] * 4 + film[44:]), [[18.5, 23.5]])
+        self.assertIsNone(compare.changed(film, film))                                             # nothing differs: whole, the test of the judge
+        self.assertIsNone(compare.changed(film, film[:150]))                                       # another length: whole
+        self.assertIsNone(compare.changed(film, [w] * 200))
+
     def test_odd_answers(self):
         self.assertEqual(compare.answers('**Whole** | **2** | x\nnonsense\nWATCH | 7 | x\nother | 1 | x'), {'whole': (2, 'x')})
         self.assertEqual(compare.verdict({}, said(whole=1)), {})

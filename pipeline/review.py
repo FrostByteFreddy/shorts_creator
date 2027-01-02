@@ -52,7 +52,7 @@ def table(t):                                                              # NUM
         if n in out and front and int(front[1]) not in out: n = int(front[1])       # "47. 1 | 2 | ...": the list number is right, the rule number a slip
         if 1 <= n <= 50: out[n] = int(m[2]), m[3].strip()
     return out
-end = time.time() + 540; got = {}
+end = time.time() + 900; got = {}
 for n, p in (('gemini', a), ('codex', c)):
     if p:
         try: p.wait(max(1, end - time.time()))
