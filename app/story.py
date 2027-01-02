@@ -19,6 +19,10 @@ UNITS = re.compile(r'\b(km/?h|kph|mph|kilomet(?:er|re)s? (?:per|an) hour|miles (
 NUMBER = re.compile(r'\b\d[\d,.]*\b|\b(?:eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|billion))*\b', re.I)
 SMALL = set('the a an and or but so of to in on at is it he she they his her its their this that with for from as by into over out up down not no you your i we was were are be been has have had then there here just one'.split())
 
+ACTS = re.compile(r'\b(?:(?:come|go|run|walk|fall|sink|rise|climb|fly|float|drift|slide|roll|turn|spin|swing|tip|lean|jump|drop|pull|push|throw|catch|grab|carry|pour|flow|spread|grow|shrink|melt|burn|explode|collapse|burst|shake|nod|point|wade|drive|chase|reach|arrive|disappear|vanish|appear|pop|shoot|land|hit|tear|snap|follow|move|travel|swim|blink|yawn|race|crawl|bounce)(?:s|es|ing)?'
+                  r'|goes|flies|carries|tears|opens|closes|breaks|stops|starts|begins|gets|becomes|changes|leaves|puts|takes|picks|writes|lifts|(?:runn|slid|ris|driv|tipp|dropp|swimm|shrink|shak|com|mov|danc|writ|clos|chas|rac)ing|(?:is|are|gets?) (?:\w+ )?(?:pushed|pulled|lifted|thrown|torn|dropped|moved|carried|opened|closed|typed|marked))\b', re.I)
+NOBODY = re.compile(r"\b(?:no|not|nothing|nobody|none|never|without|motionless)\b|n't\b", re.I)
+
 
 def number(x, a, b):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and a <= x <= b
@@ -136,6 +140,23 @@ words = lambda s: [w for w in re.findall(r"[a-z']+", s.lower()) if w not in SMAL
 quote = lambda s: f'"{s[:48].rstrip()}{"…" if len(s) > 48 else ""}"'
 
 
+def takes(shots):
+    """Shots joined by "On movement" are stations of one camera path, so they count as one take. A new scene always begins a new one.
+    The list cannot tell a real cut on a movement from a camera that travels on, nor whether two shots show the same place."""
+    out = []
+    for s in shots:
+        if out and s.get('cut') == 'action' and s.get('part') == out[-1][-1].get('part'):
+            out[-1].append(s)
+        else:
+            out.append([s])
+    return out
+
+
+def acts(see):
+    """The words name a movement. Only a list of common verbs: False means that none was found, not that nothing happens."""
+    return any(ACTS.search(c) and not NOBODY.search(c) for c in re.split(r'[.,;:!?]', see))
+
+
 def script_hints(story, parts, timing=None):
     """parts = [lines of a scene, ...]. timing = the real one when the voice is recorded. Every hint is one sentence that says where."""
     t, out = TYPES[story['type']], []
@@ -148,7 +169,8 @@ def script_hints(story, parts, timing=None):
             L += [{**q, 'start': q['start'] + at, 'end': q['end'] + at} for q in g['lines']]
             at += g['total']
         T = dict(total=at, lines=L)
-    total, shots, text = T['total'], cut_up(lines, T), ' '.join(l[0] for l in lines)
+    marked = [[*l[:2], {**more(l), 'shots': [{**s, 'part': i} for s in more(l).get('shots', [])]}] for i, p in enumerate(parts) for l in p]
+    total, shots, text = T['total'], cut_up(marked, T), ' '.join(l[0] for l in lines)
     said = [(q['start'], q['end'], q['text']) for q in T['lines'] if q['text'].strip()]
     share = sum(b - a for a, b, _ in said) / max(1, total)
     lo, hi = t['voice']
@@ -204,20 +226,22 @@ def script_hints(story, parts, timing=None):
                 out.append(f'"{b[1]}" takes {d:.0f} s, that is {d / total:.0%} of the video. Usual are about {b[2]} %.')
     if not shots:
         return out + (['There is no shot list yet: what is seen, how it is cut and what one hears.'] if lines else [])
-    D = [s['end'] - s['start'] for s in shots]
-    if len(D) > 4 and statistics.pstdev(D) / statistics.mean(D) < .4:
-        out.append(f'All shots are about equally long ({statistics.mean(D):.1f} s). That feels like a slideshow: mix long calm ones with a few short ones.')
-    slow = [s for s, d in zip(shots, D) if d > (14 if story['type'] in ('eerie', 'documentary') else 9) and s.get('move', 'still') == 'still']
+    K, D = takes(shots), [s['end'] - s['start'] for s in shots]
+    E = [k[-1]['end'] - k[0]['start'] for k in K]
+    even = lambda x: len(x) > 4 and statistics.pstdev(x) / statistics.mean(x) < .4
+    if even(D) and even(E):
+        out.append(f'All {"takes" if len(K) < len(shots) else "shots"} are about equally long ({statistics.mean(E):.1f} s). That feels like a slideshow: mix long calm ones with a few short ones.')
+    slow = [s for s, d in zip(shots, D) if d > (14 if story['type'] in ('eerie', 'documentary') else 9) and s.get('move', 'still') == 'still' and not acts(s.get('see', ''))]
     if slow:
-        out.append(f'Long and without movement: {", ".join(quote(s.get("see", s["name"])) for s in slow[:3])}.')
-    twins = [(a, b) for a, b in zip(shots, shots[1:]) if a.get('size') and a.get('size') == b.get('size') and b.get('cut', 'cut') in ('cut', 'action')]
-    if len(twins) > len(shots) / 5:
-        out.append(f'{len(twins)} times two shots of the same size follow each other, for example at {quote(twins[0][1].get("see", ""))}. That looks like a mistake, not like a cut.')
+        out.append(f'Long, the camera stands still, and the text names no movement: {", ".join(quote(s.get("see", s["name"])) for s in slow[:3])}. Who or what acts there?')
+    twins = [b[0] for a, b in zip(K, K[1:]) if a[-1].get('size') and a[-1].get('size') == b[0].get('size') and b[0].get('cut', 'cut') in ('cut', 'action')]
+    if len(twins) > len(K) / 5:
+        out.append(f'{len(twins)} times a hard cut goes to a shot of the same size, for example at {quote(twins[0].get("see", ""))}. If the place stays the same, that looks like a mistake: change the size or let the camera travel on.')
     odd = [s for s in shots[1:] if s.get('cut') in ('match', 'smash', 'sound') and not s.get('why', '').strip()]
     if odd:
         out.append(f'What carries across this cut? {", ".join(quote(s.get("see", "")) for s in odd[:3])}')
     if len(shots) > 6 and not any(s.get('cut') in ('match', 'smash', 'sound', 'action', 'black') for s in shots):
-        out.append('Every cut is a plain hard cut. Is there no moment for a match cut, a smash cut or a sound that comes first?')
+        out.append('Every cut is a plain hard cut. Is there no moment for a match cut, a smash cut or a sound that comes first?' + ('' if story['type'] == 'reel' else ' Where the place stays the same, let the camera travel on (On movement).'))
     mute = [s for s in shots if not s.get('sound')]
     if len(mute) > len(shots) * .4 and story['type'] != 'reel':
         out.append(f'{len(mute)} of {len(shots)} shots have no sound of their own.')
