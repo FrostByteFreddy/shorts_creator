@@ -235,7 +235,7 @@ def main(argv):
         from .server import project_view
         v = project_view(p.id)
         if not p.story:
-            print('This video was begun without a type of script. Set one on the page, menu Video.')
+            print('This video was begun without a type of script. Set one on the page: menu Image, Begin with a Story.')
         for name, k in (('Story', (v.get('story') or {}).get('hints')), ('Script', v.get('script_hints'))):
             for h in k or []:
                 print(f'{name}: {h}')

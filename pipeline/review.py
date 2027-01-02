@@ -1,7 +1,7 @@
 """./studio review VIDEO [NAME]     gives the newest draft and docs/rating_rules.md to Gemini (agy, sees and hears) and codex (pictures and text), at the same time.
 -> videos/ID/.studio/reviews/NAME/: film.mp4, sheet_*.jpg, text.md, gemini.md, codex.md, table.md (all 50 rules side by side). Both are optional: what is not installed is skipped.
 They get the film, its text and the rules, nothing else."""
-import json, re, shutil, subprocess, sys, time
+import json, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; D = Path(sys.argv[1]).resolve(); R = D / '.studio/reviews'; R.mkdir(parents=True, exist_ok=True)
 draft = sorted((D / '.studio/results').glob('draft-*/draft.mp4'), key=lambda p: p.stat().st_mtime)
@@ -27,7 +27,8 @@ for n in range(0, len(pics), 30):
     sheet.save(see / f'sheet_{n // 30 + 1}.jpg', quality=82)
 shutil.rmtree(tmp); stamp = lambda t: f'{int(t // 60)}:{t % 60:04.1f}'
 (see / 'text.md').write_text('# What is said\n' + '\n'.join(f'{stamp(l["start"])} {l["text"]}' for l in lines if l['text']) + '\n\n# Shots and their sounds\n' + '\n'.join(f'{stamp(s["start"])}-{stamp(s["end"])} {s["name"]}: {s.get("sound", "")}' for s in shots), encoding='utf-8'); shutil.copy(ROOT / 'docs/rating_rules.md', see / 'rules.md')
-Q = f"""You are a strict editor for a documentary channel with millions of viewers. In {see} are: {{what}}, text.md (every sentence with its time, every shot with its sounds), rules.md (50 rules).
+away = Path(tempfile.mkdtemp(prefix='review_')); show = shutil.copytree(see, away / 'see')            # a neutral folder: the real path holds the name of the user
+Q = f"""You are a strict editor for a documentary channel with millions of viewers. In {show} are: {{what}}, text.md (every sentence with its time, every shot with its sounds), rules.md (50 rules).
 {{how}} Be as strict as if it came from a competitor, but invent nothing. The maker wants long unbroken takes in one place, like the series Adolescence: never ask for more cuts or shorter shots, ask for more action inside the take. Change no files. Answer in exactly this form and nothing else:
 1. Fifty lines, one per rule:  NUMBER | 0, 1 or 2 | time | proof in at most 15 words
 2. SUM: NUMBER
@@ -35,8 +36,8 @@ Q = f"""You are a strict editor for a documentary channel with millions of viewe
 4. CONFUSING: up to 6 sentences or pictures one does not understand at once, with time and a better version.
 5. FIX: the 8 changes that would raise the film most, strongest first, each concrete enough to draw or write at once.
 6. KEEP: 3 things that must stay."""
-a = asked(['agy', '--mode', 'accept-edits', '--model', 'gemini-helium-high', '--add-dir', str(see), '-p', Q.format(what='film.mp4, sheet_*.jpg', how='Really watch film.mp4 from beginning to end, WITH its sound.')], O / 'gemini.md', see)
-c = asked(['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '-C', str(see), *[x for f in sorted(see.glob('sheet_*.jpg')) for x in ('-i', str(f))], '--', Q.format(what='sheet_*.jpg (three pictures of every shot, with times)', how='You cannot hear the film: judge rules 44 to 48 from the list of sounds and say "list" as time.')], O / 'codex.md', see)
+a = asked(['agy', '--mode', 'accept-edits', '--model', 'gemini-helium-high', '--add-dir', str(show), '-p', Q.format(what='film.mp4, sheet_*.jpg', how='Really watch film.mp4 from beginning to end, WITH its sound.')], O / 'gemini.md', show)
+c = asked(['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '-C', str(show), *[x for f in sorted(show.glob('sheet_*.jpg')) for x in ('-i', str(f))], '--', Q.format(what='sheet_*.jpg (three pictures of every shot, with times)', how='You cannot hear the film: judge rules 44 to 48 from the list of sounds and say "list" as time.')], O / 'codex.md', show)
 def table(t):                                                              # NUMBER | SCORE | time | proof, also with a list number in front, or NUMBER. SCORE | time | proof
     out = {}
     for l in t.splitlines():
@@ -51,6 +52,7 @@ for n, p in (('gemini', a), ('codex', c)):
         t = table((O / f'{n}.md').read_text(encoding='utf-8', errors='replace'))
         if t: got[n] = t
         else: print(f'{n} gave no scores (exit code {p.poll()}), see {O / n}.md and .md.log')
+shutil.rmtree(away, ignore_errors=True)
 rules = {int(m[1]): m[2] for m in re.finditer(r'^(\d+)\. (.*)$', (ROOT / 'docs/rating_rules.md').read_text(encoding='utf-8'), re.M)}; names = list(got)
 out = ['| Rule | ' + ' | '.join(names) + ' |', '|---|' + '---|' * len(names)] + [f'| {n}. {r} | ' + ' | '.join(f'**{got[k][n][0]}** {got[k][n][1].replace("|", "/")}' if n in got[k] else '-' for k in names) + ' |' for n, r in rules.items()]
 sums = {k: (sum(v[0] for v in got[k].values()), len(got[k])) for k in names}; (O / 'table.md').write_text('\n'.join(out), encoding='utf-8')

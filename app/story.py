@@ -39,7 +39,7 @@ def check_lines(lines):
         x = more(l)
         if not l[0].strip() and not (len(l) > 2 and isinstance(l[2], dict) and l[1] >= .2):
             raise StudioError('Every line needs text and a pause (0 to 600 seconds). A silent moment needs at least 0.2 seconds.')
-        if not set(x) <= {'shots', 'pace', 'seconds', 'beat'} or not number(x.get('pace', 1), .5, 1.6) or not number(x.get('seconds', 0), 0, 600) or not isinstance(x.get('beat', ''), str) or not isinstance(x.get('shots', []), list):
+        if not set(x) <= {'shots', 'pace', 'seconds', 'beat', 'tone'} or not number(x.get('pace', 1), .5, 1.6) or not number(x.get('seconds', 0), 0, 600) or not isinstance(x.get('beat', ''), str) or not isinstance(x.get('tone', ''), str) or not isinstance(x.get('shots', []), list):
             raise StudioError(f'Something is wrong with the details of "{l[0][:40]}".')
         for s in x.get('shots', []):
             if not isinstance(s, dict) or not set(s) <= {'name', 'see', 'size', 'move', 'cut', 'why', 'sound', 'space', 'music', 'text', 'at'} or not all(isinstance(v, str) and len(v) <= 600 for k, v in s.items() if k != 'at'):

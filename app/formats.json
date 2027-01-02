@@ -8,7 +8,7 @@
   "voice": [0.3, 0.6], "talk": 10, "silence": 1.5,
   "opening": "In the middle of a decision, not with a greeting or a fact.",
   "sound": "Every joke lands in silence. Music follows the plan of the person and stops dead when it fails.",
-  "cuts": "On movement inside a scene, smash cut into disasters.",
+  "cuts": "One long take per scene, the camera travels on movement. A cut only into another place or time.",
   "kills": ["Choices that cost nothing", "Jokes that have nothing to do with the want", "Explaining the joke", "The best moment is over and it goes on"],
   "ask": ["What would be different if one beat were missing? If nothing: cut it", "Does the ending answer the want from the start?", "Can you follow it with the sound off?"]
  },
@@ -47,7 +47,7 @@
   "voice": [0.45, 0.72], "talk": 18, "silence": 1, "pace": 95,
   "opening": "Show the thing that does not fit, before anything is explained.",
   "sound": "After a picture that proves something: a second of quiet. Music stays low and changes when the wrong idea breaks.",
-  "cuts": "Match cuts from the wrong picture to the right one.",
+  "cuts": "The same picture turns from the wrong idea into the right one, in one take.",
   "kills": ["A list of facts", "A wrong idea nobody has", "Technical words before the picture", "Numbers nobody can picture"],
   "ask": ["Can somebody who saw it once explain it in two sentences?", "Is there one number per beat at most, and can you picture it?", "Does every step need the one before?"]
  },
