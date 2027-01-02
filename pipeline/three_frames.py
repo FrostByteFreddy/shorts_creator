@@ -2,7 +2,7 @@
 python3 pipeline/three_frames.py frames X.three OUTDIR PERCENT f,f,f | FIRST-LAST      pictures, resumable, REEL_SIZE and REEL_FORMAT as in frames.py
 python3 pipeline/three_frames.py look SCENE_DIR                                looks for blunders -> build/look.json (what a program finds), build/look.jpg (hands and faces enlarged), pipeline/look_over.js
 A browser without a window draws, on the graphics card. It gets an empty profile of its own and cannot reach the internet. The pixels are read straight from the card: some browsers put noise into pictures that leave a page the usual way."""
-import sys, os, json, hashlib, re, shutil, signal, subprocess, tempfile, threading, time, queue, secrets, wave, array
+import sys, os, base64, json, hashlib, re, shutil, signal, subprocess, tempfile, threading, time, queue, secrets, wave, array
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
@@ -18,7 +18,7 @@ if (Q.mode === 'build') {
   const L = s.total, at = [...new Set([1, ...s.info.shots.map(x => Math.round((x.first + x.last) / 2)), L])], once = at.map(f => (s.frame(f), read())); let odd = []
   for (const i of at.keys()) { const j = at.length - 1 - i; s.frame(at[j]); const b = read(); let d = 0; for (let k = 0; k < n; k += 4) if (Math.abs(b[k] - once[j][k]) > 2 || Math.abs(b[k + 1] - once[j][k + 1]) > 2 || Math.abs(b[k + 2] - once[j][k + 2]) > 2) d++; if (d > n / 4 / 2000) odd.push(at[j]) }
   await send('info', JSON.stringify({ info: s.info, events: s.events, odd, tried: at.length, triangles: s.r.info.render.triangles }))
-} else if (Q.mode === 'scan') { const { scan } = await import('/files/look_over.js'); await send('found', JSON.stringify(scan(s)))
+} else if (Q.mode === 'scan') { const { scan } = await import('/files/look_over.js'); await send('found', JSON.stringify(await scan(s, () => send('alive', ''))))
 } else if (Q.mode === 'close') {
   const { places } = await import('/files/look_over.js')
   for (const { frame, shot } of Q.at) for (const p of places(s, frame, Q.w, Q.h)) { const b = new Uint8Array(p.n * p.n * 4); g.bindFramebuffer(g.READ_FRAMEBUFFER, null); g.readPixels(p.x, p.y, p.n, p.n, g.RGBA, g.UNSIGNED_BYTE, b); await send(`crop/${p.n}/${frame}/${shot}`, b) }
@@ -46,6 +46,9 @@ def bundle(d):
         q = json.load(open(f'{folder}/reel.json', encoding='utf-8')); own = q.get('values') or {}; cast[i] = dict(values={c['id']: own.get(c['id'], c['default']) for c in q.get('controls') or []})
         if not os.path.exists(f'{folder}/build.js'): raise SystemExit(f'error: cast/{i} has no build.js, so scenes in three.js cannot use it yet')
         files[f'cast/{i}.js'] = open(f'{folder}/build.js', encoding='utf-8').read()
+    for n in sorted(set(re.findall(r'material/[a-z0-9_]+\.(?:js|jpg|png)', text))):      # maps and photos made by ./studio get: import ... from '/files/material/NAME.js', await picture('material/NAME.jpg')
+        if not (d / n).exists(): raise SystemExit(f'error: {n} is missing. ./studio get brings it, material/sources.json says from where')
+        files[n] = (d / n).read_text(encoding='utf-8') if n.endswith('.js') else base64.b64encode((d / n).read_bytes()).decode()
     timing = json.load(open(d / 'audio/timing.json')); timing['shots'] = json.load(open(d / 'audio/shots.json', encoding='utf-8')) if (d / 'audio/shots.json').exists() and '"shots"' in (d / 'script.json').read_text(encoding='utf-8') else []
     if 'teller.js' in text and (d / 'audio/voice.wav').exists(): timing['loud'] = loudness(d / 'audio/voice.wav', int(os.environ.get('REEL_FPS', 30)))
     return dict(fps=int(os.environ.get('REEL_FPS', 30)), timing=timing, cast=cast, files=files)
@@ -66,6 +69,7 @@ def browse(data, job, on):
             p = self.path.split('?')[0]
             if p == '/' + KEY: return self.out(200, page, 'text/html; charset=utf-8')
             if p == '/bundle': return self.out(200, json.dumps({k: v for k, v in data.items() if k != 'files'}).encode(), 'application/json')
+            if p.startswith('/files/') and p[7:] in data['files'] and p.endswith(('.jpg', '.png')): return self.out(200, base64.b64decode(data['files'][p[7:]]), 'image/png' if p.endswith('png') else 'image/jpeg')
             if p.startswith('/files/') and p[7:] in data['files']: return self.out(200, data['files'][p[7:]].encode(), 'text/javascript; charset=utf-8')
             f = (LIB / p[5:]).resolve() if p.startswith('/lib/') else None
             if f and LIB.resolve() in f.parents and f.suffix == '.js' and f.is_file(): return self.out(200, f.read_bytes(), 'text/javascript; charset=utf-8')
@@ -112,7 +116,9 @@ elif mode == 'look':
     sign = hashlib.sha256((json.dumps(data, sort_keys=True) + f'{W}x{H}').encode()).hexdigest(); old = json.load(open(d / 'build/look.json')) if (d / 'build/look.json').exists() and (d / 'build/look.jpg').exists() else {}
     if old.get('sign') != sign:
         found = []; crops = []
-        def scanned(name, b): found.extend(json.loads(b)); return True
+        def scanned(name, b):
+            if name == 'alive': return
+            found.extend(json.loads(b)); return True
         def cropped(name, b):
             if name == 'done': return True
             _, n, f, shot = name.split('/', 3); crops.append((int(f), unquote(shot), int(n), b))

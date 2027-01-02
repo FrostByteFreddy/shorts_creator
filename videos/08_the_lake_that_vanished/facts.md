@@ -5,7 +5,7 @@ The main source is the report of the US Mine Safety and Health Administration, "
 | Said in the film | What the source says | Source |
 |---|---|---|
 | November 1980, Louisiana, Lake Peigneur | 20 November 1980 | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
-| As deep as a double-decker bus is high | 4 to 15 feet deep (p. 5), 15 feet = 4.6 m. A bus is about 4.4 m | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/. Height of the bus: general knowledge |
+| The water was about as deep as a school bus is high | less than 11 feet at the rig, say witnesses (p. 18). A school bus is about 10.5 feet high | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/. Height of the bus: general knowledge |
 | The whole lake within three hours | "disappeared into the mine within three hours" (p. 21) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
 | Digging salt since the twenties | worked since the early 1920s (p. 4). Others say 1919 | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/, https://en.wikipedia.org/wiki/Lake_Peigneur |
 | Rooms as high as a seven-storey house | 75 feet high on the 1,500-foot level (p. 6) = 23 m, 3.3 m a storey | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
@@ -21,7 +21,7 @@ The main source is the report of the US Mine Safety and Health Administration, "
 | Four men missed it, a foreman fetched them | Randy La Salle (p. 20) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
 | One lift, four times, nobody hurt | four trips between 8:40 and 9:00 (p. 20), no injuries | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/, only lift: https://en.wikipedia.org/wiki/Lake_Peigneur |
 | Fresh water dissolves salt and widens the hole | the same | https://en.wikipedia.org/wiki/Lake_Peigneur |
-| Platform, barges, 35 football pitches of shore | about 65 acres (p. 22) = 26 hectares, a pitch is 0.7 | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
+| Platform, barges, fifty football fields of shore | about 65 acres (p. 22), an American field with end zones is 1.32 | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
 | The canal turned round, waterfall, two days | p. 21, 24-25 | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
 | Most barges came back up | floated up when the lake was full (p. 29-30), nine of eleven | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/, number: https://en.wikipedia.org/wiki/Lake_Peigneur |
 | The drill hole lies just inside a hollow part | plotted the same day on the map of the 1,300-foot level (p. 43) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
@@ -38,6 +38,13 @@ The main source is the report of the US Mine Safety and Health Administration, "
 | Records lost, mine full of water | p. 10 | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
 | The report never says what came first | open whether the trouble on the rig caused the failure of the mine or the reverse (p. 43-44) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
 | The maps may have been off | it stayed open whether the drill was in the wrong place or the maps of the mine were wrong | https://en.wikipedia.org/wiki/Lake_Peigneur |
+| 51 people went down just before seven, while the rig was leaning | shift went down shortly before seven (p. 19), rig tilting since about 5:45 (p. 18) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
+| Fuel drums knocking against each other | heard and seen by the electrician (p. 19) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
+| Escape plan gone over three days before | reviewed on 17 November 1980 (p. 10) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
+| At one o'clock mud and water shot out of the shaft | out of the air shaft, about 1 pm (p. 21-22) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
+| The expert was hired by the mine, "not stable" | letter of 27 December 1971: "the entire structure of the salt dome above the 1,300-foot elevation is not stable" (p. 7) | the report as quoted with page numbers by https://formalinvestigation.com/cases/lake-peigneur/ |
+| The canal normally runs to the sea | lake drains through the Delcambre Canal to Vermilion Bay | https://en.wikipedia.org/wiki/Lake_Peigneur |
+| Today the deepest lake in Louisiana | 200 feet, deepest in the state | https://en.wikipedia.org/wiki/Lake_Peigneur |
 
 ## What is ours
 - Nothing is to scale. The lake is drawn many times too deep: true to scale it would be a thin line over a mine 400 metres below.
@@ -48,3 +55,6 @@ The main source is the report of the US Mine Safety and Health Administration, "
 - The form in "letter" is invented to show the objection. The dial shows times the weight, not pounds.
 - Two links in the chain are our own reasoning, not quoted: the lake filled up again BECAUSE the mine was full, and the barges came up out of the hole.
 - "Lights off and on": the report says the power was switched off and on. The lights are what the miners saw of it.
+- The dot of the drill on the real outline of the lake, both maps and the layout of the letter are our drawings, labelled in the picture.
+- The mine photos and the map with Avery Island show a neighbouring salt mine, labelled as such. The satellite picture is from today.
+- The report names a third possibility: both causes together (p. 44). The film tells the first two.

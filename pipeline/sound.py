@@ -13,6 +13,8 @@ def load(f, chain='anull', loop=False):                                    # any
     r = subprocess.run(['ffmpeg', '-v', 'error', *(['-stream_loop', '-1'] if loop else []), '-i', str(f), '-t', str(T), '-af', chain, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True)
     if r.returncode: raise SystemExit(f'error: {f} cannot be read: {r.stderr.decode()[:200]}')
     return np.frombuffer(r.stdout, '<f4').reshape(-1, 2).astype('f8')
+STORE = {}
+def own_sound(f): STORE[f] = STORE[f] if f in STORE else load(f); return STORE[f]
 def fill(x): return np.pad(x[:N], ((0, max(0, N - len(x))), (0, 0)))
 def quick(n):                                                              # next length that is fast to transform
     k = 2 ** max(0, int(np.ceil(np.log2(max(n, 2)))) - 3); return -(-n // k) * k
@@ -29,7 +31,7 @@ def ping(q, *parts): return sum(a * np.sin(2 * pi * f * q) * np.exp(-q * d) for 
 def grains(r, q, rate, lo, hi, d=60, spread=1.):                           # many tiny knocks: crumbling, tearing, crackling
     x = np.zeros(len(q)); n = max(1, int(rate * len(q) / SR))
     for i, a in zip(r.integers(0, len(q), n), r.exponential(spread, n)): x[i] += a * r.choice([-1, 1])
-    k = ax(min(.12, 6 / d)); c = r.standard_normal(len(k)) * np.exp(-k * d); return band(np.convolve(x, c)[:len(q)], lo, hi)
+    k = ax(min(.12, 6 / d)); c = r.standard_normal(len(k)) * np.exp(-k * d); m = quick(len(x) + len(c)); return band(np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(c, m), m)[:len(q)], lo, hi)
 def slow(r, q, f):                                                         # a wandering value, 0 to 1
     m = max(2, int(q[-1] * f) + 3); return np.interp(q * f, np.arange(m), r.random(m))
 def tone(q, f, h=(1, .5, .3)): p = 2 * pi * np.cumsum(np.broadcast_to(f, q.shape)) / SR; return sum(a * np.sin(p * (i + 1)) for i, a in enumerate(h))
@@ -120,6 +122,7 @@ def drag(r, q): return (nb(r, q, 180, 1600) + .5 * grains(r, q, 180, 400, 4500, 
 # ---------------------------------------------------------------- everything on its place
 VO = A / 'voice.wav'; voice = os.environ.get('REEL_VOICE', '1') == '1' and VO.exists(); v = fill(load(VO, 'highpass=f=80,equalizer=f=420:t=q:w=1.3:g=-3,equalizer=f=2600:t=q:w=1:g=2.5,acompressor=threshold=0.12:ratio=3:attack=8:release=120:makeup=1.6')) if voice else np.zeros((N, 2))
 hop = SR // 100; rows = max(1, N // hop); level = np.sqrt((v[:rows * hop, 0].reshape(rows, hop) ** 2).mean(1) + 1e-12) if N >= hop else np.array([1e-6]); talk = level > .02; REF = float(np.sqrt((level[talk] ** 2).mean())) if talk.sum() > 20 else .12
+BED = subprocess.Popen([sys.executable, str(ROOT / 'pipeline/bed.py'), str(D)]) if S.get('bed') and not S.get('music') else None      # the studio's own music, made meanwhile
 LIST = []                                                                  # name, start, end, extra dB
 for s, after in zip(SHOTS, [*SHOTS[1:], {}]):                              # a long sound rings a little into the next shot, except when that one comes with a bang
     for name, a, b, g in sounds(s.get('sound')):
@@ -135,7 +138,7 @@ for name, a, b, g, where in sorted(LIST, key=lambda x: x[1]):
     n = seen[name] = seen.get(name, 0) + 1; r = np.random.default_rng(zlib.crc32(name.encode()) + 7919 * n); own = sorted((ROOT / 'assets/sounds').glob(f'{name}.*')) + sorted((ROOT / 'assets/sounds').glob(f'{name}_*'))
     if a >= T: print(f'WARNING sound: {name} at {a:.1f} s comes after the end'); continue
     if own:
-        x = load(own[n % len(own)]); x = x if b else x.mean(1)
+        x = own_sound(own[n % len(own)]).copy(); x = x if b else x.mean(1)
         if b: m = int((min(b, T) - a) * SR); x = np.concatenate([x] * (m // len(x) + 1))[:m]
     else:
         k = ax(max(.3, min(b, T) - a)) if b else None; x = globals()[name](r, k) if b else globals()[name](r)
@@ -157,7 +160,8 @@ def _follow(x, up, down):
 duck = np.interp(np.arange(N) / hop, np.arange(rows), _follow(np.clip(level / REF, 0, 1), .25, .016)) if voice else np.zeros(N)
 MU = S.get('music')
 if not MU and S.get('bed'):                                                # no song chosen: the studio's own quiet music, which follows the moods of the shots
-    import subprocess; subprocess.run([sys.executable, str(ROOT / 'pipeline/bed.py'), str(D)], check=True); MU = str((A / 'bed.wav').resolve())
+    if BED.wait(): raise SystemExit('error: the music could not be made')
+    MU = str((A / 'bed.wav').resolve())
 mu = np.zeros((N, 2)); states = [(s['start'], s['music']) for s in SHOTS if s.get('music')]
 if MU and (ROOT / MU).exists():
     x = fill(load(ROOT / MU, loop=True)); q = np.arange(N) / SR; full = REF * db(-5); x *= full / max(float(np.sqrt((x ** 2).mean())), 1e-6); want = np.empty(rows); now, i, step_ = (0. if any(w == 'start' for _, w in states[:1]) else 1.), 0, .02

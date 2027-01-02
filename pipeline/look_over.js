@@ -20,11 +20,12 @@ function depth(o, p) {
 const solid = o => ['SphereGeometry', 'CapsuleGeometry', 'BoxGeometry', 'RoundedBoxGeometry'].includes(o.geometry.type) && !o.material.transparent && o.material.side === THREE.FrontSide
 function meshes() { const A = []; scene.traverseVisible(o => { if (o.isMesh) A.push(o) }); return A }
 const hands = A => A.filter(o => o.name === 'palm').map(o => o.parent)
-export function scan(s) {
+export async function scan(s, alive = () => 0) {
+  let any = false; scene.traverse(o => { any ||= LIMB.test(o.name) || o.name === 'palm' }); if (!any) return []          // flat figures have no round limbs: nothing to measure, the pictures in look.jpg stay
   const found = new Map(), miss = []; globalThis.MISSED = (what, d) => miss.push([what, d])
   const note = (shot, f, kind, text, much) => { const k = `${shot} ${kind} ${text}`, q = found.get(k); if (!q || q.much < much) found.set(k, { shot, frame: f, first: q?.first ?? f, last: f, kind, text, much: +much.toFixed(3) }); else q.last = f }
   for (const S of s.info.shots) {
-    const way = new Map()
+    await alive(); const way = new Map()
     for (let f = S.first; f <= S.last; f++) {
       miss.length = 0; s.frame(f); scene.updateMatrixWorld(true); const A = meshes(), L = A.filter(o => LIMB.test(o.name))
       for (const o of L) if (/^(elb|kne)/.test(o.name)) { const p = limb(o)[1], q = screen(p); if (!way.has(o)) way.set(o, []); way.get(o).push([f, q.x, q.y, q.on]) }

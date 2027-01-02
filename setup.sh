@@ -2,8 +2,9 @@
 # ./setup.sh         asks what you want to make and which engine, checks everything, asks before each install
 # ./setup.sh check   only looks, changes nothing
 # ./setup.sh voice   only the voice and caption tools
+# ./setup.sh myvoice only the container that speaks with your own voice
 cd "$(dirname "$0")" || exit 1; . ./env.sh; MAC=""; [ "$(uname)" = Darwin ] && MAC=1; MODE=${1:-all}; BAD=0
-case $MODE in all|check|voice) ;; *) sed -n 2,4p setup.sh; exit 1;; esac
+case $MODE in all|check|voice|myvoice) ;; *) sed -n 2,5p setup.sh; exit 1;; esac
 ok() { printf '  \033[32mOK\033[0m       %s\n' "$*"; }; no() { printf '  \033[31mMISSING\033[0m  %s\n' "$*"; BAD=1; }; opt() { printf '  \033[33moptional\033[0m %s\n' "$*"; }
 ask() { [ $MODE = check ] && return 1; read -rp "  $1 [y/N] " a </dev/tty; [[ $a = [yYjJ]* ]]; }
 has() { command -v "$1" >/dev/null 2>&1; }
@@ -24,7 +25,14 @@ voice() {
   elif ask "Install the captions tool? Whisper: several GB of Python packages, plus about 500 MB on first use"; then
     python3 -m venv tools/whisper && tools/whisper/bin/pip install -q openai-whisper pillow && ok "captions" || no "captions"
   else no "captions: ./setup.sh voice"; fi; }
-[ $MODE = voice ] && { voice; exit $BAD; }
+myvoice() {
+  echo; echo "Your own voice (optional, needs Docker and a graphics card with 8 GB)"
+  if ! has docker || ! docker info >/dev/null 2>&1; then opt "own voice: Docker is missing or not running"
+  elif docker image inspect studio-voice:1 >/dev/null 2>&1; then ok "own voice"
+  elif ask "Build it? Downloads about 9 GB: PyTorch image (3.3 GB, docker.io), voice model Qwen3-TTS (4.5 GB, huggingface.co, Apache 2.0), Python packages. Needs about 20 GB on the disk"; then
+    docker build -t studio-voice:1 voice && ok "own voice. Now: ./studio, menu Edit, My Voice" || no "own voice"
+  else opt "own voice: ./setup.sh myvoice"; fi; }
+[ $MODE = voice ] && { voice; exit $BAD; }; [ $MODE = myvoice ] && { myvoice; exit $BAD; }
 # ---- questions first, answers go to config.env
 [ -f config.env ] && . ./config.env
 save() { printf '# written by ./setup.sh, change it any time\n# what you want to make, Claude reads this\nVIDEO_TYPE=%q\n# blender or unreal\nENGINE=%q\n# only for unreal: folder that contains Engine/\nUNREAL_ROOT=%q\n' "$VIDEO_TYPE" "$ENGINE" "$UNREAL_ROOT" >config.env; }

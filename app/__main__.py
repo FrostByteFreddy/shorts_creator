@@ -172,6 +172,14 @@ def main(argv):
         if left:
             return 1
         return 0
+    if cmd == 'review' and rest:                                           # both reviewers rate the newest draft: pipeline/review.py
+        return subprocess.run([sys.executable, str(ROOT / 'pipeline/review.py'), str(Project(rest[0]).dir), *rest[1:]]).returncode
+    if cmd in ('find', 'get'):                                             # photos, recordings, maps: pipeline/fetch.py
+        if len(rest) < 3:
+            from runpy import run_path
+            print(run_path(str(ROOT / 'pipeline/fetch.py'))['__doc__'])
+            return 1
+        return subprocess.run([sys.executable, str(ROOT / 'pipeline/fetch.py'), str(Project(rest[0]).dir), cmd, *rest[1:]]).returncode
     a.add_argument('video')
     if cmd == 'run':
         a.add_argument('step')

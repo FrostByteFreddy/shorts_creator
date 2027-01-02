@@ -1,0 +1,68 @@
+{
+ "above.jpg": {
+  "by": "USGS The National Map, orthoimagery",
+  "licence": "public domain",
+  "source": "https://basemap.nationalmap.gov",
+  "title": "Ground around 29.98, -91.985"
+ },
+ "barge.jpg": {
+  "about": "Akzo Salt Incorporated",
+  "by": "",
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:BARGE_IN_CANAL_-_Avery_Island_Salt_Works,_Akzo_Salt_Incorporated,_Avery_Island,_Iberia_Parish,_LA_HAER_LA,23-AVIS,3-50.tif",
+  "title": "BARGE IN CANAL - Avery Island Salt Works, Akzo Salt Incorporated, Avery Island, Iberia Parish, LA HAER LA,23-AVIS,3-50.tif",
+  "when": "Documentation compiled after 1968"
+ },
+ "gulf.js": {
+  "by": "Natural Earth",
+  "licence": "public domain",
+  "source": "https://www.naturalearthdata.com",
+  "title": "Land, states, countries"
+ },
+ "lake.js": {
+  "by": "(c) OpenStreetMap contributors",
+  "licence": "ODbL",
+  "source": "https://www.openstreetmap.org/copyright",
+  "title": "Map data around 29.98, -91.985"
+ },
+ "minemap.jpg": {
+  "about": "Akzo Salt Incorporated",
+  "by": "",
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:MINE_MAP._September_1929_(AKZO_No._7-83-03)_-_Avery_Island_Salt_Works,_Akzo_Salt_Incorporated,_Avery_Island,_Iberia_Parish,_LA_HAER_LA,23-AVIS,3-90.tif",
+  "title": "MINE MAP. September 1929 (AKZO No. 7-83-03) - Avery Island Salt Works, Akzo Salt Incorporated, Avery Island, Iberia Parish, LA HAER LA,23-AVIS,3-90.tif",
+  "when": "Documentation compiled after 1968"
+ },
+ "operator.jpg": {
+  "about": "Akzo Salt Incorporated",
+  "by": "",
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:HOIST_OPERATOR_-_Avery_Island_Salt_Works,_Akzo_Salt_Incorporated,_Avery_Island,_Iberia_Parish,_LA_HAER_LA,23-AVIS,3-37.tif",
+  "title": "HOIST OPERATOR - Avery Island Salt Works, Akzo Salt Incorporated, Avery Island, Iberia Parish, LA HAER LA,23-AVIS,3-37.tif",
+  "when": "Documentation compiled after 1968"
+ },
+ "swamp.jpg": {
+  "about": "Akzo Salt Incorporated",
+  "by": "",
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:SWAMP_-_Avery_Island_Salt_Works,_Akzo_Salt_Incorporated,_Avery_Island,_Iberia_Parish,_LA_HAER_LA,23-AVIS,3-51.tif",
+  "title": "SWAMP - Avery Island Salt Works, Akzo Salt Incorporated, Avery Island, Iberia Parish, LA HAER LA,23-AVIS,3-51.tif",
+  "when": "Documentation compiled after 1968"
+ },
+ "tower.jpg": {
+  "about": "Akzo Salt Incorporated",
+  "by": "",
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:BREAKER_BUILDING._c._1900_(AKZO_No._A-16)_-_Avery_Island_Salt_Works,_Akzo_Salt_Incorporated,_Avery_Island,_Iberia_Parish,_LA_HAER_LA,23-AVIS,3-66.tif",
+  "title": "BREAKER BUILDING. c. 1900 (AKZO No. A-16) - Avery Island Salt Works, Akzo Salt Incorporated, Avery Island, Iberia Parish, LA HAER LA,23-AVIS,3-66.tif",
+  "when": "Documentation compiled after 1968"
+ },
+ "works.jpg": {
+  "about": "Akzo Salt Incorporated",
+  "by": "",
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:BREAKER_BUILDING_FROM_NORTHEAST_-_Avery_Island_Salt_Works,_Akzo_Salt_Incorporated,_Avery_Island,_Iberia_Parish,_LA_HAER_LA,23-AVIS,3-9.tif",
+  "title": "BREAKER BUILDING FROM NORTHEAST - Avery Island Salt Works, Akzo Salt Incorporated, Avery Island, Iberia Parish, LA HAER LA,23-AVIS,3-9.tif",
+  "when": "Documentation compiled after 1968"
+ }
+}

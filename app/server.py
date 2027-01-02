@@ -4,7 +4,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
-from . import feedback, jobs, story
+from . import feedback, jobs, story, voices
 from . import settings as st
 from .core import ROOT, STATE, FileLock, StudioError, disk_use, file_hash, now, read_json, sync, tool_version, write_json, write_text
 from .project import ORDER, READ, TEXT, Project, all_ids, cast_ids, check_values, control_values, create, delete, differences, to_film, used_in
@@ -188,7 +188,7 @@ def snapshot(project, monitor):
 
 def setup_info():
     return dict(schema=st.SCHEMA, presets=st.PRESETS, kinds=st.KIND, types=story.TYPES, links=story.LINKS, shots=story.CHOICES, sounds={k: v[0] for k, v in story.SOUNDS.items()}, steps={k: v[0] for k, v in TEXT.items()}, tools={t: tool_version(t) for t in ('blender', 'ffmpeg')}, voice=(ROOT / 'tools/voice/bin/python').exists(), captions=(ROOT / 'tools/whisper/bin/python').exists(),
-                voices=sorted(p.stem for p in (ROOT / 'tools/kokoro/voices').glob('*.bin')), songs=songs())
+                voices=sorted(p.stem for p in (ROOT / 'tools/kokoro/voices').glob('*.bin')) + [f'own:{v["id"]}' for v in voices.every() if v['ready']], own={f'own:{v["id"]}': v['name'] for v in voices.every()}, songs=songs())
 
 
 def songs():
@@ -241,6 +241,17 @@ class Actions:
 
     def stop(self, b):
         jobs.stop(b['job'])
+
+    def voice_new(self, b):
+        return voices.create(b['name'], b.get('own'))
+
+    def voice_delete(self, b):
+        voices.delete(b['id'])
+
+    def voice_try(self, b):
+        if jobs.active():
+            raise StudioError('Something is being rendered right now. Try the voice when it is done, both need the graphics card.')
+        return dict(file=voices.sample(b['id'], b['tone'], b['text']))
 
     def go(self, b):
         jobs.skip_wait(b['job'])
@@ -508,6 +519,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.file(WEB / os.path.basename(path), cache=False)
         if path == '/api/setup':
             return self.reply(setup_info())
+        if path == '/api/voice':
+            return self.reply(voices.info())
+        m = re.fullmatch(r'/voice/([a-z0-9_-]+)/([a-z]+(?:-\d+)?\.wav)', path)
+        if m:
+            return self.file(voices.folder(m[1]) / m[2])
         if path == '/api/state':
             return self.reply(snapshot(q.get('project'), self.server.monitor))
         if path == '/api/events':
@@ -617,6 +633,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.fail('no length', 411)
             if u.path == '/api/upload':
                 return self.upload({k: v[0] for k, v in parse_qs(u.query).items()}, int(size))
+            if u.path == '/api/voice_clip':
+                if not 1000 < int(size) < 20_000_000:
+                    return self.fail('The recording is empty or too long.')
+                q = {k: v[0] for k, v in parse_qs(u.query).items()}
+                return self.reply(voices.save_clip(q.get('id'), q.get('key'), self.rfile.read(int(size))))
             name = u.path.removeprefix('/api/')
             fn = getattr(Actions(), name, None) if re.fullmatch(r'[a-z]+(_[a-z]+)*', name) else None
             if not fn:

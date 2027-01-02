@@ -1,5 +1,5 @@
 {
- "total": 259.93,
+ "total": 308.826,
  "lines": [
   {
    "text": "",
@@ -7,129 +7,149 @@
    "end": 0.25
   },
   {
-   "text": "In November 1980, an oil rig sank in a lake in Louisiana. That was odd, because the lake was barely deep enough to cover a double-decker bus.",
+   "text": "In November 1980, an oil rig sank in a lake in Louisiana. That was odd, because where it stood, the water was only about as deep as a school bus is high.",
    "start": 3.45,
-   "end": 13.52
+   "end": 14.557
   },
   {
    "text": "And within three hours, the lake itself was gone. All of it.",
-   "start": 14.82,
-   "end": 18.191
+   "start": 15.857,
+   "end": 19.228
   },
   {
-   "text": "So where does a whole lake go?",
-   "start": 19.691,
-   "end": 21.305
+   "text": "So where does a whole lake go? And what pulled the plug?",
+   "start": 20.728,
+   "end": 23.758
   },
   {
-   "text": "Down, into a salt mine. Under this lake there's a mountain of salt, and people had been digging rooms and tunnels into it since the twenties.",
-   "start": 22.605,
-   "end": 31.168
+   "text": "It's called Lake Peigneur, and it lies close to the Gulf of Mexico. From above, there's nothing special about it. What matters is underneath.",
+   "start": 25.058,
+   "end": 33.869
   },
   {
-   "text": "Some of those rooms were as high as a seven-storey house, and only pillars of salt held up the roof. That morning, fifty-one people were down there.",
-   "start": 31.768,
-   "end": 41.36
+   "text": "Under the lake there's a mountain of salt. People had been digging rooms and tunnels into it since the twenties, until it looked like this.",
+   "start": 34.669,
+   "end": 42.59
+  },
+  {
+   "text": "Some of those rooms were as high as a seven-story house, and only pillars of salt held up the roof.",
+   "start": 45.19,
+   "end": 51.422
   },
   {
    "text": "Up on the lake, an oil company was drilling for oil. The plan was to go down beside the salt, never into it. But nobody had told the crew on the rig that there was a mine down there at all.",
-   "start": 42.36,
-   "end": 54.481
+   "start": 52.422,
+   "end": 64.543
   },
   {
-   "text": "The owners of the mine did know about the plan. They even objected to it. But only because they shipped their salt by boat, and the drilling could fill their channel with mud.",
-   "start": 54.981,
-   "end": 65.161
+   "text": "The owners of the mine did know about the plan, and they objected. But only because they shipped their salt by boat, and the drilling could fill their canal with mud.",
+   "start": 65.043,
+   "end": 74.604
   },
   {
    "text": "Shortly before five in the morning, the drill got stuck. The crew pulled. Their gauge said they were pulling with three times the weight of the drill itself. Something down there was holding on to it.",
-   "start": 66.661,
-   "end": 78.367
+   "start": 76.104,
+   "end": 87.811
   },
   {
-   "text": "An hour later, the rig began to lean. The boss sent everybody off, and at 7:25 it fell over.",
-   "start": 79.468,
-   "end": 86.482
+   "text": "An hour later, the rig began to lean. The boss sent everybody off.",
+   "start": 88.911,
+   "end": 93.17
   },
   {
-   "text": "As far as investigators could tell later, nobody told the people in the mine that something was wrong.",
-   "start": 87.782,
-   "end": 93.846
+   "text": "And just before seven, while the rig was leaning over the lake, fifty-one people rode down into the mine below it. For them, it was an ordinary working day.",
+   "start": 94.57,
+   "end": 104.733
   },
   {
-   "text": "At about eight, down in the mine, an electrician called Junius Gaddison met a stream of muddy water, up to his knees. There wasn't supposed to be a stream.",
-   "start": 95.846,
-   "end": 105.659
+   "text": "At 7:25, the rig fell over.",
+   "start": 105.833,
+   "end": 108.372
   },
   {
-   "text": "Most of the others were working one level further down. So he switched their lights off, and on again. Three times. Down there, everybody knew what that meant: get out.",
-   "start": 106.559,
-   "end": 116.528
+   "text": "The crew was safe. But as far as anybody could find out later, nobody warned the people in the mine.",
+   "start": 109.972,
+   "end": 116.408
+  },
+  {
+   "text": "Less than an hour later, down in the mine, an electrician called Junius Gaddison heard a banging noise. It was fuel drums, knocking against each other. They came floating towards him, in a stream of muddy water.",
+   "start": 118.408,
+   "end": 131.643
+  },
+  {
+   "text": "Most of the others were working one level further down. So he switched their lights off, and on again. Three times. Everybody down there knew what that meant: get out. They had gone over the escape plan only three days before.",
+   "start": 132.543,
+   "end": 146.525
   },
   {
    "text": "Four men were too far away to see the lights go out, so a foreman drove into the tunnels and got them.",
-   "start": 118.028,
-   "end": 124.158
+   "start": 148.025,
+   "end": 154.155
   },
   {
    "text": "There was only one lift. It had to go up four times.",
-   "start": 124.658,
-   "end": 127.955
+   "start": 154.655,
+   "end": 157.952
   },
   {
    "text": "And then all fifty-one of them stood in the daylight. Nobody was hurt.",
-   "start": 129.555,
-   "end": 133.51
+   "start": 159.552,
+   "end": 163.507
   },
   {
    "text": "But the water kept coming. It was the lake, running into the mine through a hole in its bed. And because fresh water dissolves salt, it made that hole wider. So more water came in, and made it wider still.",
-   "start": 136.51,
-   "end": 149.408
+   "start": 166.507,
+   "end": 179.406
   },
   {
-   "text": "Soon the hole pulled in the fallen rig. Then the barges that had been lying around it. And then a piece of the shore, as big as thirty-five football pitches.",
-   "start": 150.408,
-   "end": 160.414
+   "text": "The hole pulled in the fallen rig, and the barges that had been lying around it. In the end it even took a piece of the shore, as big as fifty football fields.",
+   "start": 180.406,
+   "end": 190.421
   },
   {
-   "text": "Normally, water runs from this lake through a canal, out to the sea. But now the lake bed was empty, and lower than the sea. So the canal ran backwards. For two days, sea water came in as a waterfall.",
-   "start": 161.914,
-   "end": 174.606
+   "text": "And all that water pushed the air out of the mine. At one o'clock, mud and water shot up out of the shaft.",
+   "start": 191.921,
+   "end": 198.196
+  },
+  {
+   "text": "Normally, water runs from this lake through a canal, out to the sea. But now the lake bed was empty, and lower than the sea. So the canal ran backwards, and for two days, sea water came in as a waterfall.",
+   "start": 199.396,
+   "end": 212.294
   },
   {
    "text": "Once the mine was full, no more water could go down. So the lake filled up again, and most of the barges came floating back up out of the hole.",
-   "start": 175.806,
-   "end": 184.58
+   "start": 214.494,
+   "end": 223.268
   },
   {
-   "text": "So what made the hole? The obvious answer is the drill. That same day, the two companies laid their maps on top of each other. And on paper, the drill had gone down just inside one of the mine's rooms.",
-   "start": 186.78,
-   "end": 199.602
+   "text": "So what pulled the plug? The obvious answer is the drill. That same day, the two companies laid their maps on top of each other. And on paper, the drill had gone down just inside one of the mine's rooms.",
+   "start": 225.468,
+   "end": 238.451
   },
   {
-   "text": "But there was a second suspect: the mine itself. Nine years earlier, its own adviser had warned that the upper part of the salt wasn't stable. The ground above the mine was already sinking, by inches every year.",
-   "start": 201.302,
-   "end": 214.927
+   "text": "But there was a second suspect: the mine itself. Nine years earlier, an expert hired by the mine had warned in a letter that the upper part of the salt was not stable. And the ground above the mine was already sinking, by inches every year.",
+   "start": 240.151,
+   "end": 255.501
   },
   {
    "text": "And nobody could be sure that the maps were exact. If they were slightly off, the drill never touched that room. Then maybe the mine broke first, all by itself, and that's what trapped the drill.",
-   "start": 216.227,
-   "end": 227.811
+   "start": 256.801,
+   "end": 268.385
   },
   {
-   "text": "To find out, you'd need the drilling records, or a look inside the mine. But the records had gone down with the rig, and the mine was full of water. So the official report never says what came first: the drill going through, or the mine giving way.",
-   "start": 229.311,
-   "end": 244.822
+   "text": "To find out, you'd need the drilling records, or a look inside the mine. But the records had gone down with the rig, and the mine was full of water. So the government's report never says what came first: the drill going through, or the mine giving way.",
+   "start": 269.885,
+   "end": 285.572
   },
   {
    "text": "It does give one piece of advice, though. People who drill and people who dig should compare their maps. Before they start.",
-   "start": 246.122,
-   "end": 253.13
+   "start": 286.872,
+   "end": 293.88
   },
   {
-   "text": "",
-   "start": 254.33,
-   "end": 254.33
+   "text": "The lake is still there. Where the rig stood, it used to be as deep as a school bus is high. Today, it's the deepest lake in Louisiana.",
+   "start": 295.08,
+   "end": 303.826
   }
  ]
 }

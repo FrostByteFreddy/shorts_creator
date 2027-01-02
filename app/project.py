@@ -260,6 +260,7 @@ class Project:
         used = [] if self.kind == 'cast' else cast_in(text)
         if name.endswith('.js'):
             out.update({f'kit/{p.name}': file_hash(p) for p in sorted((ROOT / 'kit').glob('*.js'))})
+            out.update({n: file_hash(self.dir / n) for n in sorted(set(re.findall(r'material/[a-z0-9_]+\.(?:js|jpg|png)', text))) if (self.dir / n).exists()})
             for p in sorted(VIDEOS.joinpath(self.film).glob('*.js')) if self.film else []:      # what the scenes of a film share: import ... from 'film/NAME.js'
                 if f'film/{p.name}' in text:
                     out[p.name] = file_hash(p)
@@ -424,9 +425,9 @@ class Project:
         code = lambda *f: {x: file_hash(ROOT / x) for x in f}
         cut = story.has_shots(S.get('lines'))
         plain = all(isinstance(l, list) and l and str(l[0]).strip() and not (len(l) > 2 and isinstance(l[2], dict)) for l in S.get('lines') or [])
-        said = {'Script: spoken lines': data_hash(story.spoken(S.get('lines')))}
-        if not plain:
-            own = {**said, **({'Script: how names sound': data_hash(S['say'])} if S.get('say') else {}), **code('pipeline/speak.py'), **({'Script: voice': str(S.get('voice')), 'Script: speed': str(S.get('speed'))} if self.voice_on else {'Voice': 'off'})}
+        said, own_voice = {'Script: spoken lines': data_hash(story.spoken(S.get('lines')))}, str(S.get('voice')).startswith('own:')
+        if not plain or own_voice and self.voice_on:
+            own = {**said, **({'Script: how names sound': data_hash(S['say'])} if S.get('say') else {}), **code('pipeline/speak.py'), **({'Script: voice': str(S.get('voice')), 'Script: speed': str(S.get('speed'))} if self.voice_on else {'Voice': 'off'}), **({'Recordings of the voice': file_hash(ROOT / 'assets/voices' / S['voice'][4:] / 'voice.json'), 'Script: ways of speaking': data_hash([l[2].get('tone') if len(l) > 2 and isinstance(l[2], dict) else None for l in S.get('lines') or []]), **code('pipeline/own_voice.py', 'voice/say.py')} if own_voice and self.voice_on else {})}
             out.append(Stage('voice', 'Speech' if self.voice_on else 'Timing', [], own, [*(['audio/voice.wav'] if self.voice_on else []), 'audio/timing.json'], [py if self.voice_on else 'python3', 'pipeline/speak.py', v, *([] if self.voice_on else ['--silent'])]))
         elif self.voice_on:
             out.append(Stage('voice', 'Speech', [], {**said, 'Script: voice': str(S.get('voice')), 'Script: speed': str(S.get('speed')), **code('pipeline/voice.py')}, ['audio/voice.wav', 'audio/timing.json'], [py, 'pipeline/voice.py', v]))

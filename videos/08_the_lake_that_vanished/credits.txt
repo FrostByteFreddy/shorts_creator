@@ -1,0 +1,16 @@
+Sounds: birds, water, metal, engines, steps, stones, switch, shovel, typewriter: recordings from BigSoundBank.com (CC0, no credit needed), cut by scripts/get_sounds.py. All others are made by pipeline/sound.py
+Music: made by pipeline/bed.py
+Voice: Kokoro, see LICENSES.md
+Everything in the picture is drawn by scene.js
+Sources of the facts: facts.md
+
+--- material (written by ./studio get) ---
+above.jpg: Ground around 29.98, -91.985, USGS The National Map, orthoimagery, public domain, https://basemap.nationalmap.gov
+barge.jpg: BARGE IN CANAL - Avery Island Salt Works, Akzo Salt Incorporated, Avery Island, Iberia Parish, LA HAER LA,23-AVIS,3-50.tif, author not named, Public domain, https://commons.wikimedia.org/wiki/File:BARGE_IN_CANAL_-_Avery_Island_Salt_Works,_Akzo_Salt_Incorporated,_Avery_Island,_Iberia_Parish,_LA_HAER_LA,23-AVIS,3-50.tif
+gulf.js: Land, states, countries, Natural Earth, public domain, https://www.naturalearthdata.com
+lake.js: Map data around 29.98, -91.985, (c) OpenStreetMap contributors, ODbL, https://www.openstreetmap.org/copyright
+minemap.jpg: MINE MAP. September 1929 (AKZO No. 7-83-03) - Avery Island Salt Works, Akzo Salt Incorporated, Avery Island, Iberia Parish, LA HAER LA,23-AVIS,3-90.tif, author not named, Public domain, https://commons.wikimedia.org/wiki/File:MINE_MAP._September_1929_(AKZO_No._7-83-03)_-_Avery_Island_Salt_Works,_Akzo_Salt_Incorporated,_Avery_Island,_Iberia_Parish,_LA_HAER_LA,23-AVIS,3-90.tif
+operator.jpg: HOIST OPERATOR - Avery Island Salt Works, Akzo Salt Incorporated, Avery Island, Iberia Parish, LA HAER LA,23-AVIS,3-37.tif, author not named, Public domain, https://commons.wikimedia.org/wiki/File:HOIST_OPERATOR_-_Avery_Island_Salt_Works,_Akzo_Salt_Incorporated,_Avery_Island,_Iberia_Parish,_LA_HAER_LA,23-AVIS,3-37.tif
+swamp.jpg: SWAMP - Avery Island Salt Works, Akzo Salt Incorporated, Avery Island, Iberia Parish, LA HAER LA,23-AVIS,3-51.tif, author not named, Public domain, https://commons.wikimedia.org/wiki/File:SWAMP_-_Avery_Island_Salt_Works,_Akzo_Salt_Incorporated,_Avery_Island,_Iberia_Parish,_LA_HAER_LA,23-AVIS,3-51.tif
+tower.jpg: BREAKER BUILDING. c. 1900 (AKZO No. A-16) - Avery Island Salt Works, Akzo Salt Incorporated, Avery Island, Iberia Parish, LA HAER LA,23-AVIS,3-66.tif, author not named, Public domain, https://commons.wikimedia.org/wiki/File:BREAKER_BUILDING._c._1900_(AKZO_No._A-16)_-_Avery_Island_Salt_Works,_Akzo_Salt_Incorporated,_Avery_Island,_Iberia_Parish,_LA_HAER_LA,23-AVIS,3-66.tif
+works.jpg: BREAKER BUILDING FROM NORTHEAST - Avery Island Salt Works, Akzo Salt Incorporated, Avery Island, Iberia Parish, LA HAER LA,23-AVIS,3-9.tif, author not named, Public domain, https://commons.wikimedia.org/wiki/File:BREAKER_BUILDING_FROM_NORTHEAST_-_Avery_Island_Salt_Works,_Akzo_Salt_Incorporated,_Avery_Island,_Iberia_Parish,_LA_HAER_LA,23-AVIS,3-9.tif

@@ -1,8 +1,8 @@
 {
  "type": "mystery",
- "seconds": 180,
+ "seconds": 300,
  "brief": {
-  "thing": "An oil rig sinks in a lake hardly deeper than a bus is high. Within three hours the whole lake is gone.",
+  "thing": "An oil rig sinks in a lake where the water is only as deep as a school bus is high. Within three hours the whole lake is gone.",
   "obvious": "The drill hit the salt mine under the lake. But the mine had been called unstable nine years before, and the drill may only have stood too close.",
   "witness": "The federal mine safety report of 1981, with the times, the people and the maps of that day.",
   "verdict": "Known: where the water went and that all 51 people got out. Not known: what broke first. The drilling records and the flooded mine would settle it, and both are at the bottom of the lake."
@@ -45,9 +45,9 @@
   {
    "id": "verdict",
    "link": "but",
-   "what": "The drilling records and the mine are both at the bottom of the lake. The report cannot name the cause, but it recommends to compare maps first.",
+   "what": "The drilling records and the mine are both at the bottom of the lake. The report cannot name the cause, but it recommends to compare maps first. And the lake that hardly covered a school bus is now the deepest in Louisiana.",
    "why": "The accident swallowed its own proof.",
-   "change": "The lake is calm as in the beginning, and we know what is under it."
+   "change": "The lake looks as calm as in the beginning, but the hole is still in it."
   }
  ]
 }

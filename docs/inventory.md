@@ -76,3 +76,12 @@ Last full pass: 30 December 2026. Update this when a part is added, or when a ch
 | Sources as a table with links, tabs come back after a reload, engine in the New Video window | click |
 | Terminal commands | unit |
 | Only this PC and this page may use the server | unit |
+
+## Material, reviews, own voice
+
+| Part | Checked by |
+|---|---|
+| `./studio find` and `get`: maps, land, satellite, photos, recordings, with licence and credits | by hand, used in `08_the_lake_that_vanished` |
+| `./studio review`: draft and 50 rules to Gemini and codex, scores kept per round | by hand, three rounds. Scores swing by a few points |
+| My Voice: name, permission, recording sentence by sentence, checks for short, quiet and noisy takes, delete | unit, click with an artificial tone. **Not with a real microphone** |
+| Speaking with the own voice (`voice/`, `pipeline/own_voice.py`) | **not run yet, the model is not installed** |

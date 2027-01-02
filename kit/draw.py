@@ -48,6 +48,7 @@ def from_scene(folder, at=.62, width=960):
         q = Path(q) / d.name; (q / 'audio').mkdir(parents=True)
         for f in ('scene.js', 'script.json', 'audio/timing.json', 'audio/shots.json', 'audio/voice.wav'):
             if (d / f).exists(): shutil.copy2(d / f, q / f)
+        if (d / 'material').exists(): shutil.copytree(d / 'material', q / 'material', ignore=shutil.ignore_patterns('.find', '*.wav'))      # photos and maps of ./studio get
         run = lambda *a: subprocess.run([sys.executable, str(root / 'pipeline/three_frames.py'), *map(str, a)], check=True, stdout=subprocess.DEVNULL, cwd=root, env={**os.environ, 'REEL_FORMAT': 'jpg'})
         shots = json.loads((q / 'audio/shots.json').read_text(encoding='utf-8')); pos = lambda n: at.get(n, at.get('*', .62)) if isinstance(at, dict) else at
         F = {s['name']: round((s['start'] + (s['end'] - s['start']) * pos(s['name'])) * fps) + 1 for s in shots}; run('build', q); run('frames', q / 'build/scene.three', q / 'o', round(100 * width / W), ','.join(map(str, sorted(set(F.values())))))

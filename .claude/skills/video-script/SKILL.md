@@ -33,7 +33,7 @@ A shot: `name, see, size (wide medium close detail), move, cut, why, at, sound, 
 - Read it aloud. Short sentences, one thought each. Contractions, no lecture.
 - Before a joke, a shock or a reveal: silence. The picture gets the punchline, not the voice.
 - Humour, after three rejected penguin jokes: the joke grows out of what the person wants, never a funny extra (hats, cameras, score cards). Nobody in the picture knows that it is funny. The voice never mentions or explains it. Hold the look too long. Same thing twice, the third time one small change. The last joke costs the person something. No slang, no memes.
-- Long calm shots and a few short fast ones, never all alike. Change the size at a cut.
+- One scene = ONE take, in one place, reused through the film. Shots are then stations of one camera path: `cut: "action"` between them, a real cut only when the film leaves the place. Write into `see` what somebody DOES, not only what is there. Hints of `check` about equal sizes and lengths are meant for cuts, ignore them inside a take.
 - Every cut that is not plain needs a reason in `why`: which movement, shape or sound carries over.
 - Give nearly every shot a sound (`./studio sounds`). One clear sound beats four.
 - Numbers only when people can picture them: "forty minutes", "a playing card on a basketball". NEVER km/h, bar, pressure or temperature figures in a story. The user calls that bullshit.

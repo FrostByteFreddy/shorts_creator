@@ -37,3 +37,7 @@ videos/*/scenes/*/out/
 videos/*/scenes/*/audio/
 videos/*/scenes/*/.studio/
 videos/*/scenes/*/feedback.json
+# photos and recordings of ./studio get: material/sources.json says where they come from
+videos/*/material/.find/
+videos/*/material/*.jpg
+videos/*/material/*.wav
