@@ -3,32 +3,20 @@
   {
    "id": 1,
    "since": "r03",
-   "what": "Rig falls at 7:25: the tower goes through the barge in front of it instead of hitting it"
-  },
-  {
-   "id": 6,
-   "since": "r03",
-   "what": "The switch box LOWER LEVEL stands freely in the tunnel like a button on a screen"
+   "what": "Rig falls at 7:25: the tower goes through the barge in front of it instead of hitting it",
+   "note": "r08: barge tilts and water splashes, still brushes past it"
   },
   {
    "id": 7,
    "since": "r04",
-   "what": "Barges fall into the hole and come up again stiffly, without spray"
-  },
-  {
-   "id": 8,
-   "since": "r03",
-   "what": "Small captions bottom left (source, our drawing) are too small to read"
+   "what": "Barges fall into the hole and come up again stiffly, without spray",
+   "note": "r08: spray and sinking added, still a little stiff"
   },
   {
    "id": 9,
    "since": "r04",
-   "what": "Rescued people in daylight move in the same rhythm, like copies"
-  },
-  {
-   "id": 13,
-   "since": "r07",
-   "what": "At 4:05 a loose third hand shows beside the man at the map"
+   "what": "Rescued people in daylight move in the same rhythm, like copies",
+   "note": "r08: clothes and poses differ, rhythm still similar"
   }
  ],
  "decided": [
@@ -79,6 +67,30 @@
    "since": "r04",
    "what": "At 2:34 the four people jump from beside the truck onto its load, nobody is seen climbing",
    "gone": "r06"
+  },
+  {
+   "id": 6,
+   "since": "r03",
+   "what": "The switch box LOWER LEVEL stands freely in the tunnel like a button on a screen",
+   "gone": "r08"
+  },
+  {
+   "id": 8,
+   "since": "r03",
+   "what": "Small captions bottom left (source, our drawing) are too small to read",
+   "gone": "r08"
+  },
+  {
+   "id": 13,
+   "since": "r07",
+   "what": "At 4:05 a loose third hand shows beside the man at the map",
+   "gone": "r08"
+  },
+  {
+   "id": 14,
+   "since": "r03",
+   "what": "At 2:20 the lever moves up and down by itself, the hand is below it",
+   "gone": "after r08"
   }
  ]
 }

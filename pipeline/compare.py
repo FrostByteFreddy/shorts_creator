@@ -45,10 +45,10 @@ def tiny(film):
     return [raw[i:i + 1296] for i in range(0, len(raw) - 1295, 1296)]
 
 
-def changed(a, b, least=4, pad=1.5):
-    """seconds [from, to] where two films of the same length look different. None = compare them whole"""
+def changed(a, b, least=25, dots=6, pad=1.5):
+    """seconds [from, to] where two films of the same length look different. None = compare them whole. dots = how many of the 1296 must differ: a small thing in a wide picture counts too"""
     if abs(len(a) - len(b)) > 1: return None
-    hit = [i / 2 for i, (x, y) in enumerate(zip(a, b)) if sum(abs(p - q) for p, q in zip(x, y)) / 1296 > least]; end = min(len(a), len(b)) / 2; out = []
+    hit = [i / 2 for i, (x, y) in enumerate(zip(a, b)) if sum(abs(p - q) > least for p, q in zip(x, y)) >= dots]; end = min(len(a), len(b)) / 2; out = []
     for s in hit:
         f, to = max(0, s - pad), min(end, s + .5 + pad)
         if out and f <= out[-1][1] + 1: out[-1][1] = to

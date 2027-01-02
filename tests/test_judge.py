@@ -34,6 +34,11 @@ class Compare(unittest.TestCase):
         self.assertIsNone(compare.changed(film, film[:150]))                                       # another length: whole
         self.assertIsNone(compare.changed(film, [w] * 200))
 
+    def test_small_change_in_a_wide_picture(self):
+        a = bytes(1296); small = bytes([80]) * 8 + bytes(1288); film = [a] * 200
+        self.assertEqual(compare.changed(film, film[:40] + [small] * 4 + film[44:]), [[18.5, 23.5]])
+        self.assertIsNone(compare.changed(film, [bytes([9]) * 1296] * 200))                        # noise of the copy is no change
+
     def test_odd_answers(self):
         self.assertEqual(compare.answers('**Whole** | **2** | x\nnonsense\nWATCH | 7 | x\nother | 1 | x'), {'whole': (2, 'x')})
         self.assertEqual(compare.verdict({}, said(whole=1)), {})
