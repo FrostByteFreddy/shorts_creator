@@ -1,0 +1,13 @@
+{"open": [
+ {"id": 1, "since": "r03", "what": "At 1:13 shoppers of the queue seem to stand on the shelf behind our human"},
+ {"id": 2, "since": "r04", "what": "At 2:08 the purple packet on the belt sticks out behind the head, as if it belonged to it"},
+ {"id": 3, "since": "r02", "what": "At 2:28 the groceries fly to the kitchen table instead of being put down"},
+ {"id": 4, "since": "r04", "what": "At 0:50 the MILK sign above the fridge is out of the picture"},
+ {"id": 5, "since": "r03", "what": "At 1:50 our human walks through other people on the way to till four"},
+ {"id": 6, "since": "r01", "what": "At 2:13 the eleven things are back in the arms at once, nobody sees them being picked up"}
+],
+"decided": ["The narrator says it and the human, never a name", "No country, no year: it is every supermarket", "Nobody explains the jokes", "Long takes, no additional cuts"],
+"gone": [
+ {"id": 7, "since": "r03", "what": "At 2:32 the gap for the milk and half of our human are cut off", "gone": "r04"},
+ {"id": 8, "since": "r01", "what": "The MILK note is upside down", "gone": "r02"}
+]}
