@@ -6,7 +6,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; D = Path(sys.argv[1]).resolve(); R = D / '.studio/reviews'; R.mkdir(parents=True, exist_ok=True)
 draft = sorted((D / '.studio/results').glob('draft-*/draft.mp4'), key=lambda p: p.stat().st_mtime)
 if not draft: raise SystemExit('error: there is no draft yet')
-O = R / (sys.argv[2] if len(sys.argv) > 2 else time.strftime('%m%d_%H%M')); see = O / 'see'; see.mkdir(parents=True, exist_ok=True); film = draft[-1]
+O = R / (sys.argv[2] if len(sys.argv) > 2 else time.strftime('%m%d_%H%M'))
+if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', sys.argv[2] if len(sys.argv) > 2 else 'x'): raise SystemExit('error: NAME may have letters, numbers, _ and -')
+see = O / 'see'; shutil.rmtree(see, ignore_errors=True); see.mkdir(parents=True, exist_ok=True); film = draft[-1]
 read = lambda f: json.loads((D / f).read_text(encoding='utf-8')); shots, lines = read('audio/shots.json'), read('audio/timing.json')['lines']
 def run(*a): subprocess.run(['ffmpeg', '-y', '-v', 'error', *map(str, a)], check=True)
 def asked(cmd, to, where):
@@ -18,10 +20,10 @@ W, H, every = 480, 270, [(s, k) for s in shots for k in (.08, .5, .93)]; tmp = O
 small = see / 'film.mp4'
 from concurrent.futures import ThreadPoolExecutor
 with ThreadPoolExecutor(6) as ex: list(ex.map(lambda q: run('-ss', round(q[1][0]['start'] + (q[1][0]['end'] - q[1][0]['start']) * q[1][1], 2), '-i', small, '-frames:v', 1, '-vf', f'scale={W}:{H}', '-q:v', 3, tmp / f'{q[0]:04d}.jpg'), enumerate(every)))
-pics = sorted(tmp.glob('*.jpg'))
+pics = [tmp / f'{i:04d}.jpg' for i in range(len(every))]                   # behind the end of the film there is no picture, its place stays empty
 for n in range(0, len(pics), 30):
     sheet = Image.new('RGB', (W * 3, (H + 18) * -(-len(pics[n:n + 30]) // 3)), '#111'); pen = ImageDraw.Draw(sheet)
-    for i, f in enumerate(pics[n:n + 30]): s, k = every[n + i]; x, y = i % 3 * W, i // 3 * (H + 18); sheet.paste(Image.open(f), (x, y + 18)); t = s['start'] + (s['end'] - s['start']) * k; pen.text((x + 5, y + 3), f'{int(t // 60)}:{t % 60:04.1f}  {s["name"]}', fill='#ffcc33')
+    for i, f in enumerate(pics[n:n + 30]): s, k = every[n + i]; x, y = i % 3 * W, i // 3 * (H + 18); f.exists() and sheet.paste(Image.open(f), (x, y + 18)); t = s['start'] + (s['end'] - s['start']) * k; pen.text((x + 5, y + 3), f'{int(t // 60)}:{t % 60:04.1f}  {s["name"]}', fill='#ffcc33')
     sheet.save(see / f'sheet_{n // 30 + 1}.jpg', quality=82)
 shutil.rmtree(tmp); stamp = lambda t: f'{int(t // 60)}:{t % 60:04.1f}'
 (see / 'text.md').write_text('# What is said\n' + '\n'.join(f'{stamp(l["start"])} {l["text"]}' for l in lines if l['text']) + '\n\n# Shots and their sounds\n' + '\n'.join(f'{stamp(s["start"])}-{stamp(s["end"])} {s["name"]}: {s.get("sound", "")}' for s in shots), encoding='utf-8'); shutil.copy(ROOT / 'docs/rating_rules.md', see / 'rules.md')
@@ -35,15 +37,27 @@ Q = f"""You are a strict editor for a documentary channel with millions of viewe
 6. KEEP: 3 things that must stay."""
 a = asked(['agy', '--mode', 'accept-edits', '--model', 'gemini-helium-high', '--add-dir', str(see), '-p', Q.format(what='film.mp4, sheet_*.jpg', how='Really watch film.mp4 from beginning to end, WITH its sound.')], O / 'gemini.md', see)
 c = asked(['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '-C', str(see), *[x for f in sorted(see.glob('sheet_*.jpg')) for x in ('-i', str(f))], '--', Q.format(what='sheet_*.jpg (three pictures of every shot, with times)', how='You cannot hear the film: judge rules 44 to 48 from the list of sounds and say "list" as time.')], O / 'codex.md', see)
+def table(t):                                                              # NUMBER | SCORE | time | proof, also with a list number in front, or NUMBER. SCORE | time | proof
+    out = {}
+    for l in t.splitlines():
+        m = re.match(r'\W*(\d{1,2})\W*\|\s*\**([012])\**\s*\|(.*)', l) or re.match(r'\W*\d{1,2}[.)]\s+(\d{1,2})\W*\|\s*\**([012])\**\s*\|(.*\|.*)', l) or re.match(r'\W*(\d{1,2})[.)]\**\s+\**([012])\**\s*\|(?!\s*\d+\s*\|.*\|)(.*)', l)
+        if m and 1 <= int(m[1]) <= 50: out[int(m[1])] = int(m[2]), m[3].strip()
+    return out
 end = time.time() + 540; got = {}
 for n, p in (('gemini', a), ('codex', c)):
     if p:
         try: p.wait(max(1, end - time.time()))
         except subprocess.TimeoutExpired: p.kill(); print(n, 'took too long')
-        t = (O / f'{n}.md').read_text(encoding='utf-8'); got[n] = {int(m[1]): (int(m[2]), m[3].strip()) for m in re.finditer(r'^\W*(?:\d{1,2}\.\s+(?=\d{1,2}\s*\|))?(\d{1,2})\W*\|\s*\**([012])\**\s*\|(.*)$', t, re.M) if 1 <= int(m[1]) <= 50}
+        t = table((O / f'{n}.md').read_text(encoding='utf-8', errors='replace'))
+        if t: got[n] = t
+        else: print(f'{n} gave no scores (exit code {p.poll()}), see {O / n}.md and .md.log')
 rules = {int(m[1]): m[2] for m in re.finditer(r'^(\d+)\. (.*)$', (ROOT / 'docs/rating_rules.md').read_text(encoding='utf-8'), re.M)}; names = list(got)
 out = ['| Rule | ' + ' | '.join(names) + ' |', '|---|' + '---|' * len(names)] + [f'| {n}. {r} | ' + ' | '.join(f'**{got[k][n][0]}** {got[k][n][1].replace("|", "/")}' if n in got[k] else '-' for k in names) + ' |' for n, r in rules.items()]
 sums = {k: (sum(v[0] for v in got[k].values()), len(got[k])) for k in names}; (O / 'table.md').write_text('\n'.join(out), encoding='utf-8')
-log = R / 'scores.json'; all = json.loads(log.read_text()) if log.exists() else {}; all[O.name] = {k: s for k, (s, n) in sums.items() if n == 50}; log.write_text(json.dumps(all, indent=1))
+log = R / 'scores.json'; new = {k: s for k, (s, n) in sums.items() if n == 50}
+try: old = json.loads(log.read_text(encoding='utf-8')) if log.exists() else {}
+except ValueError: log.replace(R / 'scores.broken.json'); old = {}; print('scores.json was broken, it is now scores.broken.json')
+if new: old[O.name] = new; log.write_text(json.dumps(old, indent=1), encoding='utf-8')
 print(O); [print(f'{k}: {s} of 100' + ('' if n == 50 else f' (only {n} rules answered)')) for k, (s, n) in sums.items()]
-print('lost points with both:'); [print(f'  {n}. {r}') for n, r in rules.items() if names and all and len(names) == 2 and sum(got[k].get(n, (2,))[0] for k in names) <= 2]
+if len(names) == 2: print('lost points with both:'); [print(f'  {n}. {r}') for n, r in rules.items() if all(got[k].get(n, (2,))[0] < 2 for k in names)]
+if (a or c) and not got: raise SystemExit('error: no reviewer gave scores')
