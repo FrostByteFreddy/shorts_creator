@@ -1,6 +1,6 @@
 ---
 name: video-script
-description: ALWAYS use `video-script` for `story.json`, `script.json`, shot lists and storyboards. ALWAYS use it before writing, rewriting or judging the story, script, shot list or storyboard of any video here, when the user asks for a video idea, says a video is boring, "mid", wacky or has no nice cuts or sounds, or sends "Please fill in the story" / "Please write the script" from the studio. Covers the eight types of scripts, beats, silence, cuts, sounds, and the checks.
+description: ALWAYS use `video-script` for `story.json`, `script.json`, shot lists and storyboards. ALWAYS use it before writing, rewriting or judging the story, script, shot list or storyboard of any video here, when the user asks for a video idea, says a video is boring, "mid", wacky or has no nice cuts or sounds, or sends "Please fill in the story" / "Please write the script" from the studio. Covers the nine types of scripts, beats, silence, cuts, sounds, and the checks.
 ---
 
 # Writing a video
@@ -16,7 +16,7 @@ This skill is about the files and the shot list. WHAT happens and why: `story-st
 4. Scenes, draft, final.
 
 ## Type first
-`app/formats.json` holds the eight types: story, experiment, mystery, explainer, documentary, eerie, product, reel. Each has its own questions, beats with shares, share of voice, longest talk, silence, and what ruins it. READ the entry before writing. Under 60 s the short beats count.
+`app/formats.json` holds the nine types: story, experiment, mystery, explainer, documentary, wildlife, eerie, product, reel. Each has its own questions, beats with shares, share of voice, longest talk, silence, and what ruins it. READ the entry before writing. Under 60 s the short beats count.
 If the user named no type, pick one, say why in one sentence, and go on.
 
 ## Story

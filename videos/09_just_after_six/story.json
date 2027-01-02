@@ -1,0 +1,53 @@
+{
+ "type": "wildlife",
+ "seconds": 170,
+ "brief": {
+  "animal": "Somebody who lives right above a supermarket and needs one carton of milk.",
+  "habitat": "The supermarket just after six, when everybody comes at once.",
+  "rules": "No basket for one thing. Never speak to the one who blocks the way. Do not be seen by people from work. Never run to the new till. Put the bar between the food.",
+  "left": "It came for milk. It goes home with eleven things, among them a candle, and without milk."
+ },
+ "ideas": [
+  "Follow one person who came down for milk and obeys every unwritten rule of the supermarket.",
+  "One till opens, and ten people walk very fast without running: the whole film is this one minute.",
+  "A whole day at the self-checkout, seen from the machine."
+ ],
+ "idea": "Somebody who lives right above a supermarket comes down for milk, obeys every unwritten rule of the place, and goes home with eleven things and no milk.",
+ "beats": [
+  {
+   "id": "habitat",
+   "link": "",
+   "what": "Dusk. Somebody in slippers comes down from the flat above the shop, with MILK on a note on the hand, and does not take a basket.",
+   "why": "It is only one thing, and the shop is right below.",
+   "change": "We know what it needs, and that it is sure of itself."
+  },
+  {
+   "id": "forage",
+   "link": "but",
+   "what": "The milk is at the far end. On the way things collect in its arms. Somebody blocks the aisle, so it takes the long way, and there are the candles.",
+   "why": "It would rather walk round than say excuse me.",
+   "change": "The arms are filling up, the milk is still far away."
+  },
+  {
+   "id": "meeting",
+   "link": "but",
+   "what": "In front of the milk stands somebody from work. It hides behind a tin of beans until that person comes closer, then it flees, away from the milk.",
+   "why": "Nobody wants to talk to people from work after six.",
+   "change": "It has eleven things, no basket, and has forgotten the milk."
+  },
+  {
+   "id": "herd",
+   "link": "therefore",
+   "what": "At the tills it picks the shortest queue, which does not move. Till four opens, everybody walks as fast as one can without running. It ends up last.",
+   "why": "Running would be rude, and nobody says so.",
+   "change": "It has paid, and refuses a bag."
+  },
+  {
+   "id": "home",
+   "link": "but",
+   "what": "Up the stairs, into the kitchen above the shop. It opens the fridge: no milk. It does not go back. It eats dry cereal by candlelight.",
+   "why": "The shop is one floor down and open until ten, but going back would mean it had been wrong.",
+   "change": "The useless candle is the only thing that helps."
+  }
+ ]
+}

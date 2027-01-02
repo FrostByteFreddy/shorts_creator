@@ -1,0 +1,10 @@
+{
+ "kind": "explainer",
+ "title": "Just after six",
+ "settings": {
+  "engine": "three",
+  "captions": false,
+  "width": 1920,
+  "height": 1080
+ }
+}

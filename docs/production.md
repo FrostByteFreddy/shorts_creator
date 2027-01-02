@@ -49,7 +49,7 @@ Derek Muller adds from his research: a clear explanation alone leaves wrong beli
 No proof found for: cutting every X seconds, loops helping the algorithm, exact hook seconds. We use them as habits, not as laws.
 
 ## What we built from it
-- **Types**, not one recipe: story, experiment, mystery, explainer, documentary, eerie, product, reel (`app/formats.json`). "Short" is a length: under 60 seconds each type has its own shorter list of beats. codex wanted it as a length, agy as a type of its own because six beats in 35 seconds turn to mush. Both are right this way.
+- **Types**, not one recipe: story, experiment, mystery, explainer, documentary, wildlife, eerie, product, reel (`app/formats.json`). "Short" is a length: under 60 seconds each type has its own shorter list of beats. codex wanted it as a length, agy as a type of its own because six beats in 35 seconds turn to mush. Both are right this way.
 - **Three approvals**: story, storyboard, draft. A film is cheap to change until the scenes are built.
 - **Silence, cuts and sounds are written**, next to the text, not added afterwards.
 - **Sound is measured against the voice**, so it can be heard.
