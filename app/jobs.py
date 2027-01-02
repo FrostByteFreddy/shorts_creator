@@ -80,7 +80,7 @@ def start(project, step, engine=None, frames=None, force=False, fresh=False):
                 break
             except FileExistsError:
                 t += .001
-        write_json(d / 'job.json', dict(id=id, project=project, title=p.title, step=step, label=TEXT[step][0], engine=engine, frames=frames, force=force, fresh=fresh, created=now(), gpu=step not in NO_GPU))
+        write_json(d / 'job.json', dict(id=id, project=project, title=p.title, step=step, label=TEXT[step][0], engine=engine, frames=frames, force=force, fresh=fresh, created=now(), gpu=step not in NO_GPU or step != 'story' and p.voice_on and str(p.script.get('voice')).startswith('own:')))    # the own voice needs most of the graphics card, so it waits like a render
         with open(d / 'log.txt', 'ab') as log:
             w = subprocess.Popen([sys.executable, '-m', 'app.jobs', id], cwd=ROOT, env={**tool_env(), 'STUDIO_ROOT': str(ROOT), 'PYTHONPATH': str(Path(__file__).resolve().parent.parent)}, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
         threading.Thread(target=w.wait, daemon=True).start()               # no zombies in a studio that runs for days
