@@ -4,7 +4,7 @@
   "see": "Dusk. A small supermarket, a flat with a dark window above it. The sliding doors open by themselves. A pigeon walks in",
   "size": "wide",
   "move": "follow",
-  "sound": "crickets soft, drag 1.2-1.9, drag 4.2-4.9",
+  "sound": "crickets soft, swish 1.2, swish 4.2",
   "space": "open",
   "cut": "action",
   "why": "Same take, the camera travels on",
@@ -28,7 +28,7 @@
   "see": "Close: on the back of the hand a yellow note, MILK. The person goes into the bright shop",
   "size": "close",
   "move": "follow",
-  "sound": "room, drag .2-.8",
+  "sound": "room, swish .2",
   "space": "hall",
   "cut": "action",
   "why": "Same take, the camera travels on",
@@ -40,7 +40,7 @@
   "see": "It stops at a tall stack of baskets, looks at it, and walks on",
   "size": "medium",
   "move": "follow",
-  "sound": "room, squeak 4.2",
+  "sound": "room",
   "space": "hall",
   "cut": "action",
   "why": "Same take, the camera travels on",
@@ -64,7 +64,7 @@
   "see": "It walks along the shelf. Crisps. A lemon. Olives. Cereal. Behind it the pigeon stands in front of the bread",
   "size": "medium",
   "move": "follow",
-  "sound": "room, rip 1.0, tick 2.2, clink 3.5, thud 4.7",
+  "sound": "room, thud 1.0, tick 2.2, clink 3.5, thud 4.7",
   "space": "hall",
   "cut": "action",
   "why": "Same take, the camera travels on",
@@ -160,7 +160,7 @@
   "see": "The one from work comes this way. Our human hurries off in the other direction and takes things from the shelf without looking",
   "size": "medium",
   "move": "follow",
-  "sound": "room, step .8, step 1.1, step 1.4, step 1.7, step 2.0, tick 1.5, rip 2.1, clink 2.7, tick 3.3",
+  "sound": "room, step .8, step 1.1, step 1.4, step 1.7, step 2.0, tick 1.5, thud 2.1, clink 2.7, tick 3.3",
   "space": "hall",
   "cut": "action",
   "why": "Same take, the camera travels on",
@@ -213,7 +213,7 @@
   "cut": "action",
   "why": "Same take, the camera travels on",
   "start": 91.987,
-  "end": 99.131
+  "end": 99.104
  },
  {
   "name": "bing",
@@ -224,8 +224,8 @@
   "space": "hall",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 99.131,
-  "end": 102.931
+  "start": 99.104,
+  "end": 102.904
  },
  {
   "name": "still",
@@ -236,32 +236,32 @@
   "space": "hall",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 102.931,
-  "end": 108.043
+  "start": 102.904,
+  "end": 108.016
  },
  {
   "name": "rush",
   "see": "Then all at once: stiff, very fast walking, from every queue to till four",
   "size": "wide",
   "move": "follow",
-  "sound": "feet .1-5, squeak 1.0, squeak 2.1, squeak 3.3",
+  "sound": "feet .1-5",
   "space": "hall",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 108.043,
-  "end": 113.443
+  "start": 108.016,
+  "end": 113.416
  },
  {
   "name": "rude",
   "see": "They line up at till four, breathing hard, looking straight ahead",
   "size": "medium",
   "move": "follow",
-  "sound": "room, squeak .5, breath 2.6",
+  "sound": "room, breath 2.6",
   "space": "hall",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 113.443,
-  "end": 117.984
+  "start": 113.416,
+  "end": 117.957
  },
  {
   "name": "order",
@@ -272,20 +272,20 @@
   "space": "hall",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 117.984,
-  "end": 124.051
+  "start": 117.957,
+  "end": 124.024
  },
  {
   "name": "bar",
   "see": "Its things lie on the belt. Then, with great care, it puts the little plastic bar between its food and the food of the stranger",
   "size": "close",
   "move": "follow",
-  "sound": "hum soft, drag .2-2.6, tick .6, tick 1.0, tick 1.4, tick 1.8, click 3.9",
+  "sound": "hum soft, tick 0.3, clink 0.75, thud 1.0, tick 1.3, thud 1.9, tick 2.2, click 3.85",
   "space": "hall",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 124.051,
-  "end": 129.051
+  "start": 124.024,
+  "end": 129.024
  },
  {
   "name": "safe",
@@ -296,20 +296,20 @@
   "space": "hall",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 129.051,
-  "end": 133.221
+  "start": 129.024,
+  "end": 133.194
  },
  {
   "name": "bag",
   "see": "All things in the arms again. The cashier holds up a bag. Our human shakes its head",
   "size": "medium",
   "move": "follow",
-  "sound": "room, rip .9",
+  "sound": "room, swish .9",
   "space": "hall",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 133.221,
-  "end": 137.821
+  "start": 133.194,
+  "end": 137.794
  },
  {
   "name": "stairs",
@@ -320,8 +320,8 @@
   "space": "open",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 137.821,
-  "end": 146.821
+  "start": 137.794,
+  "end": 146.794
  },
  {
   "name": "fridge",
@@ -332,8 +332,8 @@
   "space": "close",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 146.821,
-  "end": 155.221
+  "start": 146.794,
+  "end": 155.194
  },
  {
   "name": "ten",
@@ -344,8 +344,8 @@
   "space": "close",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 155.221,
-  "end": 161.88
+  "start": 155.194,
+  "end": 161.854
  },
  {
   "name": "cereal",
@@ -356,31 +356,31 @@
   "space": "close",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 161.88,
-  "end": 165.88
+  "start": 161.854,
+  "end": 165.854
  },
  {
   "name": "lit",
   "see": "A match. The candle burns, the room gets warm",
   "size": "close",
   "move": "follow",
-  "sound": "room soft, rip .2, fire .5-5 soft",
+  "sound": "room soft, swish .2, fire .5-5 soft",
   "space": "close",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 165.88,
-  "end": 171.077
+  "start": 165.854,
+  "end": 171.05
  },
  {
   "name": "end",
   "see": "Down below the doors open. The pigeon walks out with a piece of croissant. The doors close",
   "size": "wide",
   "move": "follow",
-  "sound": "crickets soft, drag .9-1.6, drag 4.3-5.0",
+  "sound": "crickets soft, swish .9, swish 4.3",
   "space": "open",
   "cut": "action",
   "why": "Same take, the camera travels on",
-  "start": 171.077,
-  "end": 176.677
+  "start": 171.05,
+  "end": 176.65
  }
 ]
