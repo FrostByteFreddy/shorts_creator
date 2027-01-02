@@ -23,7 +23,8 @@ def reference(voice, tone, to):
 def container(work, name):
     gpu = ['--device', 'nvidia.com/gpu=all', '-e', 'STUDIO_GPU=1'] if shutil.which('nvidia-smi') else []
     # --pull never: without the image Docker would look for this name on the internet and start whatever it finds there
-    return ['docker', 'run', '--rm', '--init', '--pull', 'never', '--name', name, '--network', 'none', '--read-only', '--tmpfs', '/tmp', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', *gpu, '--user', f'{os.getuid()}:{os.getgid()}', '-v', f'{work}:/work', IMAGE]
+    # exec in /tmp: the model compiles small helpers for the graphics card there and loads them
+    return ['docker', 'run', '--rm', '--init', '--pull', 'never', '--name', name, '--network', 'none', '--read-only', '--tmpfs', '/tmp:rw,exec,nosuid,nodev', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', *gpu, '--user', f'{os.getuid()}:{os.getgid()}', '-v', f'{work}:/work', IMAGE]
 def reason(said):
     """What the user can do about it, from what Docker or the container said."""
     low = said.lower()

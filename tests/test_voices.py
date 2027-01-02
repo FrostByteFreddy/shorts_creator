@@ -121,6 +121,7 @@ class Container(unittest.TestCase):
         a = self.calls()[-1]; self.assertEqual(a[0], 'run')
         for k, v in {'--network': 'none', '--pull': 'never', '--cap-drop': 'ALL', '--security-opt': 'no-new-privileges', '--user': f'{os.getuid()}:{os.getgid()}'}.items(): self.assertEqual(a[a.index(k) + 1], v)
         for k in ('--rm', '--init', '--read-only'): self.assertIn(k, a)
+        self.assertIn('exec', a[a.index('--tmpfs') + 1].split(':')[1].split(','))       # without it the model cannot load its compiled helpers
         self.assertEqual(a.count('-v'), 1)
 
     def test_rates_do_not_mix(self):
