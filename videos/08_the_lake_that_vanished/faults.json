@@ -6,26 +6,6 @@
    "what": "Rig falls at 7:25: the tower goes through the barge in front of it instead of hitting it"
   },
   {
-   "id": 2,
-   "since": "r04",
-   "what": "At 2:03 the camera passes a blank pale wall on the way to the electrician"
-  },
-  {
-   "id": 3,
-   "since": "r04",
-   "what": "At 2:37 a vertical purple block stands in the picture when the camera leaves the truck"
-  },
-  {
-   "id": 4,
-   "since": "r04",
-   "what": "The truck with the four rescued people drives away from the lift"
-  },
-  {
-   "id": 5,
-   "since": "r04",
-   "what": "Mud shoots out of the lift tower although the voice says air shaft"
-  },
-  {
    "id": 6,
    "since": "r03",
    "what": "The switch box LOWER LEVEL stands freely in the tunnel like a button on a screen"
@@ -44,21 +24,6 @@
    "id": 9,
    "since": "r04",
    "what": "Rescued people in daylight move in the same rhythm, like copies"
-  },
-  {
-   "id": 10,
-   "since": "r01",
-   "what": "At 3:07 the fallen rig lies sideways inside solid ground instead of in the water"
-  },
-  {
-   "id": 11,
-   "since": "r01",
-   "what": "From 3:07 barges slide over dry earth beside the funnel, above the water"
-  },
-  {
-   "id": 12,
-   "since": "r04",
-   "what": "At 2:34 the four people jump from beside the truck onto its load, nobody is seen climbing"
   }
  ],
  "decided": [
@@ -66,5 +31,49 @@
   "No captions of the spoken text",
   "The film says 'they say' about the deepest lake, because no survey proves it",
   "The cause stays open, because the report leaves it open"
+ ],
+ "gone": [
+  {
+   "id": 2,
+   "since": "r04",
+   "what": "At 2:03 the camera passes a blank pale wall on the way to the electrician",
+   "gone": "r05"
+  },
+  {
+   "id": 3,
+   "since": "r04",
+   "what": "At 2:37 a vertical purple block stands in the picture when the camera leaves the truck",
+   "gone": "r05"
+  },
+  {
+   "id": 4,
+   "since": "r04",
+   "what": "The truck with the four rescued people drives away from the lift",
+   "gone": "r05"
+  },
+  {
+   "id": 5,
+   "since": "r04",
+   "what": "Mud shoots out of the lift tower although the voice says air shaft",
+   "gone": "r05"
+  },
+  {
+   "id": 10,
+   "since": "r01",
+   "what": "At 3:07 the fallen rig lies sideways inside solid ground instead of in the water",
+   "gone": "r06"
+  },
+  {
+   "id": 11,
+   "since": "r01",
+   "what": "From 3:07 barges slide over dry earth beside the funnel, above the water",
+   "gone": "r06"
+  },
+  {
+   "id": 12,
+   "since": "r04",
+   "what": "At 2:34 the four people jump from beside the truck onto its load, nobody is seen climbing",
+   "gone": "r06"
+  }
  ]
 }
