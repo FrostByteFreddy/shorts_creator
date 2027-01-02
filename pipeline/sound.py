@@ -139,6 +139,7 @@ for name, a, b, g, where in sorted(LIST, key=lambda x: x[1]):
     if a >= T: print(f'WARNING sound: {name} at {a:.1f} s comes after the end'); continue
     if own:
         x = own_sound(own[n % len(own)]).copy(); x = x if b else x.mean(1)
+        if not b: y = np.concatenate([[0], np.cumsum(band(x, 70, 9000) ** 2)]); w = SR // 20; a = max(0, a - max(0, int((y[w:] - y[:-w]).argmax()) / SR + .02))   # a recording begins before its hit: the hit belongs on the time asked for
         if b: m = int((min(b, T) - a) * SR); x = np.concatenate([x] * (m // len(x) + 1))[:m]
     else:
         k = ax(max(.3, min(b, T) - a)) if b else None; x = globals()[name](r, k) if b else globals()[name](r)
@@ -175,7 +176,7 @@ air = band(np.random.default_rng(5).standard_normal(N), 90, 2200) if SHOTS else 
 fx *= db(-3 * duck)[:, None]; out = v + mu + fx + air[:, None]
 dull = []
 for name, i, n, long in told:
-    m = min(n, SR if long else SR // 5); a = float(np.sqrt((band(fx[i:i + m, 0], 120, 9000) ** 2).mean())) if m > 100 else 1; o = float(np.sqrt((band((v + mu)[i:i + m, 0], 120, 9000) ** 2).mean())) if m > 100 else 0
+    h = 0 if long else int(np.convolve(fx[i:i + n, 0] ** 2, np.ones(480), 'same').argmax()); i += max(0, h - 960); m = min(n, SR if long else SR // 5); a = float(np.sqrt((band(fx[i:i + m, 0], 120, 9000) ** 2).mean())) if m > 100 else 1; o = float(np.sqrt((band((v + mu)[i:i + m, 0], 120, 9000) ** 2).mean())) if m > 100 else 0
     if not long and a < o * db(-15): dull.append(f'{name} at {i / SR:.1f} s')
 if dull: print(f'WARNING sound: Hardly to be heard under voice and music: {", ".join(dull[:6])}' + (f' and {len(dull) - 6} more' if len(dull) > 6 else ''))
 RAW, TO = A / '.raw.wav', A / ('guide.wav' if GUIDE else 'mix.wav')

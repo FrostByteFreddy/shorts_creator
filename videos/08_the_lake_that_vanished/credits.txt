@@ -1,7 +1,7 @@
 Sounds: birds, water, metal, engines, steps, stones, switch, shovel, typewriter: recordings from BigSoundBank.com (CC0, no credit needed), cut by scripts/get_sounds.py. All others are made by pipeline/sound.py
 Music: made by pipeline/bed.py
 Voice: Kokoro, see LICENSES.md
-Everything in the picture is drawn by scene.js
+The pictures are drawn by scene.js, except the photos and maps listed below
 Sources of the facts: facts.md
 
 --- material (written by ./studio get) ---
