@@ -35,15 +35,15 @@ myvoice() {
 [ $MODE = voice ] && { voice; exit $BAD; }; [ $MODE = myvoice ] && { myvoice; exit $BAD; }
 # ---- questions first, answers go to config.env
 [ -f config.env ] && . ./config.env
-save() { printf '# written by ./setup.sh, change it any time\n# what you want to make, Claude reads this\nVIDEO_TYPE=%q\n# blender or unreal\nENGINE=%q\n# only for unreal: folder that contains Engine/\nUNREAL_ROOT=%q\n' "$VIDEO_TYPE" "$ENGINE" "$UNREAL_ROOT" >config.env; }
+save() { printf '# written by ./setup.sh, change it any time\n# what you want to make, Claude reads this\nVIDEO_TYPE=%q\n# blender, unreal or three\nENGINE=%q\n# only for unreal: folder that contains Engine/\nUNREAL_ROOT=%q\n' "$VIDEO_TYPE" "$ENGINE" "$UNREAL_ROOT" >config.env; }
 if [ $MODE = all ]; then
   echo "What kind of videos do you want to create?"
   echo "  1) Car reels          a car in a realistic scene, cut to a song"; echo "  2) Explainer videos   how a machine works, with voice and captions"; echo "  3) Product shots      one object, clean studio, slow camera"; echo "  4) Building tours     a flythrough of a house or room"; echo "  5) Type your own"
   while :; do read -rp "  Number, or several like 1 2 ${VIDEO_TYPE:+[keep: $VIDEO_TYPE]}: " a </dev/tty || exit 1; [ -z "$a" ] && [ -n "$VIDEO_TYPE" ] && break; N=""
     for x in ${a//,/ }; do case $x in 1) t="car reels";; 2) t="explainer videos";; 3) t="product shots";; 4) t="building tours";; 5) read -rp "  Describe it in your own words: " t </dev/tty;; *) N=""; t=""; echo "  Please type numbers from 1 to 5."; break;; esac; [ -n "$t" ] && N="${N:+$N, }$t"; done; [ -n "$N" ] && { VIDEO_TYPE=$N; break; }; done
   echo; echo "Which engine should render them?"
-  echo "  1) Blender   best picture, recommended$([[ $VIDEO_TYPE = *car* ]] && echo ', above all for cars')"; echo "  2) Unreal    much faster, loses some effects, needs Unreal Engine 5.8"
-  d=1; [ "$ENGINE" = unreal ] && d=2; read -rp "  Number [$d]: " a </dev/tty; case ${a:-$d} in 2) ENGINE=unreal;; *) ENGINE=blender;; esac
+  echo "  1) Blender   best picture, recommended$([[ $VIDEO_TYPE = *car* ]] && echo ', above all for cars')"; echo "  2) Unreal    much faster, loses some effects, needs Unreal Engine 5.8"; echo "  3) three.js  flat, drawn explainers and films, very quick, not for cars"
+  d=1; [ "$ENGINE" = unreal ] && d=2; [ "$ENGINE" = three ] && d=3; read -rp "  Number [$d]: " a </dev/tty; case ${a:-$d} in 2) ENGINE=unreal;; 3) ENGINE=three;; *) ENGINE=blender;; esac
   if [ $ENGINE = unreal ]; then [ -z "$UNREAL_ROOT" ] && [ -n "$UE_GUESS" ] && [ -x "$UE_GUESS/$UE_BIN" ] && UNREAL_ROOT=$UE_GUESS; while [ ! -x "$UNREAL_ROOT/$UE_BIN" ]; do read -rp "  Folder of Unreal Engine (the one that contains Engine/), empty = use Blender: " UNREAL_ROOT </dev/tty; UNREAL_ROOT=${UNREAL_ROOT/#\~/$HOME}; [ -z "$UNREAL_ROOT" ] && { ENGINE=blender; break; }; done; fi
   save; echo; echo "Saved in config.env. Now the tools."; echo
 fi

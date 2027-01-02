@@ -26,7 +26,7 @@ Last full pass: 30 December 2026. Update this when a part is added, or when a ch
 
 | Part | Checked by |
 |---|---|
-| Six types of scripts, long and short beats; an old video can get a story | unit |
+| Eight types of scripts, long and short beats; an old video can get a story | unit |
 | Story page: type, length, answers, idea, beats, switching the type keeps the answers, save | unit, click |
 | Order Story, Storyboard, Draft is locked until approved | unit, click (in a separate test studio) |
 | Pictures, cuts and sounds next to the text, silence, wrong input is explained | unit, click |

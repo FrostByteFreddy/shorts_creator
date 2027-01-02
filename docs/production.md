@@ -5,6 +5,8 @@ Collected 30 December 2026. "Strong" = study or official page, "practice" = what
 Measured on "What if you fell through the Earth", first version: the voice talks 81 % of the time, longest pause 1.2 s, sound effects 27 dB below the voice (nobody hears them), 34 shots of 4.4 s on average, one picture per sentence. The facts came first, the story never.
 
 ## What we take from others
+Newer than this table: explainers and films are long takes in one place (`flat-visuals`, part 5). What it says about cuts counts only where a film leaves the place, and for car reels.
+
 | Finding | How sure | What we do with it | Source |
 |---|---|---|---|
 | Join scenes with "but" or "therefore". "And then" between two scenes means one of them is dead: change or cut it | practice (Parker and Stone, NYU 2011) | every beat names its link to the one before | [Story Flint](https://www.storyflint.com/dives/but-therefore-test), [Storytelling Edge](https://storytellingedge.substack.com/p/the-golden-rule-of-storytelling-according) |

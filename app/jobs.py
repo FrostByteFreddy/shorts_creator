@@ -99,9 +99,9 @@ def skip_wait(id):
 
 
 def foreign_renders():
-    """Blender or Unreal renders the studio did not start."""
+    """Blender or Unreal renders the studio did not start. One -o per column and ww: the ps of a Mac reads "pid=,ppid=" as a title and cuts long lines."""
     try:
-        out = subprocess.run(['ps', '-axo', 'pid=,ppid=,args='], capture_output=True, text=True, timeout=5).stdout
+        out = subprocess.run(['ps', '-axww', '-o', 'pid=', '-o', 'ppid=', '-o', 'args='], capture_output=True, text=True, timeout=5).stdout
     except (OSError, subprocess.TimeoutExpired):
         return []
     rows = {}
@@ -113,7 +113,7 @@ def foreign_renders():
     for pid, (parent, args) in rows.items():
         first = args.split()
         name = os.path.basename(first[0]).lower()
-        if not (name.startswith('blender') and any(x in ('-b', '--background') for x in first[1:]) or name.startswith('unrealeditor') and '-game' in first):
+        if not (name.startswith('blender') and any(x in ('-b', '--background') for x in first[1:]) or (name.startswith('unrealeditor') or '/MacOS/UnrealEditor ' in args) and '-game' in first):      # on a Mac it lies in "Epic Games", with a space
             continue
         q, ours = parent, False
         while q in rows and q > 1:
@@ -215,7 +215,7 @@ class Worker:
         for sig, wait in ((signal.SIGTERM, 12), (signal.SIGKILL, 5)):       # the whole group: a script must not restart its renderer
             try:
                 os.killpg(c.pid, sig)
-            except ProcessLookupError:
+            except (ProcessLookupError, PermissionError):                  # a Mac says "not permitted" when it has just ended by itself
                 break
             try:
                 c.wait(wait)

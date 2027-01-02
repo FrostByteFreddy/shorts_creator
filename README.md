@@ -20,7 +20,7 @@ claude
 `./setup.sh` asks two questions, then checks what you have and asks before it installs anything:
 
 1. **What kind of videos?** Car reels, explainer videos, product shots, building tours, or your own idea
-2. **Blender or Unreal?**
+2. **Blender, Unreal or three.js?**
 
 The answers are saved in `config.env`, and Claude reads them. Run it again to change them. `./setup.sh check` only looks. Car reels and explainers come with a finished example; the others Claude builds from scratch with you.
 
@@ -62,6 +62,8 @@ Mac:
 ```bash
 brew install --cask blender
 ```
+Blender from blender.org in `/Applications` is found too.
+
 Linux: download it from [blender.org](https://www.blender.org/download/), unpack it, then:
 ```bash
 mkdir -p ~/.local/bin && ln -s /path/to/blender-folder/blender ~/.local/bin/blender
@@ -101,7 +103,7 @@ Mac: install Unreal Engine 5.8 with the Epic Games Launcher from [unrealengine.c
 
 Scenes for these two are always built in Blender. The engine decides who renders the frames.
 
-Simple, non-realistic explainer scenes can also be drawn with three.js (`ENGINE=three`, installed by `./setup.sh`). Measured on one stickman scene of 430 frames at 960 x 540: 15 seconds for the draft instead of 2 min 31 s with Blender. It needs its own scene file (`scene.js`) and a Chromium-type browser.
+Explainers and films that look drawn are made with three.js (`ENGINE=three`, installed by `./setup.sh`). Measured on one stickman scene of 430 frames at 960 x 540: 15 seconds for the draft instead of 2 min 31 s with Blender. It needs its own scene file (`scene.js`) and a Chromium-type browser.
 
 | | Blender (default) | Unreal |
 |---|---|---|
@@ -112,7 +114,7 @@ Simple, non-realistic explainer scenes can also be drawn with three.js (`ENGINE=
 | Realistic car scene | made for it | car, cameras and movement arrive correctly, but rock, road and snow come out in one plain colour. Needs work by hand in Unreal |
 | Good for | realistic car reels, best final picture | explainers, fast drafts |
 
-Switch in `config.env` (`ENGINE=blender` or `ENGINE=unreal`), or for one run:
+Switch in `config.env` (`ENGINE=blender`, `unreal` or `three`), or for one run:
 ```bash
 ENGINE=unreal ./reel 02_tower_crane draft
 ```
@@ -151,7 +153,7 @@ In the script every line can have pictures, a kind of cut and sounds next to it.
 ```
 The video lands in `videos/02_tower_crane/out/`. If a render stops halfway, start it again: it continues.
 
-A new video is a new folder in `videos/` with `script.json`, `facts.md` and `scene.py`. Ask Claude, or copy the crane.
+A new video is a new folder in `videos/` with `script.json`, `facts.md` and `scene.py` (Blender) or `scene.js` (three.js). Ask Claude, or copy the crane.
 
 ## Car reels
 
