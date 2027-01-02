@@ -61,7 +61,7 @@ for n, p in (('gemini', a), ('codex', c)):
         if t: got[n] = t
         else: print(f'{n} gave no scores (exit code {p.poll()}), see {O / n}.md and .md.log')
 shutil.rmtree(away, ignore_errors=True)
-rules = {int(m[1]): m[2] for m in re.finditer(r'^(\d+)\. (.*)$', (ROOT / 'docs/rating_rules.md').read_text(encoding='utf-8'), re.M)}; names = list(got)
+rules = {int(m[1]): m[2] for m in re.finditer(r'^(\d+)\. (.*)$', (ROOT / 'docs/rating_rules.md').read_text(encoding='utf-8').split('\n## How a round')[0], re.M)}; names = list(got)
 out = ['| Rule | ' + ' | '.join(names) + ' |', '|---|' + '---|' * len(names)] + [f'| {n}. {r} | ' + ' | '.join(f'**{got[k][n][0]}** {got[k][n][1].replace("|", "/")}' if n in got[k] else '-' for k in names) + ' |' for n, r in rules.items()]
 sums = {k: (sum(v[0] for v in got[k].values()), len(got[k])) for k in names}; (O / 'table.md').write_text('\n'.join(out), encoding='utf-8')
 log = R / 'scores.json'; new = {k: s for k, (s, n) in sums.items() if n == 50}
