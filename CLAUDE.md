@@ -34,6 +34,7 @@ Makes vertical videos (1080x1920, 30 fps) by script: car reels cut to music, and
 - Lines of the script can carry shots: picture, size, cut, sound. Times come from `pipeline/shots.py`, so storyboard, scene and sound always fit. Silence is a line without text.
 - Real material (maps, satellite, photos, recordings) without accounts: `./studio find` and `get`, sources and licences in `docs/material.md`. Anything not on that list: ask first.
 - `./studio review VIDEO` gives a draft to Gemini and codex with the 50 rules of `docs/rating_rules.md`. codex sees only stills and hears nothing.
+- The sum of the 50 rules swings by itself. Whether a round helped is decided by `./studio compare VIDEO OLD NEW` (blind, both orders), `./studio viewer VIDEO` (questions in `quiz.json`) and the list `faults.json`. One big change per round, go back if it does not win.
 - Explainers and films: one scene is ONE long take in one place that is reused, people and things act in it (`flat-visuals`, part 5). Only car reels are cut to the music.
 - The user's own voice: menu Edit, My Voice. Recordings stay in `assets/voices/` on this PC. The model runs in a container without network, `./setup.sh myvoice` loads about 9 GB, so ask first. Only the speaker's own voice, or with their permission.
 - Music without a song: `"bed"` in `script.json`, made by `pipeline/bed.py`, follows moods per shot.

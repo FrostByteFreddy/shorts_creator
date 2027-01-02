@@ -78,6 +78,7 @@ One reviewer wanted quotas: four kinds of shots, silence twice, four sounds a mi
 3. All shots rough, three pictures each on one sheet. Look at it as if it were somebody else's.
 4. Cold reader for the text (`story-structure`).
 5. Draft to both reviewers with `./studio review VIDEO` (50 rules, `docs/rating_rules.md`). The same complaint from both = a habit: write it down here.
+6. Next round: ONE habit, changed in all shots, never a list of single comments. Keep it only if `./studio compare VIDEO OLD NEW` is won, and `./studio viewer VIDEO` understands no less. Otherwise go back. Faults stay in `faults.json` until they are gone. Why: `docs/rating_rules.md`, last part.
 The storyboard may show the real pictures: `PICTURES = from_scene(Path(__file__).parent)` from `kit/draw.py`.
 
 ## Toolkit `kit/flat.js`   (`import { ... } from '/files/flat.js'`, x right, z up, bigger y = further back)

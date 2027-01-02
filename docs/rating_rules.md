@@ -66,3 +66,11 @@ Every rule gets 0 (broken), 1 (half) or 2 (kept), with a time as proof. Sum = po
 ## The whole
 49. No fault pulls one out: flicker, cut-off words, limbs through things, sound cut short, things that were elsewhere before.
 50. One would tell a friend about it, and can say in one sentence what one remembers.
+
+## How a round leads somewhere
+Learned on the lake film: four rounds, every complaint worked on, and the sum stayed between 68 and 77. From one round to the next 12 to 15 of the 50 marks changed by themselves, and the two reviewers gave the same mark on only 28 to 34 rules. Ticking off single comments moves the sum less than that noise. So the sum only says "good draft" or "not yet". Whether a round was worth it, three other things decide:
+1. **Faults that stay.** `videos/ID/faults.json` holds every real fault with a number until it is gone. Both reviewers must say about each one: gone, half or still, with time and proof. Look yourself before you strike one out. `decided` = what the user wants like this, nobody complains about it again.
+2. **A viewer who answers.** `./studio viewer VIDEO`: somebody sees the film once and answers the same questions every round (`quiz.json`). Two are traps the film never tells. A wrong answer names the sentence or picture that does not work.
+3. **Old against new, blind.** `./studio compare VIDEO OLD NEW`: both films without names, in both orders. Only what wins twice counts. Did the new one not win? Go back to the old one and try something else. The same round twice tests the judge.
+
+One BIG change per round, one habit in all shots, never thirty small ones: otherwise nobody knows what helped.
