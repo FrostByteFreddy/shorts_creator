@@ -13,6 +13,10 @@
 ./studio new VIDEO car|reel|explainer|film [--title T] [--from OTHER] [--no-voice] [--type story|experiment|mystery|explainer|documentary|eerie|product|reel] [--seconds N]      car = the RS6, reel = small starter with cubes
 ./studio check VIDEO          what a program can say about story and script: silence, rhythm, cuts, sounds, numbers
 ./studio sounds               sounds a shot can have
+./studio find VIDEO photo|audio "WORDS"      free photos and recordings, a list with licences
+./studio get VIDEO photo|audio NAME NUMBER   one from that list -> videos/VIDEO/material/
+./studio get VIDEO map|satellite NAME LAT LON KM   |   ./studio get VIDEO world NAME W S E N
+./studio review VIDEO [NAME]  agy and codex rate the newest draft with the 50 rules of docs/rating_rules.md
 ./studio delete VIDEO         moves it to .studio/trash"""
 import argparse, os, subprocess, sys, time
 from . import feedback, jobs, story

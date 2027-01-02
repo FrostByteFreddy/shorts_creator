@@ -17,6 +17,8 @@ Last full pass: 30 December 2026. Update this when a part is added, or when a ch
 | Explainer without a voice | cubes |
 | Explainer with voice and captions | by hand with `02_tower_crane` |
 | Beat check | cubes (cuts on a kick at 480 BPM) |
+| Real material (`find`, `get`): licences, credits, broken answers, names | unit (invented answers, no internet) |
+| Two reviewers (`review`): tables, sums, older rounds, one missing | unit (stand-ins for agy and codex) |
 | three.js scenes: draft, same picture every time, a scene can switch between Blender and three.js | unit, cubes, click (`05_what_if_you_fell_through_the_earth`) |
 | Unreal through the studio (cube reel: look and draft) | by hand, 30 December 2026 |
 | The complete RS6 reel through the studio | **not checked yet**: every building step ran, the renders did not |
