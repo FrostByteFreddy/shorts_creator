@@ -19,6 +19,14 @@ class Compare(unittest.TestCase):
     def test_one_order_alone_is_no_win(self):
         self.assertEqual(compare.verdict(said(whole=2), said())['whole'], 'same')
 
+    def test_copies_of_one_film_differ(self):
+        import shutil, subprocess, tempfile
+        if not shutil.which('ffmpeg'): self.skipTest('no ffmpeg')
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t); subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc=d=1:s=320x180', '-f', 'lavfi', '-i', 'sine=d=1', str(t / 'a.mp4')], check=True)
+            compare.copy(t / 'a.mp4', t / '1.mp4', 22); compare.copy(t / 'a.mp4', t / '2.mp4', 23)
+            self.assertNotEqual((t / '1.mp4').read_bytes(), (t / '2.mp4').read_bytes())
+
     def test_odd_answers(self):
         self.assertEqual(compare.answers('**Whole** | **2** | x\nnonsense\nWATCH | 7 | x\nother | 1 | x'), {'whole': (2, 'x')})
         self.assertEqual(compare.verdict({}, said(whole=1)), {})

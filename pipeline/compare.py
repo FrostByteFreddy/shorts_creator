@@ -1,11 +1,13 @@
 """./studio compare VIDEO OLD NEW     two reviewed rounds against each other, blind: Gemini (agy) sees film 1 and film 2, twice, the second time in the other order.
 Only what wins in BOTH orders counts, everything else is "no difference". The films come from .studio/reviews/NAME/see/film.mp4. -> .studio/reviews/compare_OLD_NEW.json
-OLD and NEW may be the same round: then an honest judge says "same" nearly everywhere. That tests the judge, not the film."""
+OLD and NEW may be the same round: then an honest judge says "same" nearly everywhere. That tests the judge, not the film.
+Both films are encoded anew and differently each time: the first judge compared checksums instead of watching."""
 import json, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 ASK = dict(watch='Which one would you rather keep watching to the end?', clear='In which one does somebody who sees it once understand better what happened and why?', alive='In which one do people and things act more, instead of standing still?',
            sound='Which one sounds better: voice easy to follow, sounds that fit, music, quiet moments?', trust='In which one do you believe the facts more?', faults='Which one has FEWER visible mistakes (things cut off, jumping, going through each other, empty pictures)?', whole='All in all, which one is the better film?')
 Q = """In this folder are two versions of the same documentary, 1.mp4 and 2.mp4. Really watch both from beginning to end, with sound. You do not know which is older, and it does not matter. The numbers mean nothing.
+Judge with your eyes and ears only: comparing the files themselves (checksums, sizes, pixel by pixel) is not allowed.
 Judge what is on the screen and in the sound, not what you suspect was intended. If you see no clear difference, say 0: that is a good answer, guessing is not. Change no files.
 Answer with exactly one line per question and nothing else:
 WORD | 1, 2 or 0 | the strongest proof, with the time in both films, at most 25 words
@@ -34,6 +36,10 @@ def verdict(one, two):
     return out
 
 
+def copy(film, to, quality):
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(film), '-map_metadata', '-1', '-vf', 'scale=960:-2', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', str(quality), '-c:a', 'aac', '-b:a', f'{100 + quality}k', str(to)], check=True)
+
+
 def main(d, old, new):
     R = Path(d).resolve() / '.studio/reviews'
     for n in (old, new):
@@ -42,7 +48,7 @@ def main(d, old, new):
     with tempfile.TemporaryDirectory(prefix='compare_') as tmp:            # a neutral folder, its name says nothing
         jobs = []
         for i, (a, b) in enumerate(((old, new), (new, old))):
-            w = Path(tmp) / f'c{i}'; w.mkdir(); shutil.copy(R / a / 'see/film.mp4', w / '1.mp4'); shutil.copy(R / b / 'see/film.mp4', w / '2.mp4')
+            w = Path(tmp) / f'c{i}'; w.mkdir(); copy(R / a / 'see/film.mp4', w / '1.mp4', 22 + i); copy(R / b / 'see/film.mp4', w / '2.mp4', 23 - i)
             jobs.append((subprocess.Popen(['agy', '--mode', 'accept-edits', '--model', 'gemini-helium-high', '--add-dir', str(w), '-p', Q], cwd=w, stdin=subprocess.DEVNULL, stdout=open(w / 'out.md', 'w'), stderr=subprocess.DEVNULL), w / 'out.md'))
         end, said = time.time() + 900, []
         for p, f in jobs:
@@ -51,7 +57,7 @@ def main(d, old, new):
             said.append(f.read_text(encoding='utf-8', errors='replace'))
     one, two = map(answers, said); v = verdict(one, two)
     (R / f'compare_{old}_{new}.json').write_text(json.dumps(dict(old=old, new=new, verdict=v, old_first=said[0], new_first=said[1]), indent=1, ensure_ascii=False), encoding='utf-8')
-    if not v: raise SystemExit('error: the judge gave no usable answer')
+    if not v: raise SystemExit('error: the judge did not answer usably in both orders, and one order alone does not count. Try again')
     for k, q in ASK.items():
         if k in v: print(f'{ {"new": new, "old": old, "same": "no difference"}[v[k]]:14} {q}' + ('' if one[k][0] and two[k][0] and v[k] != 'same' or not (one[k][0] or two[k][0]) else '   (the two orders disagree)'))
     print('KEEP:', new if v.get('whole') == 'new' else f'{old}, the new one did not clearly win')
