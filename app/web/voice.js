@@ -1,8 +1,7 @@
 // My Voice: read sentences, one at a time, so that films can speak like you. Records plain sound (no compression, no noise filter), the studio checks every take.
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
-let V, D, me, at = null, mic, take = null, sound, busy = false, problem = '', mics = [], chosen = localStorage.voiceMic || ''
-const api = async (name, body) => { const r = await fetch('/api/' + name, body instanceof Blob ? { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), d = await r.json(); if (!r.ok) throw Error(d.error); return d }
-const load = async () => { const r = await fetch('/api/voice'), d = await r.json(); if (!r.ok) throw Error(d.error); V = d; me = V.voices.find(v => v.id === me?.id) || V.voices[0] || null }
+let api, get, V, D, me, at = null, mic, take = null, sound, busy = false, problem = '', mics = [], chosen = localStorage.voiceMic || ''
+const load = async () => { V = await get('/api/voice'); me = V.voices.find(v => v.id === me?.id) || V.voices[0] || null }
 const key = (t, i) => `${t.id}-${i}`, all = () => V.tones.flatMap(t => t.lines.map((text, i) => ({ k: key(t, i), t, i, text }))), now = () => all().find(x => x.k === at), clip = k => me.clips[k], good = k => clip(k) && !clip(k).notes.length
 const nextOpen = k => { const a = all(), i = a.findIndex(x => x.k === k); return [...a.slice(i + 1), ...a.slice(0, i + 1)].find(x => !good(x.k))?.k || null }
 
@@ -29,7 +28,7 @@ async function record() {
   try { me = await api(`voice_clip?id=${me.id}&key=${t.k}`, wav(t.parts, rate)); V.voices = V.voices.map(v => v.id === me.id ? me : v); if (good(t.k) && at === t.k) { const n = nextOpen(at); if (n) at = n } } catch (e) { problem = e.message }
   busy = false; draw()
 }
-const play = url => { sound?.pause(); sound = new Audio(`/voice/${me.id}/${url}.wav?${Date.now()}`); sound.play().catch(() => 0) }
+const play = url => { sound?.pause(); sound = new Audio(`/voice/${me.id}/${url}.wav?${Date.now()}`); sound.play().catch(e => { if (e.name !== 'AbortError') { problem = 'This recording cannot be played.'; draw() } }) }
 
 // ---- the window
 const dots = t => `<span class="vdots">${t.lines.map((_, i) => { const k = key(t, i), c = clip(k); return `<button type="button" data-v="to" data-k="${k}" class="${c ? c.notes.length ? 'redo' : 'done' : ''} ${k === at ? 'on' : ''}" aria-label="${t.label}, sentence ${i + 1}${c ? c.notes.length ? ', read it again' : ', good' : ''}"></button>` }).join('')}</span>`
@@ -66,8 +65,8 @@ const doing = {
   gone: async () => { await api('voice_delete', { id: me.id }); me = null; await load(); page = me ? 'list' : 'new'; draw() },
   try: async () => { const text = D.querySelector('#vtext').value, tone = D.querySelector('#vtone').value; busy = true; draw(); try { await api('voice_try', { id: me.id, tone, text }); play('try') } finally { busy = false; draw(); D.querySelector('#vtone').value = tone } },
 }
-export async function openVoice(dialog) {
-  problem = ''; busy = false; D = dialog('<p>One moment …</p>', 'voice'); await load(); page = me ? 'list' : 'new'; draw()
+export async function openVoice(dialog, post, read) {                        // both from app.js: they wait while the studio starts again
+  api = post; get = read; problem = ''; busy = false; D = dialog('<p>One moment …</p>', 'voice'); await load(); page = me ? 'list' : 'new'; draw()
   const click = async e => { const b = e.target.closest('[data-v]'); if (!b || b.disabled) return; e.stopPropagation(); if (b.dataset.v !== 'rec') problem = ''; try { await doing[b.dataset.v](b) } catch (x) { problem = x.message; draw() } }
   const change = async e => { if (e.target.id === 'vpick') { me = V.voices.find(v => v.id === e.target.value); draw() } if (e.target.id === 'vmic') { chosen = localStorage.voiceMic = e.target.value; close(); try { await open() } catch (x) { problem = x.message } draw() } }
   const press = e => { if (page === 'read' && e.code === 'Space' && !/SELECT|TEXTAREA|INPUT/.test(e.target.tagName)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) record() } }, lift = e => { if (page === 'read' && e.code === 'Space' && e.target.tagName === 'BUTTON') e.preventDefault() }

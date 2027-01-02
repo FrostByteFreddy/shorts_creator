@@ -1,5 +1,5 @@
 """The web server. Only reachable from this PC, and only with the key that ./studio puts into the link."""
-import hmac, json, mimetypes, os, re, secrets, shutil, subprocess, sys, threading, time, unicodedata, webbrowser
+import hashlib, hmac, json, mimetypes, os, re, secrets, shutil, subprocess, sys, threading, time, unicodedata, webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -176,8 +176,26 @@ def card(id):
         return dict(id=id, title=id, kind='broken', error=str(e), dots=[], notes=0, missing=0)
 
 
+_web = {}
+
+
+def web_code():
+    """Sign of the files the page is made of. The page compares it with the one it was loaded with, and so notices that it is old."""
+    try:
+        files = sorted(f for f in WEB.iterdir() if f.is_file() and not f.name.startswith('.'))
+        state = tuple((f.name, s.st_size, s.st_mtime_ns) for f in files for s in [f.stat()])
+        if _web.get('state') != state:
+            h = hashlib.sha256()
+            for f in files:
+                h.update(f.name.encode() + b'\0' + f.read_bytes() + b'\0')
+            _web.update(state=state, code=h.hexdigest()[:16])
+    except OSError:                                                        # a file is being replaced right now, the next look finds it
+        pass
+    return _web.get('code', '')
+
+
 def snapshot(project, monitor):
-    out = dict(projects=[card(i) for i in all_ids()], cast=[card(i) for i in cast_ids()], jobs=[job_view(j) for j in jobs.active()], system=monitor.get(), defaults=st.merged(None, None)[0], defaults_own=st.user_defaults(), now=now())
+    out = dict(code=web_code(), projects=[card(i) for i in all_ids()], cast=[card(i) for i in cast_ids()], jobs=[job_view(j) for j in jobs.active()], system=monitor.get(), defaults=st.merged(None, None)[0], defaults_own=st.user_defaults(), now=now())
     if project:
         try:
             out['project'] = project_view(project)
@@ -514,7 +532,10 @@ class Handler(BaseHTTPRequestHandler):
             b = b'<!doctype html><meta charset=utf-8><title>Shorts Studio</title><body style="font:16px system-ui;background:#111;color:#ddd;padding:4rem"><h1>Please open the link from the terminal</h1><p>Type <b>./studio</b> in the project folder. It opens this page with your personal key.'
             return self.head(403, 'text/html; charset=utf-8', len(b)) or self.wfile.write(b)
         if path == '/':
-            return self.file(WEB / 'index.html', cache=False)
+            code = web_code()                                              # taken before the page is read: if a file changes in between, the page counts as old, never as new
+            b = (WEB / 'index.html').read_text(encoding='utf-8').replace('<html lang="en">', f'<html lang="en" data-code="{code}">', 1).encode()
+            self.head(200, 'text/html; charset=utf-8', len(b), (('Cache-Control', 'no-store'),))
+            return self.wfile.write(b) if self.command != 'HEAD' else None
         if path.startswith('/static/'):
             return self.file(WEB / os.path.basename(path), cache=False)
         if path == '/api/setup':

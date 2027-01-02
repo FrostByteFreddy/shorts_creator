@@ -4,7 +4,7 @@ import { storyForm, readStory, shotRow, shotList, beatPick, readLine, refresh, l
 const READ = ['story', 'script']                                            // written, not made
 const $ = s => document.querySelector(s), esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 const shown = new Map(), ui = { project: null, step: null, tab: 'details', result: null, compare: null, dirty: false, tool: 'select', zoom: 0, hide: {}, open: [], log: { job: null, at: 0, text: '' } }
-let S = {}, setup = null, source = null, peaks = { key: null }, storage = null, clockGap = 0, gone = false
+let S = {}, setup = null, source = null, peaks = { key: null }, storage = null, clockGap = 0, gone = 0, denied = false, pending = 0
 const put = (sel, html, fresh) => { if (shown.get(sel) === html) return false; shown.set(sel, html); const e = $(sel); if (fresh) e.innerHTML = html; else { const t = document.createElement('template'); t.innerHTML = html; morph(e, t.content) } return true }
 function morph(a, b) {                                                     // change only what is different, so nothing flashes, loses focus or scrolls away
   const old = [...a.childNodes], now = [...b.childNodes]
@@ -38,20 +38,67 @@ const jobOf = id => P()?.jobs.find(j => j.step === id && ['starting', 'waiting',
 const sound = r => r?.files.find(f => f.endsWith('.wav'))
 const video = r => r?.files.find(f => f.endsWith('.mp4'))
 
-function toast(text, bad) { const t = document.createElement('div'); t.className = 'toast' + (bad ? ' err' : ''); t.textContent = text; $('#toasts').append(t); setTimeout(() => t.remove(), bad ? 12000 : 4500) }
-async function api(name, body) {
-  const r = await fetch('/api/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), d = await r.json().catch(() => ({ error: 'The studio did not answer.' }))
-  if (!r.ok) throw Object.assign(Error(d.error || 'That did not work.'), { code: r.status })
-  return d
+function toast(text, bad) { if (bad) document.querySelectorAll('.toast.err:not([data-hold])').forEach(t => { if (t.textContent === text) t.remove() }); const t = document.createElement('div'); t.className = 'toast' + (bad ? ' err' : ''); t.textContent = text; $('#toasts').append(t); raise(); setTimeout(() => t.remove(), bad ? 12000 : 4500) }
+function hold(id, text) {                                                  // a message that stays as long as it is true, over the page, so nothing moves
+  let t = document.querySelector(`[data-hold=${id}]`); if (!text) return t?.remove(); if (t?.textContent === text) return
+  if (!t) { t = document.createElement('div'); t.className = 'toast' + (id === 'old' ? '' : ' err'); t.dataset.hold = id; $('#toasts').prepend(t) } t.textContent = text; raise()
 }
-const get = async url => { const r = await fetch(url), d = await r.json(); if (!r.ok) throw Error(d.error); return d }
+function raise() { const t = $('#toasts'); if (!t.showPopover || !t.childElementCount) return; if (t.matches(':popover-open')) t.hidePopover(); t.showPopover() }      // above an open window too
+const say = (text, more) => Object.assign(Error(text), { plain: true, ...more })
+/** what went wrong without anyone catching it. Nothing may fail without a word */
+function oops(e) { if (e?.name === 'AbortError') return; console.error(e); toast(e?.plain ? e.message : 'That did not work. If it happens again, reload the page.', true) }
+addEventListener('error', e => { if (e.error) oops(e.error) }); addEventListener('unhandledrejection', e => oops(e.reason))
+/** while the studio starts again: wait for it before asking, so nothing is sent into the void */
+async function back() { for (let i = 0; gone; i++) { if (i > 100 || denied) throw say(denied ? DENIED : 'The studio does not answer. Nothing was changed, try again in a moment.'); await new Promise(r => setTimeout(r, 100)) } }
+const DENIED = 'This page may not use the studio any more. Open the link from the terminal again.'
+async function call(url, options, quiet) {
+  if (options) pending++
+  let slow; try {
+    await back(); if (!quiet) slow = setTimeout(() => toast('The studio takes long to answer. This page keeps waiting.'), 10000)
+    let r; try { r = await fetch(url, options) } catch { throw say(options ? 'The studio did not answer. Look whether it worked before you try again.' : 'The studio does not answer. Try again in a moment.') }
+    const d = await r.json().catch(() => null); if (r.status === 403) throw say(DENIED, { code: 403 })
+    if (!r.ok || !d) throw say(d?.error || (r.ok ? 'The answer of the studio was cut off. Look whether it worked before you try again.' : 'That did not work.'), { code: r.status }); return d
+  } finally { clearTimeout(slow); if (options) pending-- }
+}
+const api = (name, body) => call('/api/' + name, { method: 'POST', ...(body instanceof Blob ? { headers: { 'Content-Type': 'audio/wav' }, body } : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) })
+const get = (url, quiet) => call(url, null, quiet)
 const act = async (name, body = {}) => { try { return await api(name, { project: ui.project, ...body }) } catch (e) { toast(e.message, true); return null } }
 
 // ---- live connection
-function connect() {
-  source?.close(); source = new EventSource('/api/events' + (ui.project ? `?project=${encodeURIComponent(ui.project)}` : ''))
-  source.onmessage = e => { const old = S, d = JSON.parse(e.data); gone = false; if (!d.projects) { put('#alerts', `<div class="alert bad">${esc(d.error)}</div>`); return } S = d; clockGap = d.now - Date.now() / 1000; news(old, S); draw() }
-  source.onerror = () => { gone = true; alerts(); if (source.readyState === 2) setTimeout(connect, 2000) }
+let retry, turn = 0
+function connect() { if (gone) return reconnect(); listen() }
+function listen() {
+  clearTimeout(retry); turn++; source?.close(); const live = source = new EventSource('/api/events' + (ui.project ? `?project=${encodeURIComponent(ui.project)}` : ''))
+  live.onmessage = e => { if (source !== live) return; const old = S, d = JSON.parse(e.data); gone = 0; hold('gone'); ui.broken = d.projects ? null : d.error; if (ui.broken) return alerts(); if (!Object.keys(d.system).length && S.system) d.system = S.system; S = d;      // a studio that just started has not measured yet
+    clockGap = d.now - Date.now() / 1000; try { news(old, S) } finally { draw() } }
+  live.onerror = () => { if (source === live) { live.close(); lost() } }
+}
+function lost(why) { gone ||= Date.now(); clearTimeout(retry); retry = setTimeout(reconnect, 1000); if (denied || why || Date.now() - gone > 6000) hold('gone', denied ? DENIED : why || 'No connection. Is ./studio still running in the terminal? Renders continue without it.') }      // a restart after a change takes about 3 seconds and needs no message
+/** after a break the studio may be a newer one: its lists of types, cuts, sounds and steps come first, then the live state */
+async function reconnect() {
+  clearTimeout(retry); const mine = ++turn
+  try { const r = await fetch('/api/setup'); if (mine !== turn) return; denied = r.status === 403; const s = denied ? {} : await r.json(); if (mine !== turn) return; if (!r.ok) return lost(s.error); setup = s } catch { if (mine === turn) lost(); return }
+  listen()
+}
+// ---- a page that is older than the studio loads itself again, but never while something would get lost
+const CODE = document.documentElement.dataset.code
+let newer = null, typed = 0
+function upToDate() {
+  if (gone || !S.code || !CODE || S.code === CODE) { newer = null; return hold('old') }
+  if (newer?.code !== S.code) newer = { code: S.code, at: Date.now() }
+  if (Date.now() - newer.at < 3000) return                                 // files may still be changing
+  const note = $('#note'), a = $('#v1'); let again = false; try { again = sessionStorage.reloaded === S.code } catch { again = true }
+  if (again) return hold('old', 'This page is older than the studio. Please reload it.')
+  if (ui.dirty) return hold('old', 'The studio was updated. Save your text, then this page reloads itself.')
+  if ($('#dialog').open || ui.menu || pending || a && !a.paused || note?.value && (Date.now() - typed < 10000 || draftOf() !== note.value)) return hold('old', 'The studio was updated. This page reloads itself when you are done here.')
+  const keep = Object.fromEntries(['project', 'step', 'tab', 'g3', 'result', 'compare', 'pic', 'pin', 'pinFrame', 'atFrame', 'whole', 'hide', 'tool', 'zoom', 'muted', 'ahead'].map(k => [k, ui[k]]))
+  try { sessionStorage.reloaded = S.code; sessionStorage.back = JSON.stringify({ ui: keep, time: a?.currentTime, scroll: $('#viewer').scrollTop, note: note && note === document.activeElement ? note.selectionStart : null }) } catch { return hold('old', 'This page is older than the studio. Please reload it.') }
+  location.reload()
+}
+function comeBack() {                                                      // after such a reload: the same step, moment and cursor as before
+  const k = ui.back, a = $('#v1'); ui.back = null; $('#viewer').scrollTop = k.scroll
+  if (a && k.time > .01) { const go = () => { a.currentTime = k.time }; a.readyState ? go() : a.addEventListener('loadedmetadata', go, { once: true }) }
+  const n = $('#note'); if (n && k.note != null) { n.focus(); n.setSelectionRange(k.note, k.note) }
 }
 const sent = on => on ? 'Sent, Claude starts now.' : 'Sent, but Claude is not listening right now. See Comments.'
 function news(old, now) {                                                  // tell when something finished, also while the tab is in the background
@@ -87,7 +134,9 @@ function draw() {
   const p = P()
   if (p && !step()) ui.step = (p.steps.find(s => ['running', 'waiting'].includes(s.state)) || p.steps.find(s => s.state !== 'approved') || p.steps.at(-1)).id
   $('#home').hidden = !!ui.project; $('#work').hidden = !p; $('#options').hidden = !p
-  menu(); alerts(); if (ui.project) { if (p) { tools(); docs(); steps(); scenesPanel(p); viewer(); panel(); history_() } } else home(); status()
+  let broken = 0; const part = f => { try { f() } catch (e) { broken++; console.error(e) } }      // one part that fails must not take the others with it
+  for (const f of [menu, alerts, ...(ui.project ? p ? [tools, docs, steps, () => scenesPanel(p), viewer, panel, history_] : [] : [home]), status]) part(f)
+  hold('draw', broken ? 'A part of this page cannot be shown. Reloading the page may help.' : ''); if (ui.back && p) part(comeBack)
   $('#g1').hidden = !!ui.hide.g1; $('#g2').hidden = !!ui.hide.g2; $('#g3').hidden = !!ui.hide.g3; $('#timeline').hidden = !!ui.hide.timeline || !$('#transport').innerHTML
   document.title = (overall(S.jobs?.[0]) != null ? `${overall(S.jobs[0])}% ` : '') + (p ? p.title : 'Shorts Studio')
 }
@@ -121,7 +170,7 @@ function docs() {
 }
 function alerts() {
   const p = P(), out = [], lost = p?.needs.filter(n => !n.ok) || []
-  if (gone) out.push('<div class="err">No connection. Is <b>./studio</b> still running in the terminal? Renders continue without it.</div>')
+  if (ui.broken) out.push(`<div class="err">${esc(ui.broken)}</div>`)
   if (S.error) out.push(`<div class="err">${esc(S.error)}</div>`)
   if (lost.length) out.push(`<div>${lost.length === 1 ? 'One file is' : `${lost.length} files are`} missing before anything can be made. <button class="text" data-do="needs">Add ${lost.length === 1 ? 'it' : 'them'}…</button></div>`)
   if (S.system?.disk?.free < 15e9) out.push(`<div class="err">Only ${size(S.system.disk.free)} left on the disk.</div>`)
@@ -271,7 +320,7 @@ async function player(r) {
   a.ontimeupdate = a.onloadedmetadata = paint; const loop = () => { if (a.isConnected) { if (!a.paused) paint(); requestAnimationFrame(loop) } }; loop(); new ResizeObserver(paint).observe(c); c.repaint = paint
   const seek = e => { const q = c.getBoundingClientRect(); a.currentTime = Math.min(1, Math.max(0, (e.clientX - q.left) / q.width)) * a.duration }
   c.onpointerdown = e => { c.setPointerCapture(e.pointerId); seek(e); c.onpointermove = seek }; c.onpointerup = () => { c.onpointermove = null }
-  if (peaks.key !== key) { peaks = { key }; try { Object.assign(peaks, await get(`/api/peaks?project=${ui.project}&result=${r.key}`)) } catch { } paint() }
+  if (peaks.key !== key) { peaks = { key }; try { Object.assign(peaks, await get(`/api/peaks?project=${ui.project}&result=${r.key}`, true)) } catch { } paint() }
 }
 // The moment a new comment will carry: the open picture, or where the playhead stands. Says so next to the button
 function noteFrame() {
@@ -342,7 +391,7 @@ async function log(p) {
   if (put('#tab', `<select id="pickjob" aria-label="Job">${p.jobs.map(x => `<option value="${x.id}" ${x.id === j.id ? 'selected' : ''}>${esc(x.label)} · ${when(x.created)} · ${x.status}</option>`).join('')}</select><pre id="log" tabindex="0"></pre>`)) $('#log').textContent = ui.log.text
   if (ui.log.shown !== j.id) Object.assign(ui.log, { shown: j.id, at: 0, text: '' })
   if (ui.log.busy) return; ui.log.busy = true
-  try { const d = await get(`/api/log?job=${j.id}&from=${ui.log.at}`); if (ui.log.shown === j.id) { ui.log.at = d.at; ui.log.text = (ui.log.text + d.text).slice(-300000); const e = $('#log'), b = $('#tab'); if (e && (d.text || !e.textContent)) { const end = b.scrollHeight - b.scrollTop - b.clientHeight < 60; e.textContent = ui.log.text || 'This job printed nothing.'; if (end) b.scrollTop = b.scrollHeight } } } catch { } finally { ui.log.busy = false }
+  try { const d = await get(`/api/log?job=${j.id}&from=${ui.log.at}`, true); if (ui.log.shown === j.id) { ui.log.at = d.at; ui.log.text = (ui.log.text + d.text).slice(-300000); const e = $('#log'), b = $('#tab'); if (e && (d.text || !e.textContent)) { const end = b.scrollHeight - b.scrollTop - b.clientHeight < 60; e.textContent = ui.log.text || 'This job printed nothing.'; if (end) b.scrollTop = b.scrollHeight } } } catch { } finally { ui.log.busy = false }
 }
 function status() {
   const y = S.system || {}, g = y.gpu, gb = b => (b / 2 ** 30).toFixed(0), jobs = S.jobs || []
@@ -350,7 +399,7 @@ function status() {
 }
 
 // ---- dialogs
-function dialog(html, cls = '') { const d = $('#dialog'); d.className = cls; d.innerHTML = html; if (!d.open) d.showModal(); return d }
+function dialog(html, cls = '') { const d = $('#dialog'); d.className = cls; d.innerHTML = html; if (!d.open) { d.showModal(); raise() } return d }
 const close = () => $('#dialog').close()
 const ask = (title, text, yes, no = 'Cancel', field = null) => new Promise(done => { const d = dialog(`<form method="dialog" class="stack"><h2>${esc(title)}</h2>${text ? `<p>${esc(text)}</p>` : ''}${field != null ? `<input name="v" value="${esc(field)}" maxlength="200" aria-label="${esc(title)}">` : ''}<div class="row"><span class="grow"></span><button value="">${esc(no)}</button><button class="main" value="yes">${esc(yes)}</button></div></form>`); d.returnValue = ''; if (field != null) { d.querySelector('input').focus(); d.querySelector('input').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); d.close('yes') } } } d.onclose = () => { d.onclose = null; done(d.returnValue === 'yes' ? field != null ? d.querySelector('input').value : true : null) } })
 function newVideo(from) {
@@ -373,7 +422,8 @@ async function edit() {
   d.querySelector('[data-x]').onclick = close; const file = d.querySelector('[type=file]'); file.onchange = async () => { const r = await upload(file.files[0], null, d.querySelector('progress')); if (r) { f.song.add(new Option(r.path, r.path, true, true)); toast('Song added') } }
   d.querySelector('form').onsubmit = async e => { e.preventDefault(); const b = { title: f.title.value, skip: off.filter(s => !d.querySelector(`[data-step=${s}]`).checked) }; if (f.song.value && f.song.value !== m.file) b.song = f.song.value; if (f.bpm && +f.bpm.value !== (m.bpm || 0)) b.bpm = f.bpm.value ? +f.bpm.value : null; if (f.voice) b.voice = f.voice.checked; if (f.p0) b.plate = [f.p0.value, f.p1.value]; if (await act('video', b)) close() }
 }
-function upload(file, path, bar) {
+async function upload(file, path, bar) {
+  if (file) await back()
   return new Promise(done => { if (!file) return done(null); const x = new XMLHttpRequest(), q = new URLSearchParams({ project: ui.project, name: file.name, ...(path ? { path } : {}) }); x.open('POST', '/api/upload?' + q); if (bar) { bar.hidden = false; x.upload.onprogress = e => { bar.value = e.loaded / e.total } } x.onload = () => { if (bar) bar.hidden = true; let d = {}; try { d = JSON.parse(x.responseText) } catch { } if (x.status === 200) done(d); else { toast(d.error || 'The upload failed.', true); done(null) } }; x.onerror = () => { toast('The upload failed. Is a file with this name already there?', true); done(null) }; x.send(file) })
 }
 function needs() {
@@ -393,7 +443,7 @@ const DO = {
   open: b => { if (b.dataset.id === ui.project) { if (b.dataset.step) DO.step({ dataset: { id: b.dataset.step } }) } else open(b.dataset.id, b.dataset.step) },
   step: b => { if (ui.dirty && !confirmLeave()) return; Object.assign(ui, { step: b.dataset.id, result: null, compare: null, pic: null, pin: null, atFrame: null, whole: false, dirty: false, hashAt: null, zoom: 0 }); ui.log.job = null; draw(); $('#viewer').scrollTop = 0 },
   tab: b => { ui.tab = b.dataset.id; draw() }, g3: b => { ui.g3 = b.dataset.id; draw() },
-  home: () => open(''), new: () => newVideo(), duplicate: () => newVideo(ui.project), forward: b => DO.restore(b, null, true), edit, needs, defaults, settings, keys, help, myvoice: () => openVoice(dialog).catch(e => toast(e.message)),
+  home: () => open(''), new: () => newVideo(), duplicate: () => newVideo(ui.project), forward: b => DO.restore(b, null, true), edit, needs, defaults, settings, keys, help, myvoice: () => openVoice(dialog, api, get),
   closedoc: b => { const id = b.dataset.id, i = ui.open.indexOf(id); if (id === ui.project) { if (ui.dirty && !confirmLeave()) return; ui.dirty = false } ui.open = ui.open.filter(x => x !== id); id === ui.project ? open(ui.open[Math.max(0, i - 1)] || '') : draw() },
   tool: b => { ui.tool = b.dataset.id; draw() }, win: b => { ui.hide[b.dataset.id] = !ui.hide[b.dataset.id]; draw() }, zoomin: () => zin(), zoomout: () => zout(), fit: () => zoom(0), full: () => zoom(1),
   play: () => { const a = $('#v1'); a.paused ? a.play().catch(() => toast('Click into the page once, then the browser allows playing.')) : a.pause() }, start: () => { $('#v1').currentTime = 0 }, sound: () => { const a = $('#v1'); ui.muted = a.muted = !a.muted },
@@ -430,7 +480,7 @@ const DO = {
   tofilm: async () => { const p = P(); if (ui.dirty) return toast('Save your text first.', true); if (await ask('Turn this video into a film?', 'The text stays in one place, but it is divided into scenes. Every scene gets its own pictures, comments and versions. What you have now is saved in History first.', 'Turn into a film') && await act('to_film')) { ui.step = 'script'; shown.delete('#viewer'); draw() } },
   addshot: b => { b.insertAdjacentHTML('beforebegin', shotRow({}, setup, !b.previousElementSibling)); b.textContent = 'Add shot'; b.previousElementSibling.querySelector('textarea').focus(); changed() }, delshot: b => { b.closest('.shot').remove(); changed() },
   fine: b => { b.closest('.shot').classList.toggle('open') },
-  addsilence: () => { const last = document.activeElement?.closest?.('#script tbody tr:not(.part)') || ui.lastRow, h = line(['', 1.5, {}], P().kind === 'film'); last?.isConnected ? last.insertAdjacentHTML('afterend', h) : $('#script tbody').insertAdjacentHTML('beforeend', h); changed() },
+  addsilence: () => { const last = document.activeElement?.closest?.('#script .lines tbody tr:not(.part)') || ui.lastRow, h = line(['', 1.5, {}], P().kind === 'film'); last?.isConnected ? last.insertAdjacentHTML('afterend', h) : $('#script tbody').insertAdjacentHTML('beforeend', h); changed() },
   idea: b => { $('#story [name=idea]').value = P().story.data.ideas[b.dataset.id]; changed() },
   fill: async () => { if (ui.dirty && !await save()) return; const p = P(), story = ui.step === 'story', on = p.listening; if (!await ask(story ? 'Let Claude fill it in?' : 'Let Claude write the script?', story ? 'Claude suggests three ideas and fills in what is empty. What you wrote stays.' : 'Claude writes the text with pictures, cuts and sounds from your story. The text that is there now is saved in History first.', 'Send to Claude')) return; if (await act('note', { step: ui.step, text: story ? 'Please fill in the story: suggest three different ideas, answer what is still open and write the beats. Keep what I wrote.' : 'Please write the script from the story, with pictures, cuts, sounds and silences.', result: null }) && await act('notes_send')) toast(sent(on)) },
   storyon: async () => { const p = P(), d = p.kind === 'car' ? { type: 'reel', seconds: 20 } : { type: 'story', seconds: 120 }; if (await act('story', { data: { ...d, brief: {}, ideas: [], idea: '', beats: [] }, hash: '-' })) { ui.step = 'story'; toast('This video now begins with a story') } },
@@ -442,7 +492,7 @@ document.addEventListener('click', e => {
   const m = e.target.closest('[data-menu]'); if (m) { ui.menu = ui.menu === m.dataset.menu ? null : m.dataset.menu; return menu() }
   const b = e.target.closest('[data-do]'); if (ui.menu && !(b && b.disabled)) { ui.menu = null; menu() }
   if (b && e.detail > 1 && ['run', 'approve', 'go'].includes(b.dataset.do)) return      // the second half of a double click must not hit the button that just appeared there
-  if (b && !b.disabled) { if (e.detail && b.closest('#work')) b.blur(); DO[b.dataset.do]?.(b, e) }      // after a mouse click Space plays again, it does not press the same button twice
+  if (b && !b.disabled) { if (e.detail && b.closest('#work')) b.blur(); DO[b.dataset.do](b, e) }      // after a mouse click Space plays again, it does not press the same button twice
 })
 document.addEventListener('mouseover', e => { const m = e.target.closest?.('[data-menu]'); if (m && ui.menu && ui.menu !== m.dataset.menu) { ui.menu = m.dataset.menu; menu() } })
 // ---- width of the panels on the right
@@ -459,8 +509,8 @@ view.addEventListener('click', e => {
 })
 view.addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey || e.altKey) || !$('.art')) return; e.preventDefault(); zoom(zoomNow() * Math.exp(-e.deltaY * .002), e.clientX, e.clientY) }, { passive: false })
 new ResizeObserver(() => { sheet(); if (P() && !ui.zoom) { zoom(); docs() } }).observe(view)
-document.addEventListener('input', e => { if (e.target.id === 'note') { keepDraft(e.target.value); $('#v1')?.pause(); noteAt() } if (e.target.closest('#script,#story')) { const shot = e.target.closest('.shot'); if (shot) refresh(shot, setup); changed() } })
-document.addEventListener('focusin', e => { const r = e.target.closest?.('#script tbody tr:not(.part)'); if (r) ui.lastRow = r })
+document.addEventListener('input', e => { if (e.target.id === 'note') { typed = Date.now(); keepDraft(e.target.value); $('#v1')?.pause(); noteAt() } if (e.target.closest('#script,#story')) { const shot = e.target.closest('.shot'); if (shot) refresh(shot, setup); changed() } })
+document.addEventListener('focusin', e => { const r = e.target.closest?.('#script .lines tbody tr:not(.part)'); if (r) ui.lastRow = r })
 document.addEventListener('change', async e => {
   const t = e.target
   if (t.closest('#story') && ['type', 'seconds'].includes(t.name)) { const p = P(), at = $('#viewer').scrollTop; put('#viewer', storyForm(readStory($('#story')), setup, p.kind === 'car'), true); $('#viewer').scrollTop = at; changed(); $(`#story [name=${t.name}]${t.name === 'type' ? ':checked' : ''}`).focus(); return }
@@ -474,7 +524,7 @@ const save = () => ui.step === 'story' ? store('story', readStory($('#story'))) 
 async function saveScript() {
   const f = $('#script'), p = P()
   const film = p.kind === 'film', rowsOf = rows => rows.map(readLine).filter(l => l[0] || l.length > 2)
-  const rows = [...f.querySelectorAll('tbody tr')], lines = film ? null : rowsOf(rows), parts = []; if (film) for (const r of rows) r.classList.contains('part') ? parts.push({ id: r.dataset.id || null, title: r.querySelector('input').value.trim(), rows: [] }) : parts.at(-1).rows.push(r)
+  const rows = [...f.querySelectorAll('.lines tbody tr')], lines = film ? null : rowsOf(rows), parts = []; if (film) for (const r of rows) r.classList.contains('part') ? parts.push({ id: r.dataset.id || null, title: r.querySelector('input').value.trim(), rows: [] }) : parts.at(-1).rows.push(r)
   if (film) { for (const q of parts) { q.lines = rowsOf(q.rows); delete q.rows } const bad = parts.find(q => !q.title || !q.lines.length); if (bad) return void toast(bad.title ? `“${bad.title}” is empty. Write a line or remove the heading.` : 'Every scene needs a title.', true) }
   const data = film ? { parts } : { lines }; if (f.elements.voice) Object.assign(data, { key_words: f.elements.key_words.value.split(',').map(w => w.trim().toLowerCase()).filter(Boolean), voice: f.elements.voice.value, speed: +f.elements.speed.value })
   return store(film ? 'film_text' : 'script', data)
@@ -499,7 +549,8 @@ document.addEventListener('keydown', e => {
 })
 document.addEventListener('keyup', e => { if (e.key === 'Alt') view.classList.remove('out') }); document.addEventListener('keydown', e => { if (e.key === 'Alt' && ui.tool === 'zoom') view.classList.add('out') })
 addEventListener('beforeunload', e => { if (ui.dirty) e.preventDefault() })
-setInterval(() => { tick(); const p = P(); if (p && ui.tab === 'log' && jobOf(ui.step)) log(p) }, 1000)
-get('/api/setup').then(s => { setup = s; if (S.projects) draw() }).catch(e => toast(e.message, true))
+setInterval(() => { upToDate(); tick(); const p = P(); if (p && ui.tab === 'log' && jobOf(ui.step)) log(p) }, 1000)
 addEventListener('popstate', () => { const id = decodeURIComponent(location.hash.slice(1)); if (id !== (ui.project || '')) open(id) })
-ui.project = decodeURIComponent(location.hash.slice(1)) || null; try { ui.open = JSON.parse(localStorage.open || '[]').filter(x => typeof x === 'string') } catch { } connect()
+ui.project = decodeURIComponent(location.hash.slice(1)) || null; try { ui.open = JSON.parse(localStorage.open || '[]').filter(x => typeof x === 'string') } catch { }
+try { const k = JSON.parse(sessionStorage.back || 'null'); delete sessionStorage.back; if (k && k.ui.project === ui.project) { Object.assign(ui, k.ui); ui.back = k } } catch { }
+reconnect()

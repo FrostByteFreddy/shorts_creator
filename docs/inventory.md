@@ -58,6 +58,7 @@ Last full pass: 30 December 2026. Update this when a part is added, or when a ch
 
 | Part | Checked by |
 |---|---|
+| The studio starts again with new code while a page is open: clicks wait, new lists arrive, an old page reloads itself but never with unsaved text, every failed click says so | unit (`tests/test_reconnect.py`, server side), click (headless Brave) |
 | Stop, continue from finished frames, queue, waiting for foreign renders | unit, click |
 | Approve, take back, the final waits for the draft | unit, cubes, click |
 | Outdated results and why | unit, click |
