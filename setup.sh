@@ -26,12 +26,16 @@ voice() {
     python3 -m venv tools/whisper && tools/whisper/bin/pip install -q openai-whisper pillow && ok "captions" || no "captions"
   else no "captions: ./setup.sh voice"; fi; }
 myvoice() {
-  echo; echo "Your own voice (optional, needs Docker and a graphics card with 8 GB)"
-  if ! has docker || ! docker info >/dev/null 2>&1; then opt "own voice: Docker is missing or not running"
+  echo; echo "Your own voice (optional, needs Docker and an NVIDIA graphics card with at least 8 GB, better 12 GB)"
+  if [ -n "$MAC" ]; then opt "own voice: not for the Mac yet, its parts exist only for PCs with an NVIDIA card"
+  elif ! has docker; then opt "own voice: Docker is not installed"
+  elif ! E=$(docker info 2>&1 >/dev/null); then case $E in *"permission denied"*) opt "own voice: you have no right to use Docker, your user must be in the group docker";; *) opt "own voice: Docker is not running";; esac
   elif docker image inspect studio-voice:1 >/dev/null 2>&1; then ok "own voice"
-  elif ask "Build it? Downloads about 9 GB: PyTorch image (3.3 GB, docker.io), voice model Qwen3-TTS (4.5 GB, huggingface.co, Apache 2.0), Python packages. Needs about 20 GB on the disk"; then
-    docker build -t studio-voice:1 voice && ok "own voice. Now: ./studio, menu Edit, My Voice" || no "own voice"
-  else opt "own voice: ./setup.sh myvoice"; fi; }
+  else
+    docker info 2>/dev/null | grep -q 'nvidia.com/gpu' || echo "  Docker does not see an NVIDIA card. Without it the voice will not work or be very slow. Install nvidia-container-toolkit, then: sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml"
+    if ask "Build it? Downloads about 8 GB: PyTorch image (3.3 GB, docker.io), voice model Qwen3-TTS (4.5 GB, huggingface.co, Apache 2.0), Python packages (0.2 GB, pypi.org). Needs about 20 GB on the disk"; then
+      docker build -t studio-voice:1 voice && ok "own voice. Now: ./studio, menu Edit, My Voice" || no "own voice"
+    else opt "own voice: ./setup.sh myvoice"; fi; fi; }
 [ $MODE = voice ] && { voice; exit $BAD; }; [ $MODE = myvoice ] && { myvoice; exit $BAD; }
 # ---- questions first, answers go to config.env
 [ -f config.env ] && . ./config.env
