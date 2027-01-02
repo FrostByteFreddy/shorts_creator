@@ -1,9 +1,10 @@
 """Own voices: somebody reads sentences on the page ("My Voice"), films can then speak with that voice.
 assets/voices/ID/voice.json {name, clips: {"calm-0": {seconds, notes}}} and ID/calm-0.wav. Nothing of it leaves this PC: the container that speaks has no network (pipeline/own_voice.py)."""
-import array, math, re, shutil, subprocess, sys, time, unicodedata, wave
+import array, hashlib, math, re, shutil, subprocess, sys, threading, time, unicodedata, wave
 from .core import ROOT, StudioError, read_json, write_json
 
 DIR, IMAGE = ROOT / 'assets/voices', 'studio-voice:1'
+_change, _speaking = threading.Lock(), threading.Lock()                       # the server answers several requests at once
 # Four ways of speaking. A cloned voice copies the mood of the recording, so every mood needs its own.
 TONES = [
     dict(id='calm', label='Calm', how='As if you tell a friend something odd that happened. Relaxed, not slow.', lines=[
@@ -58,7 +59,10 @@ def check_clip(f, text):
             if w.getsampwidth() != 2 or w.getnchannels() != 1 or w.getframerate() < 16000:
                 raise StudioError('The recording has an unknown form.')
             sr, a = w.getframerate(), array.array('h')
-            a.frombytes(w.readframes(min(w.getnframes(), sr * 60)))
+            if w.getnframes() > sr * 60:
+                raise StudioError('The recording is longer than a minute. Read only the one sentence.')
+            b = w.readframes(w.getnframes())
+            a.frombytes(b[:len(b) // 2 * 2])                               # a file that was cut off can end in the middle of a value
     except (wave.Error, EOFError):
         raise StudioError('This is not a sound recording.')
     if sys.byteorder == 'big':
@@ -103,18 +107,27 @@ def one(id):
 
 
 def every():
-    return [one(f.parent.name) for f in sorted(DIR.glob('*/voice.json')) if re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,39}', f.parent.name)]
+    out = []
+    for f in sorted(DIR.glob('*/voice.json')):
+        try:
+            out.append(one(f.parent.name))
+        except (StudioError, KeyError, TypeError, AttributeError, ValueError):      # one damaged file must not take the whole page down
+            pass
+    return out
 
 
 _seen = [0, None]
 
 
 def engine():
-    """Is the container there? Asked at most every 20 seconds."""
+    """Is the container there? ready, image (not built yet), docker (not running), denied (no right to use Docker), missing (no Docker). Asked at most every 20 seconds."""
     if time.time() - _seen[0] > 20:
         try:
             r = subprocess.run(['docker', 'image', 'inspect', IMAGE], capture_output=True, timeout=8)
-            _seen[:] = [time.time(), 'ready' if r.returncode == 0 else 'docker' if b'permission denied' in r.stderr or b'Cannot connect' in r.stderr else 'image']
+            said = r.stderr.lower()
+            _seen[:] = [time.time(), 'ready' if r.returncode == 0 else 'image' if b'no such image' in said else 'denied' if b'permission denied' in said else 'docker']
+        except FileNotFoundError:
+            _seen[:] = [time.time(), 'missing']
         except (OSError, subprocess.TimeoutExpired):
             _seen[:] = [time.time(), 'docker']
     return _seen[1]
@@ -132,35 +145,40 @@ def create(name, own):
         raise StudioError('Only your own voice, or one whose owner said yes.')
     base = re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFKD', name).encode('ascii', 'ignore').decode().lower()).strip('-')[:34] or 'voice'
     id, n = base, 2
-    while (DIR / id).exists():
-        id, n = f'{base}-{n}', n + 1
-    (DIR / id).mkdir(parents=True)
-    write_json(DIR / id / 'voice.json', dict(name=name, made=time.strftime('%Y-%m-%d'), clips={}))
+    with _change:
+        while (DIR / id).exists():
+            id, n = f'{base}-{n}', n + 1
+        (DIR / id).mkdir(parents=True)
+        write_json(DIR / id / 'voice.json', dict(name=name, made=time.strftime('%Y-%m-%d'), clips={}))
     return one(id)
 
 
 def save_clip(id, key, data):
     """A new take replaces the one before, but only when it is a recording."""
     d = folder(id)
-    v = read_json(d / 'voice.json')
-    if not v or key not in WORDS:
-        raise StudioError('no such sentence')
-    tmp = d / f'.{key}.new'
-    tmp.write_bytes(data)
-    try:
-        seconds, notes = check_clip(tmp, WORDS[key])
-        tmp.replace(d / f'{key}.wav')
-    finally:
-        tmp.unlink(missing_ok=True)
-    v['clips'][key] = dict(seconds=seconds, notes=notes)
-    write_json(d / 'voice.json', v)
-    return one(id)
+    with _change:
+        v = read_json(d / 'voice.json')
+        if not v or key not in WORDS:
+            raise StudioError('no such sentence')
+        tmp = d / f'.{key}.new'
+        tmp.write_bytes(data)
+        try:
+            seconds, notes = check_clip(tmp, WORDS[key])
+            tmp.replace(d / f'{key}.wav')
+        finally:
+            tmp.unlink(missing_ok=True)
+        # "take" changes with every recording, also when length and notes stay the same: films compare voice.json to know what to speak again
+        v.setdefault('clips', {})[key] = dict(seconds=seconds, notes=notes, take=hashlib.sha256(data).hexdigest()[:16])
+        write_json(d / 'voice.json', v)
+        return one(id)
 
 
 def delete(id):
     d = folder(id)
-    one(id)
-    shutil.rmtree(d)
+    with _change:
+        if not d.is_dir() or d.is_symlink():
+            raise StudioError('no such voice')
+        shutil.rmtree(d)
 
 
 def sample(id, tone, text):
@@ -168,10 +186,24 @@ def sample(id, tone, text):
     v, text = one(id), ' '.join(str(text).split())[:300]
     if tone not in v['tones'] or not text:
         raise StudioError('This way of speaking is not recorded yet.')
-    if engine() != 'ready':
-        raise StudioError('The voice model is not installed yet. In the terminal: ./setup.sh myvoice')
-    out = folder(id) / 'try.wav'
-    r = subprocess.run([sys.executable, str(ROOT / 'pipeline/own_voice.py'), id, tone, text, str(out)], capture_output=True, text=True, timeout=400)
-    if r.returncode:
-        raise StudioError((r.stderr.strip().splitlines() or ['The voice did not answer.'])[-1][:300])
+    if (e := engine()) != 'ready':
+        raise StudioError({'missing': 'Docker is not installed. The voice needs it.', 'docker': 'Docker is not running.', 'denied': 'You have no right to use Docker. Your user must be in the group "docker".'}.get(e, 'The voice model is not installed yet. In the terminal: ./setup.sh myvoice'))
+    if not _speaking.acquire(blocking=False):
+        raise StudioError('The voice is still busy with the last sentence.')
+    try:
+        p = subprocess.Popen([sys.executable, str(ROOT / 'pipeline/own_voice.py'), id, tone, text, str(folder(id) / 'try.wav')], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, errors='replace')
+        try:
+            err = p.communicate(timeout=400)[1]
+        except subprocess.TimeoutExpired:
+            p.terminate()                                                  # not kill: own_voice.py still has to remove its container
+            try:
+                p.communicate(timeout=40)
+            except subprocess.TimeoutExpired:
+                p.kill()
+                p.communicate()
+            raise StudioError('The voice took too long and was stopped.')
+    finally:
+        _speaking.release()
+    if p.returncode:
+        raise StudioError((err.strip().splitlines() or ['The voice did not answer.'])[-1].removeprefix('error: ')[:300])
     return 'try.wav'
