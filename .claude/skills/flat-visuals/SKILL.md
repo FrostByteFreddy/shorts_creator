@@ -72,6 +72,15 @@ Not every topic is a mystery. Without one, only the second point counts.
 ## Not rules
 One reviewer wanted quotas: four kinds of shots, silence twice, four sounds a minute. The other showed good films that break each of them. So: no quotas. Ask what the moment needs.
 
+## A new film starts where the last good one ended
+The supermarket film began evenly lit, always at the same distance, people standing in profile. The user saw it at once: all improvements thrown out of the window. Nothing of the lake film had been carried over except the code.
+- Before all shots are built: three key pictures of the new film next to three of the last film the user liked, on one sheet. Worse in light, size or action? Work on those first.
+- **Light tells where to look.** One dark layer (`tint: true`) behind the people, warm light on the one it is about, one glowing thing in the distance. Darker with fear, brighter with relief.
+- **Size**: each minute at least once very wide and once so close that a face, a hand or a word fills a third of the picture. The camera travels there, no cut.
+- **Something in front**: dark goods, leaves, a rail before the lens. It gives depth and makes the viewer watch in secret.
+- **Hands and heads act**: things are held, put down and handed over, never simply there. `who({ eye })` and `.turn(k, blink)`: who looks at whom is half of every joke.
+- Many small colourful things (shelves, crowds) get at most four quiet colours, so that the one person stands out.
+
 ## Order of work
 1. List of colours, five things of the place, list of secrets.
 2. The three hardest shots as single pictures, before the rest. Not good? Change the style now, not in round nine.
