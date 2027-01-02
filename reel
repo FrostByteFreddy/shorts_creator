@@ -1,6 +1,6 @@
 #!/bin/bash
 # ./reel VIDEO STEP     e.g.  ./reel 02_tower_crane draft          other engine once: ENGINE=unreal ./reel 02_tower_crane draft
-# steps: voice | stills [f,f,f] (builds the scene, one picture per shot) | mix (sound) | preview (quick moving version) | draft | test (times a few final frames) | final | all (everything up to the draft)
+# steps: voice | board (storyboard) | stills [f,f,f] (builds the scene, one picture per shot) | mix (sound) | preview (quick moving version) | draft | test (times a few final frames) | final | all (everything up to the draft)
 # The same as ./studio run VIDEO STEP: only builds what changed, a stopped render continues, and the web page (./studio) shows it live
 cd "$(dirname "$0")" || exit 1
 [ -n "$2" ] || { sed -n 2,4p reel; ./studio list; exit 1; }

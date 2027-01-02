@@ -34,7 +34,7 @@ Makes vertical videos (1080x1920, 30 fps) by script: car reels cut to music, and
 - Lines of the script can carry shots: picture, size, cut, sound. Times come from `pipeline/shots.py`, so storyboard, scene and sound always fit. Silence is a line without text.
 - Real material (maps, satellite, photos, recordings) without accounts: `./studio find` and `get`, sources and licences in `docs/material.md`. Anything not on that list: ask first.
 - `./studio review VIDEO` gives a draft to Gemini and codex with the 50 rules of `docs/rating_rules.md`. codex sees only stills and hears nothing.
-- One scene is ONE long take in one place that is reused, people and things act in it (`flat-visuals`, part 5).
+- Explainers and films: one scene is ONE long take in one place that is reused, people and things act in it (`flat-visuals`, part 5). Only car reels are cut to the music.
 - The user's own voice: menu Edit, My Voice. Recordings stay in `assets/voices/` on this PC. The model runs in a container without network, `./setup.sh myvoice` loads about 9 GB, so ask first. Only the speaker's own voice, or with their permission.
 - Music without a song: `"bed"` in `script.json`, made by `pipeline/bed.py`, follows moods per shot.
 - `./studio check VIDEO` = what a program can say about the script. `./studio sounds` = all sounds. `pipeline/sound.py` makes them, loudness in dB against the voice in `pipeline/sounds.json`. Own recordings go to `assets/sounds/NAME.wav`.
@@ -43,9 +43,9 @@ Makes vertical videos (1080x1920, 30 fps) by script: car reels cut to music, and
 ## Three kinds of video
 | Kind | Where | How |
 |---|---|---|
-| Explainer | `videos/NN_name/` | `./studio new NN_name explainer`, then `script.json` (text), `facts.md` (sources), `scene.py` (uses `kit/bl.py`). `videos/02_tower_crane` is the finished example. Works without a voice too (`--no-voice`) |
+| Explainer | `videos/NN_name/` | `./studio new NN_name explainer`, then `script.json` (text), `facts.md` (sources), and `scene.js` (flat, `kit/flat.js`, engine `three`) or `scene.py` (Blender, `kit/bl.py`). `videos/02_tower_crane` is the finished example in Blender. Works without a voice too (`--no-voice`) |
 | Car reel | `videos/NN_name/scripts/` | `scripts/get_assets.sh rs6`, `./studio new NN_name car` copies the RS6 template from `scripts/`. Another car: change the scripts and the `chain` in `reel.json` |
-| Film (long, several scenes) | `videos/NN_name/scenes/s01..` | `./studio new NN_name film`. Steps so far: script, then storyboard (`board.py` draws one simple picture per idea with `kit/draw.py`). Every scene is an own explainer with id `NN_name--s01`. Then draft and final of the film: it joins the pictures of all scenes, voice, music and captions belong to the film. `videos/04_the_family_that_could_not_sleep` is the example |
+| Film (long, several scenes) | `videos/NN_name/scenes/s01..` | `./studio new NN_name film`. First script, then storyboard (`board.py`: one simple picture per shot with `kit/draw.py`). Every scene is an own explainer with id `NN_name--s01`. Then draft and final of the film: it joins the pictures of all scenes, voice and music belong to the film. Example: `videos/05_what_if_you_fell_through_the_earth`. Its cuts are older than the rule of one take, for that see `videos/08_the_lake_that_vanished` |
 
 Characters and rooms that several videos share are in `cast/ID/build.py`, scenes get them with `use('stickman')` from `kit/cast.py`. Approved scenes keep the version they were approved with.
 

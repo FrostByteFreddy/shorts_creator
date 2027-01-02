@@ -196,7 +196,8 @@ def tool_env():
     if (ROOT / 'tools/base/bin').is_dir():
         extra.insert(0, str(ROOT / 'tools/base/bin'))
     extra.append(os.path.expanduser('~/.local/bin'))
-    env['PATH'] = os.pathsep.join(extra + [env.get('PATH', '')])
+    last = ['/Applications/Blender.app/Contents/MacOS'] if sys.platform == 'darwin' and os.path.isdir('/Applications/Blender.app/Contents/MacOS') else []
+    env['PATH'] = os.pathsep.join(extra + [env.get('PATH', '')] + last)
     env['PYTHONUNBUFFERED'] = '1'
     return env
 

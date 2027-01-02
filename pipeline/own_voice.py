@@ -7,7 +7,7 @@ def reference(voice, tone, to):
     """Sentences of one tone, one after the other, up to 30 seconds -> the text in it. An unknown tone falls back to one that is recorded."""
     from app.voices import TONES, WORDS, folder, one
     v = one(voice); tone = tone if tone in v['tones'] else (v['tones'] or [None])[0]
-    if not tone: raise SystemExit(f'error: the voice "{voice}" has no finished recordings yet. On the page: Window, My Voice')
+    if not tone: raise SystemExit(f'error: the voice "{voice}" has no finished recordings yet. On the page: Edit, My Voice')
     keys = [k for k in (f'{tone}-{i}' for i in range(20)) if k in v['clips'] and not v['clips'][k]['notes']]; text, parts, sr, total = [], [], 0, 0
     for k in keys:
         with wave.open(str(folder(voice) / f'{k}.wav')) as w:

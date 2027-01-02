@@ -10,10 +10,10 @@ description: ALWAYS use `science-visuals` when something small is shown in real 
 The first version of the pill film had single plastic capsules in front of a flat dark wall. The user: "these animations suck". Every rule here fixes something that was wrong there.
 
 ## 1. One journey, not a row of slides
-- **Go INTO things.** Room → microscope → light on the slide → chromosomes → cell → protein → molecule. The viewer then always knows where they are and how small it is. Cut to a smaller world only if the picture before showed the door to it.
+- **Go INTO things.** Room → microscope → light on the slide → chromosomes → cell → protein → molecule. The viewer then always knows where they are and how small it is. Go to a smaller world only through a door the picture before has shown.
 - A zoom through: the camera speeds up towards a bright or plain spot, the spot fills the picture, the next world starts out of focus and gets sharp. About one second. Keep position, direction and colour over the join.
 - The thing of the last shot is the start of the next one: scattered chromosomes SORT THEMSELVES into pairs, no cut to a finished row.
-- Zooms are for changes of scale. Everything else stays a hard cut.
+- Zooms are for changes of scale. Inside one world the camera travels and things act, no cuts (`flat-visuals`, part 5).
 
 ## 2. Every picture has three depths
 1. In front: dust or something large and blurred.
@@ -69,7 +69,7 @@ Off for films. Put a word in the picture only if the voice needs it: names of th
 
 ## Hands, bodies, trees
 - `soft(name, [[a, b, r, r2], ...], mat, parent, { melt })` from `kit/soft.js`: limbs that flow into one skin. ALWAYS use it for bodies and animals, never separate balls and tubes.
-- `hand(p, mat, { side, bend, sleeve, cuff })` from `kit/soft.js`, `.reach(point, [rx, ry, rz], 'tip' | 'pinch')` puts the fingertip on a point. A hand that pushes a card shows a person without a face. If it cannot grip a small thing believably, leave it out: full dish, cut, empty dish tells the same.
+- `hand(p, mat, { side, bend, sleeve, cuff })` from `kit/soft.js`, `.reach(point, [rx, ry, rz], 'tip' | 'pinch')` puts the fingertip on a point. A hand that pushes a card shows a person without a face. If it cannot grip a small thing believably, leave it out: a full dish, something passes in front of it, an empty dish tells the same.
 - `tree(parent, [x, y, 0], { seed, tall, leaves, bark })` from `kit/tree.js`, `.leaf(size, colour)` for seasons, `.sway(t)`.
 
 ## Traps
@@ -82,7 +82,7 @@ Off for films. Put a word in the picture only if the voice needs it: names of th
 - A picture all white or black: one pixel is NaN, and the blur spreads it. In shaders clamp before `pow`. Hide things one by one to find it.
 
 ## Second opinions
-Render the whole film small (half size, 10 pictures a second, with voice), give it to `agy` under about 6 MB, and ask for numbers and the 12 changes that help most. Never tell them which number you want. Fix, repeat.
+`./studio review VIDEO` gives the draft to both reviewers with the 50 rules. Never tell them which number you want. Fix, repeat.
 
 ## Before showing it
 Five pictures of every shot on one sheet, look at all of them: Is it clear within a second what to look at? Is anything flat, empty, cut off, overexposed? Does a face have both eyes? Then `build/look.jpg`.

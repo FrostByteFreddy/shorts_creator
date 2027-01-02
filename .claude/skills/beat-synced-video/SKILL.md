@@ -10,7 +10,7 @@ Measure, never guess. Cuts placed by feel or on a pure BPM grid were rejected th
 The two tools are in `scripts/` next to this file (numpy + ffmpeg).
 
 ## 1. Song
-- ALWAYS use a real song the user picks or supplies. NEVER compose or synthesise music.
+- ALWAYS use a real song the user picks or supplies. NEVER compose or synthesise music for a reel. (The quiet `"bed"` under a voice is for explainers and films only.)
 - Copy it to `assets/music/`. Leave the original alone.
 
 ## 2. Measure

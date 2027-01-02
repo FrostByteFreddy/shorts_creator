@@ -1,6 +1,6 @@
 # Watched and measured, January 2027
 
-Sheets of 30 to 110 pictures from each film, at fixed distances. Text of LEMMiNO, NileRed, Kurzgesagt, CGP Grey and others: `production.md`. Not copied: pictures, sentences, trademarks of style.
+Sheets of 30 to 110 pictures from each film, at fixed distances. Text of LEMMiNO, NileRed, Kurzgesagt, CGP Grey and others: `production.md`. Not copied: pictures, sentences, trademarks of style, and their many cuts: our scenes are long takes in one place (`flat-visuals`, part 5).
 
 | Film | What they do | What we take |
 |---|---|---|

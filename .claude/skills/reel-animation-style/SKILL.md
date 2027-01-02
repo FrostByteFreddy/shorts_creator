@@ -1,6 +1,6 @@
 ---
 name: reel-animation-style
-description: ALWAYS use this skill when planning, animating or revising any Blender video, camera move, shot list, transition or car reel, BEFORE the generic animation or camera-cinematography skills. Holds the pacing, camera moves and transitions that were approved, and the ones that were rejected.
+description: ALWAYS use this skill when planning, animating or revising a car reel or another video cut to music: its camera moves, shot list and transitions, BEFORE the generic animation or camera-cinematography skills. Holds the pacing, camera moves and transitions that were approved, and the ones that were rejected. Not for explainers and films, they are long takes: `flat-visuals`.
 ---
 
 # Reel animation style
